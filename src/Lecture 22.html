@@ -1,0 +1,1970 @@
+<!DOCTYPE html>
+
+<html lang="en-US">
+<head>
+<meta charset="utf-8"/>
+<meta content="notranslate" name="google"/>
+<meta content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" name="viewport"/>
+<title>
+      Lecture 22 - Proportional Relationships Introduction to $\chi^2$
+    </title>
+<link href="lib\favicon.png" rel="icon" type="image/x-icon"/>
+<link href="./src/css/reset.css" rel="stylesheet"/>
+<link href="./src/css/reveal.css" rel="stylesheet"/>
+<link href="./src/css/revealpack.css" rel="stylesheet"/>
+<link href="./src/theme/drG.css" id="theme" rel="stylesheet"/>
+<!-- highlight.js theme -->
+<link href="./src/theme/magula.css" id="highlight-theme" rel="stylesheet"/>
+<!-- Custom CSS -->
+<!-- Custom Scripts -->
+<!-- Print PDF and Show logic -->
+<script>
+      const params = window.location.search.replace('?', '').split('+');
+            const hasPrintPDF = params.includes('print-pdf');
+            const hasShow = params.includes('show');
+
+            const link = document.createElement('link');
+            link.rel = 'stylesheet';
+            link.type = 'text/css';
+            link.href = hasPrintPDF ? './src/css/print/pdf.css' : './src/css/print/paper.css';
+            document.head.appendChild(link);
+
+            if (hasPrintPDF && hasShow) {
+                const style = document.createElement('style');
+                style.innerHTML = `
+                    html.print-pdf .reveal .slides .pdf-page section .print-invisible,
+                    html.reveal-print .reveal .slides .pdf-page section .print-invisible {
+                        visibility: visible !important;
+                        display: block !important;
+                    }
+                `;
+                document.head.appendChild(style);
+            }
+    </script>
+<!-- Deck CSS Injections -->
+<!-- Deck Script Injections -->
+<!-- Deck Raw Injections -->
+</head>
+<body>
+<div class="reveal">
+<div class="slides">
+<section data-background-image="lib/img/chi-squared-bg.png" data-background-size="cover" id="deck-title-slide">
+<div class="title-slide background">
+<div class="headline">
+<h2 class="r-fit-text">
+                Lecture 22 - Proportional Relationships
+              </h2>
+<h3>
+                Introduction to $\chi^2$
+              </h3>
+</div>
+<div class="sub-header">
+<p class="by">
+                Khris Griffis, Ph.D.
+              </p>
+</div>
+<div class="byline">
+<p class="byinfo">
+                CSULA: ME3040
+              </p>
+</div>
+</div>
+</section>
+<section>
+<div class="grid-wrapper">
+<div class="header">
+<h2>Today's Objectives</h2>
+</div>
+<div class="content">
+<div class="grid-generic full-width left-justify big" style="grid-template-columns: 1fr; grid-auto-rows: auto; row-gap: 5vmin">
+<div class="border-bottom fragment" data-fragment-index="1">
+<p><i class="target"></i> Brief methods recap</p>
+</div>
+<div class="border-bottom fragment" data-fragment-index="2">
+<p><i class="target"></i> Introduction to generalized analysis of categorical data</p>
+</div>
+<div class="border-bottom fragment" data-fragment-index="3">
+<p><i class="target"></i> $\chi^2$ goodness of fit test</p>
+</div>
+</div>
+</div>
+</div>
+<aside class="notes">
+<p></p>
+</aside>
+<!-- </section> -->
+</section>
+<section data-background-gradient="radial-gradient(#0066ff, #ff6600)" id="section-title-1">
+<div class="grid-wrapper">
+<div class="section-title-content" id="section-content-1">
+<div class="section-number">
+<span class="large-number">
+                  1
+                </span>
+</div>
+<div class="headlines">
+<h2 class="r-fit-text">
+                  Recap:
+                </h2>
+<h3>
+                  Analytical Methods
+                </h3>
+</div>
+</div>
+</div>
+<style>
+  #section-content-1.section-title-content {
+    background-color: rgba(240, 240, 240, 0.6) !important;
+    border-radius: 2rem !important;
+    box-shadow: 0 0 2rem 2rem rgba(240, 240, 240, 0.6) !important;
+  }
+</style>
+<aside class="notes">
+<p>Section Notes</p>
+</aside>
+</section> <!-- End section title -->
+<!-- Methods So Far... -->
+<section>
+<div class="grid-wrapper">
+<div class="header">
+<h2>Methods So Far...</h2>
+</div>
+<div class="content">
+<div class="grid-generic" style="grid-template-columns:1fr 1fr 1fr;grid-auto-rows:1fr;gap:1vmin;">
+<!-- left column -->
+<div class="framed border-info fragment smaller" data-fragment-index="1" style="height:100%;">
+<div class="no-hang">
+<h4>Proportional</h4>
+<p>(one variable)</p>
+</div>
+<ul>
+<li class="fragment" data-icon="" role="fa">Observe number of simple events over the course of an experiment.</li>
+<li class="fragment" data-icon="" role="fa">Use a histogram, or frequency table, or dotplot, to "tally" or visualize the relative frequencies.</li>
+<li class="fragment" data-icon="" role="fa">Construct a Null distribution and determine the relationship between the <span class="info">observed frequency</span> and the <span class="orange">Null frequency</span>.</li>
+</ul>
+<p class="normal info fragment small">We ask whether the proportion of events we observe is related to, i.e. governed by, the probability of <span class="success">happening by random chance</span>.</p>
+</div>
+<!-- middle -->
+<div class="framed border-info fragment smaller" data-fragment-index="2" style="height:100%;">
+<div class="no-hang">
+<h4>Inferential</h4>
+<p class="danger">(one or two variables)</p>
+</div>
+<ul>
+<li class="fragment" data-icon="" role="fa">Measure some <span class="success">quantitative</span> variables and analyze the values.</li>
+<li class="fragment" data-icon="" role="fa">We use a dot plot, or histogram, to visualize the <span class="purple">shape</span> of the distribution(s). For bivariate data, we can use a scatter plot to visualize the <span class="purple">shape</span> of the relationship.</li>
+<li class="fragment" data-icon="" role="fa">Estimate a confidence interval for a chosen <span class="info">statistic</span> and assess <span class="info">null hypotheses</span> about the data, such as the mean, median, MAD, $\rho$, etc..</li>
+</ul>
+<p class="fragment small">We consider the possible range over which our chosen <span class="info">statistics</span> are related to the population <span class="danger">parameters</span>.</p>
+</div>
+<!-- right column -->
+<div class="framed border-info fragment smaller" data-fragment-index="3" style="height:100%;">
+<div class="no-hang">
+<h4>Predictive</h4>
+<p>(two or more variables)</p>
+</div>
+<ul>
+<li class="fragment" data-icon="" role="fa">Measure some <span class="success">quantitative</span> variables, construct a statistical model describing the observed relationship and then <span class="info">predict</span> new outcomes based on new data.</li>
+<li class="fragment" data-icon="" role="fa">We enhance visualizations with curves, lines and dimensions to show <span class="info">relationship details</span>.</li>
+<li class="fragment" data-icon="" role="fa">Construct a confidence interval around <span class="info">fit-parameters</span> that <em>describe</em> the relationship.</li>
+</ul>
+<p class="fragment small">We consider the possible range over which our <span class="orange">model</span> can explain the <span class="info">variance</span> in our response variable using our measured predictors.</p>
+</div>
+</div>
+</div>
+</div>
+<aside class="notes">
+<p>Proportional can be thought of as the coin flip example, or dice roll, where we used a geometric or binomial distribution to assess the empirical probability</p>
+<p>What distribution did we focus on in the proportional analysis? (binomial) What was the main experimental design? (proportion of successes over the course of an experiment)</p>
+<p>What distribution did we focus on in the inferential analysis? (normal, t-distribution) What was the main experimental design? (measure a quantitative variable and analyze the sampling distribution of the mean/difference in mean)</p>
+<p>In predictive analysis, our confidence intervals were around the model parameters, and we used the t-distribution to assess the uncertainty in our predictions, and the test whether the null hypothesis of no relationship was plausible.</p>
+</aside>
+</section>
+<!-- Analyses Recap -->
+<section>
+<div class="grid-wrapper">
+<div class="header">
+<h2>Analyses Recap</h2>
+</div>
+<div class="content">
+<div class="grid-generic" style="grid-template-columns:1fr 1fr;grid-auto-rows:auto;gap:1vmin;">
+<!-- left -->
+<div>
+<ul>
+<li class="big orange fragment" data-fragment-index="1" data-icon="" role="fa">Null Hypothesis Significance Testing</li>
+<ul class="small" style="min-height: 15em;">
+<li class="fragment" data-fragment-index="3">Testing if a proportion differs from chance</li>
+<li class="fragment" data-fragment-index="4">Testing if a mean differs from a reference value (z-test with known $\sigma$, t-test with unknown $\sigma$)</li>
+<li class="fragment" data-fragment-index="5">Testing if two independent groups differ (Student's t-test, Welch's t-test)</li>
+<li class="fragment" data-fragment-index="5">Testing if paired measurements differ (paired t-test)</li>
+<li class="fragment" data-fragment-index="6">Testing if a correlation exists (Pearson's r, Spearman's rho)</li>
+<li class="fragment" data-fragment-index="7">Testing if regression coefficients differ from zero</li>
+<li class="fragment" data-fragment-index="8">Testing if group means differ (one-way ANOVA)</li>
+</ul>
+</ul>
+</div>
+<!-- right -->
+<div>
+<ul>
+<li class="big info fragment" data-fragment-index="2" data-icon="" role="fa">Confidence Intervals for Effects</li>
+<ul class="small" style="min-height: 15em;">
+<li class="fragment" data-fragment-index="3">95% CI on the observed proportion<br/><br/><br/></li>
+<li class="fragment" data-fragment-index="5">95% CI on the mean difference between groups<br/><br/></li>
+<li class="fragment" data-fragment-index="5">95% CI on the mean of paired differences<br/><br/></li>
+<li class="fragment" data-fragment-index="6">95% CI on the correlation coefficient<br/><br/></li>
+<li class="fragment" data-fragment-index="7">95% CI on regression parameters</li>
+<li class="fragment" data-fragment-index="8">95% CI on contrasts between groups</li>
+</ul>
+</ul>
+</div>
+<!-- bottom -->
+<div class="framed border-success fragment" data-fragment-index="9" style="grid-column:1/3;">
+<p data-fragment-index="10">Note we have taken two approaches for every test case.</p>
+</div>
+</div>
+</div>
+</div>
+</section>
+<!-- Generalized Analytics -->
+<section data-transition="slide-in">
+<div class="grid-wrapper">
+<div class="header">
+<h2>Generalized Analytics</h2>
+</div>
+<div class="content">
+<div class="grid-generic" style="grid-template-columns:1fr;grid-auto-rows:auto;gap:1vmin;">
+<p>
+        So far, we have explored tests of significance, confidence intervals, generalization, and causation for situations limited to the <span class="danger">analysis of a single variable</span> (categorical or quantitative), or to the <span class="danger">comparison of two groups</span>.
+      </p>
+<p class="fragment" data-fragment-index="1">
+        With linear regression, we've started to study <span class="pop">more complex situations</span>: the explanatory variable could actually get more than only two values, and we could make inference about an association of two quantitative variables.
+      </p>
+</div>
+</div>
+</div>
+</section>
+<!-- Analyses -->
+<section data-transition="slide-out">
+<div class="grid-wrapper">
+<div class="header">
+<h2>Analyses</h2>
+</div>
+<div class="content">
+<div class="grid-generic" style="grid-template-columns:0.4fr 9.6fr;grid-auto-rows:auto;gap:1vmin;">
+<div class="height:100%;">
+<svg height="80%" viewbox="-3 0 35 520">
+<defs>
+<marker id="arrow" markerheight="15" markerunits="strokeWidth" markerwidth="15" orient="auto" refx="0" refy="3" viewbox="0 0 20 20">
+<path d="M0,0 L0,6 L9,3 z" fill="#000"></path>
+</marker>
+</defs>
+<line marker-end="url(#arrow)" stroke="#000" stroke-width="3" x1="20" x2="20" y1="30" y2="420"></line>
+<text style="text-anchor: middle; font-size: 0.5em;" transform="translate(12, 210), rotate(-90)">More general situations</text>
+</svg>
+</div>
+<div class="grid-generic" style="grid-template-columns:1fr 1fr;grid-auto-rows:auto;gap:5vmin;">
+<div style="height:100%;">
+<div>
+<p class="framed border-danger bg-danger-light full-width">
+              Significance testing
+            </p>
+</div>
+<div class="left-justify">
+<p class="small">
+              One proportion (probabilistic model)
+            </p>
+<p class="small">
+              One quantitative variable (z-test)
+            </p>
+<p class="small">
+              Difference between two groups (proportions, Student/Welch t-test)
+            </p>
+<p class="small">
+              Difference between before/after treatment (paired)
+            </p>
+<p class="small">
+              Bivariate data, quantitative relationship (Pearson/Spearman correlation)
+            </p>
+<p class="small">
+              Model of association (linear regression)
+            </p>
+<p class="small">
+              Differences between multiple groups (ANOVA)
+            </p>
+</div>
+</div>
+<div style="height:100%;">
+<div>
+<p class="framed border-info bg-info-light full-width">
+              Effect size (confidence intervals)
+            </p>
+</div>
+<div class="left-justify">
+<p class="small">
+              Estimate of true proportion/mean
+            </p>
+<p class="small">
+              Estimate of effect size (difference between two groups, categorical or quantitative)
+            </p>
+<p class="small">
+              Estimate of effect size when paired structure
+            </p>
+<p class="small">
+              Estimate of true correlation
+            </p>
+<p class="small">
+              Estimate of true parameters for association model
+            </p>
+<p>
+              Estimate of variance contributions ($\eta^2,\,\eta^2_p$)
+            </p>
+</div>
+</div>
+<div class="framed border-pop fragment" style="grid-column:1/3;">
+<p>
+<i class="fa fa-arrow-circle-right pop"></i>
+            Today, we will continue to study more <span class="pop">general situations</span>, 
+            and see how we can deal with situations in which we have to analyze <span class="pop">more than 
+            two proportions</span> (multiple explanatory and response variable, all categorical).
+          </p>
+</div>
+</div>
+</div>
+</div>
+</div>
+<!-- </section> -->
+</section>
+<section data-background-image="lib/img/bg-mice-examine-dark-03.webp" id="section-title-2">
+<div class="grid-wrapper">
+<div class="section-title-content" id="section-content-2">
+<div class="section-number">
+<span class="large-number">
+                  2
+                </span>
+</div>
+<div class="headlines">
+<h2 class="r-fit-text">
+                  Categorical Data
+                </h2>
+<h3>
+                  Comparing Counts
+                </h3>
+</div>
+</div>
+</div>
+<style>
+  #section-content-2.section-title-content {
+    background-color: rgba(240, 240, 240, 0.6) !important;
+    border-radius: 2rem !important;
+    box-shadow: 0 0 2rem 2rem rgba(240, 240, 240, 0.6) !important;
+  }
+</style>
+<aside class="notes">
+<p>Section Notes</p>
+</aside>
+</section> <!-- End section title -->
+<!-- Categorical Variables -->
+<section>
+<div class="grid-wrapper">
+<div class="header">
+<h2>Categorical Variables</h2>
+</div>
+<div class="content">
+<div class="grid-generic" style="grid-template-columns:4fr 6fr;grid-auto-rows:auto;gap:5vmin;">
+<!-- top -->
+<div style="grid-column: 1/3;">
+<p>Categorical variables have discrete bins, usually used for counting events, like a <span class="em">coin flip</span>.</p>
+</div>
+<!-- left -->
+<div style="height:100%;">
+<p class="smaller u em">
+            Single categorical variable
+          </p>
+<table class="center small push-left">
+<tbody>
+<tr>
+<td class="bg-info-light border-right" rowspan="2">Response <br/>variable</td>
+</tr>
+<tr>
+<td class="bg-danger-light">Cat. #1</td>
+</tr>
+<tr>
+<td class="bg-info-light border-nobottom border-right">Yes</td>
+<td class="border-nobottom">50</td>
+</tr>
+<tr>
+<td class="bg-info-light border-nobottom border-right">No</td>
+<td class="border-nobottom">30</td>
+</tr>
+<tr class="fragment" data-fragment-index="1">
+<td class="bg-info-light border-nobottom border-right">Maybe</td>
+<td class="border-nobottom">20</td>
+</tr>
+</tbody>
+</table>
+<div class="fragment no-hang" data-fragment-index="2" style="display: grid; grid-template-columns: 1fr; grid-auto-rows:auto; align-items: start; gap: 10px; margin-top: 0.5em;">
+<p style="margin: 0;"> <!-- Assuming you want to keep text styles minimal -->
+<span class="u em">Ex:</span> Are the six colors of M&amp;Ms equally likely in a pack?
+            </p>
+<div>
+<img alt="mm-pic" src="lib/img/m&amp;ms-pic.png" style="width: auto; height: 15vh;"/>
+</div>
+</div>
+</div>
+<!-- right -->
+<div style="height:100%;">
+<p class="smaller u em">
+            Two (or more) categorical variables
+          </p>
+<table class="small center push-left">
+<tbody>
+<tr>
+<td class="bg-info-light border-right" rowspan="2">Response<br/>variable</td>
+<td class="bg-danger-light border-nobottom border-right" colspan="3">Explanatory variable</td>
+</tr>
+<tr>
+<td class="bg-danger-light">Cat. #1</td>
+<td class="bg-danger-light">Cat. #2</td>
+<td class="bg-danger-light border-right fragment" data-fragment-index="3">Cat. #3</td>
+</tr>
+<tr>
+<td class="bg-info-light border-nobottom border-right">Yes</td>
+<td class="border-nobottom">50</td>
+<td class="border-nobottom">65</td>
+<td class="fragment border-nobottom border-right" data-fragment-index="3">35</td>
+</tr>
+<tr>
+<td class="bg-info-light border-nobottom border-right">No</td>
+<td class="border-nobottom">30</td>
+<td class="border-nobottom">45</td>
+<td class="fragment border-right border-nobottom" data-fragment-index="3">15</td>
+</tr>
+<tr class="fragment" data-fragment-index="4">
+<td class="bg-info-light border-nobottom border-right">Maybe</td>
+<td class="border-nobottom">20</td>
+<td class="border-nobottom">10</td>
+<td class="border-nobottom border-right">10</td>
+</tr>
+</tbody>
+</table>
+<div class="fragment no-hang" data-fragment-index="5" style="display: grid; grid-template-columns: 1fr; grid-auto-rows:auto; align-items: start; gap: 10px; margin-top: 0.5em;">
+<p style="margin: 0;"> <!-- Assuming you want to keep text styles minimal -->
+<span style="font-style: italic; font-weight: bold;">Ex:</span> Which treatment increases the survival rate of the patients?
+            </p>
+<div>
+<img alt="Heart EKG" src="lib/img/heart-ekg.svg" style="width: auto; height: 15vh;"/>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+<aside class="notes">
+<p>Coin flips have 2 outcomes, but we can extend this to more than 2 outcomes.</p>
+<p>We can also extend this to two or more categorical variables.</p>
+<p>We call this type of data table a contingency table.</p>
+</aside>
+</section>
+<!-- Chi-Squared ($\chi^2$) -->
+<section>
+<div class="grid-wrapper">
+<div class="header">
+<h2>Chi-Squared ($\chi^2$)</h2>
+</div>
+<div class="content">
+<div class="grid-generic" style="grid-template-columns:1fr;grid-auto-rows:auto;gap:5vmin;">
+<p class="quoted down-3">
+          The <span class="strong">Chi-Squared statistic</span> is a widely used method for comparing the distribution patterns of categorical variables. It measures how much the observed frequencies in each category differ from what we would expect by chance, by summing the squared differences between observed and expected frequencies. 
+        </p>
+<p class="fragment" data-fragment-index="1">
+          Mathematically, we can express this as:
+          $\chi^2=\sum_{i=1}^n\frac{(\mathrm{Observed}_i-\mathrm{Expected}_i)^2}{\mathrm{Expected}_i}$  
+        </p>
+<p class="fragment" data-fragment-index="2">
+          $\chi^2$ summarizes the <span class="u danger">discrepancy between observed and expected frequencies</span>:
+        </p>
+<ul class="small fragment" data-fragment-index="3">
+<li>
+            The <span class="orange">smaller the overall discrepancy</span> between the frequencies, the <span class="orange">smaller the value of the $\chi^2$</span>.
+          </li>
+<li>
+           Conversely, the <span class="pop">larger the discrepancy</span> between the frequencies, the <span class="pop">larger the value of the $\chi^2$</span>.
+          </li>
+</ul>
+</div>
+</div>
+</div>
+<aside class="notes">
+<p>Chi-squared is the <srtrong>statistic</srtrong> we use to sum up the relative differences in COUNTS from corresponding bins of 2 distributions.</p>
+</aside>
+</section>
+<!-- Differences Between Bins -->
+<section>
+<div class="grid-wrapper">
+<div class="header">
+<h2>Differences Between Bins</h2>
+</div>
+<div class="content">
+<div class="grid-generic" style="grid-template-columns:1fr 1fr;grid-auto-rows:auto;gap:5vmin;">
+<div class="left-justify full-height" style="gap:5vmin;">
+<p class="small">
+            Calculating \( \chi^2 \) is like measuring the squared difference between observed and expected <span class="info">histograms</span>.
+          </p>
+<p class="small">
+<i class="fas fa-arrow-circle-right danger"></i>
+            It tells us how much the observed pattern differs from what we'd expect by chance—similar to how <span class="info">ANOVA</span> measures differences between group means.
+          </p>
+</div>
+<div style="height:100%;align-items:center;">
+<svg style="align-self:center;" viewbox="0 0 432 288" width="100%">
+<use xlink:href="lib/img/rock-paper-scissors-bars.svg#axes_1"></use>
+<use xlink:href="lib/img/rock-paper-scissors-bars.svg#axes_2"></use>
+<use xlink:href="lib/img/rock-paper-scissors-bars.svg#axes_3"></use>
+</svg>
+</div>
+<div class="grid-generic box-width left-justify" style="grid-template-columns:auto 1fr;grid-auto-rows:auto;gap:1vmin;grid-column:1/3;">
+<div class="big center-justify" style="height:100%;align-content:center;">
+<p class="u small">Key idea</p>
+<i class="fas fa-lightbulb"></i>
+</div>
+<p>
+            When we calculate a \( \chi^2 \) statistic to compare distribution patterns of categorical variables, this is called a <span class="em">\( \chi^2 \) goodness of fit test.</span>
+</p>
+</div>
+</div>
+</div>
+</div>
+<aside class="notes">
+<p>Note that here we compare our data to a theoretical distribution, when else did we do that?</p>
+</aside>
+<!-- </section> -->
+</section>
+<section data-background-image="lib/img/bg-mice-examine-dark-04.webp" id="section-title-3">
+<div class="grid-wrapper">
+<div class="section-title-content" id="section-content-3">
+<div class="section-number">
+<span class="large-number">
+                  3
+                </span>
+</div>
+<div class="headlines">
+<h2 class="r-fit-text">
+                  $\chi^2$ Goodness Of Fit
+                </h2>
+</div>
+</div>
+</div>
+<style>
+  #section-content-3.section-title-content {
+    background-color: rgba(240, 240, 240, 0.6) !important;
+    border-radius: 2rem !important;
+    box-shadow: 0 0 2rem 2rem rgba(240, 240, 240, 0.6) !important;
+  }
+</style>
+<aside class="notes">
+<p>Section Notes</p>
+</aside>
+</section> <!-- End section title -->
+<!-- $\chi^2$ Goodness Of Fit -->
+<section>
+<div class="grid-wrapper">
+<div class="header">
+<h2>$\chi^2$ Goodness Of Fit</h2>
+</div>
+<div class="content">
+<div class="grid-generic box-width" style="grid-template-columns:1fr;grid-auto-rows:auto;gap:5vmin;">
+<p class="quoted">
+          When calculating the \( \chi^2 \) statistic to assess the compatibility of observed with expected distribution frequencies of categorical variables, the procedure is termed a <strong>\( \chi^2 \) goodness of fit test</strong>.
+        </p>
+<div class="bigger">
+          $$\chi^2=\sum_{i=1}^n\frac{(\mathrm{Observed}_i-\mathrm{Expected}_i)^2}{\mathrm{Expected}_i}$$
+        </div>
+</div>
+</div>
+</div>
+<aside class="notes">
+<p>How well does our data "Fit" the theoretical model?</p>
+</aside>
+<!-- </section> -->
+</section>
+<section>
+<!-- $\chi^2$ Introduction -->
+<!-- <section> -->
+<div class="grid-wrapper">
+<div class="header">
+<h2>$\chi^2$ Introduction</h2>
+</div>
+<div class="content">
+<div class="grid-generic" style="grid-template-columns:1fr;grid-auto-rows:auto;gap:1vmin;">
+<h4>Let's start with a simple example</h4>
+<div class="grid-generic" style="grid-template-columns:2fr 1fr;grid-auto-rows:auto;gap:5vmin;">
+<div style="height:100%;">
+<p class="u">Rock-Paper-Scissors (RPS) tournament</p>
+<p class="left-justify">
+              Entering a Rock-Paper-Scissors competition comes with unpredictability-unless we can find a pattern!
+            </p>
+<p class="question fragment" data-fragment-index="1">
+              Does your opponent favor rock, paper, or scissors
+            </p>
+<div class="framed border-muted left-justify fragment no-hang" data-fragment-index="2">
+<ul>
+<li><strong>Question:</strong> Does your opponent equally use each hand sign?</li>
+<li><strong>Hypothesis:</strong> Opponent has a favorite hand sign.</li>
+</ul>
+</div>
+<p class="fragment" data-fragment-index="3">
+<i class="fas fa-arrow-circle-right pop"></i>
+              How could we analyze this?
+            </p>
+</div>
+<div style="height:100%;">
+<img src="lib/img/rock-paper-scissors-game.svg" width="100%"/>
+</div>
+</div>
+</div>
+</div>
+</div>
+<aside class="notes">
+<p>Think about this, you are at the end of the tournament and the prize is yours if you beat this one last opponent. You want to predict whether your opponent will favor rock, paper, or scissors.</p>
+<p>We can track our opponent's hand sign choices over the tournament and use a chi-squared test to see if they are equally likely to choose each hand sign.</p>
+</aside>
+</section>
+<!-- Rock Paper Scissors 1 -->
+<section data-auto-animate="">
+<div class="grid-wrapper">
+<div class="header">
+<h2>Rock Paper Scissors</h2>
+</div>
+<div class="content">
+<div class="grid-generic" style="grid-template-columns:3fr 1fr;grid-auto-rows:auto;gap:5vmin;">
+<div class="grid-generic" style="grid-template-columns:1fr;grid-auto-rows:auto;gap:5vmin;">
+<p class="left-justify big">
+            You collect your opponent's hand sign choices over <span class="success">381</span> games.
+          </p>
+<table class="small center-justify latex-style-table-row-labels">
+<col width="25%"/>
+<col width="20%"/>
+<col width="20%"/>
+<col width="20%"/>
+<col width="20%"/>
+<tr>
+<td></td>
+<td class="bg-danger-light border-left">Rock</td>
+<td class="bg-info-light">Paper</td>
+<td class="bg-warning-light border-right">Scissors</td>
+<td>Total</td>
+</tr>
+<tr>
+<td class="border-right">Observed count</td>
+<td>107</td>
+<td>124</td>
+<td class="border-right">150</td>
+<td>381</td>
+</tr>
+<tr class="fragment border-bottom" data-fragment-index="1">
+<td class="border-right">Observed proportion</td>
+<td>0.281</td>
+<td>0.325</td>
+<td class="border-right">0.394</td>
+<td>1</td>
+</tr>
+</table>
+<div class="fragment framed padded border-muted" data-fragment-index="1">
+<p class="big em">
+              Is the proportion of each sign equal?
+            </p>
+<p class="fragment left-justify" data-fragment-index="2">
+<i class="fas fa-arrow-circle-right pop"></i> 
+              How likely are we to see these counts if each hand sign had an equal chance?
+            </p>
+</div>
+</div>
+<div style="height:100%;align-items:center;">
+<img src="lib/img/rock-paper-scissors-game.svg" width="100%"/>
+</div>
+</div>
+</div>
+</div>
+</section>
+<!-- Rock Paper Scissors 2 -->
+<section data-auto-animate="">
+<div class="grid-wrapper">
+<div class="header">
+<h2>Rock Paper Scissors</h2>
+</div>
+<div class="content">
+<div class="grid-generic" style="grid-template-columns:3fr 1fr;grid-auto-rows:auto;gap:5vmin;">
+<div class="grid-generic" style="grid-template-columns:1fr;grid-auto-rows:auto;gap:5vmin;">
+<p class="left-justify big">
+            You collect your opponent's hand sign choices over <span class="success">381</span> games.
+          </p>
+<table class="small center-justify latex-style-table-row-labels">
+<col width="25%"/>
+<col width="20%"/>
+<col width="20%"/>
+<col width="20%"/>
+<col width="20%"/>
+<tr>
+<td></td>
+<td class="bg-danger-light border-left">Rock</td>
+<td class="bg-info-light">Paper</td>
+<td class="bg-warning-light border-right">Scissors</td>
+<td>Total</td>
+</tr>
+<tr>
+<td class="border-right">Observed count</td>
+<td>107</td>
+<td>124</td>
+<td class="border-right">150</td>
+<td>381</td>
+</tr>
+<tr class="border-bottom">
+<td class="border-right">Observed proportion</td>
+<td>0.281</td>
+<td>0.325</td>
+<td class="border-right">0.394</td>
+<td>1</td>
+</tr>
+</table>
+<div class="sided-no-bg border-muted fragment" data-fragment-index="1">
+<p>What are our statistical hypotheses?</p>
+<p class="big em left-justify fragment" data-fragment-index="2">
+              $H_0: \pi_\class{danger}{\mathrm{rock}} = \pi_\class{info}{\mathrm{paper}} = \pi_\class{warning-dark}{\mathrm{scissor}}=\frac{1}{3}$
+            </p>
+<p class="fragment left-justify" data-fragment-index="3">
+              $H_a:$ at least one of the 3 $\pi_\mathrm{sign}$ is different from the others.
+            </p>
+</div>
+</div>
+<div style="height:100%;align-items:center;">
+<img src="lib/img/rock-paper-scissors-game.svg" width="100%"/>
+</div>
+</div>
+</div>
+</div>
+</section>
+<!-- Recall The Binary Case -->
+<section data-auto-animate="">
+<div class="grid-wrapper">
+<div class="header">
+<h2>Recall The Binary Case</h2>
+</div>
+<div class="content">
+<div class="grid-generic box-width" style="grid-template-columns:3fr 1fr;grid-auto-rows:auto;gap:5vmin;">
+<div class="grid-generic" style="grid-template-columns:1fr;grid-auto-rows:auto;gap:5vmin;">
+<p class="left-justify big">
+            When we were studying the distribution of a single categorical variable with <span class="danger">only two possible outcomes</span>, we were comparing our observed proportion of success/failure to a null hypothesis (usually a binomial or geometric distribution).
+          </p>
+<table class="small center-justify latex-style-table-row-labels">
+<col width="34%"/>
+<col width="22%"/>
+<col width="22%"/>
+<col width="22%"/>
+<tr>
+<td></td>
+<td class="bg-danger-light">Head</td>
+<td class="bg-info-light">Tail</td>
+<td>Total</td>
+</tr>
+<tr>
+<td class="border-right">Observed count</td>
+<td>10</td>
+<td class="border-right">6</td>
+<td>16</td>
+</tr>
+<tr class="border-bottom">
+<td class="border-right">Observed proportion</td>
+<td>0.625</td>
+<td class="border-right">0.375</td>
+<td>1</td>
+</tr>
+</table>
+<div class="padded fragment" data-fragment-index="1">
+<p class="big em left-justify">
+              $H_0: \class{danger}{\pi_\mathrm{head}}=\frac{1}{2}$
+            </p>
+</div>
+</div>
+<div style="height:100%;align-items:center;">
+<img src="lib/img/coin-flipping.svg" width="100%"/>
+</div>
+</div>
+</div>
+</div>
+<aside class="notes">
+<p>In the coinflip example, we were comparing our observed frequency of heads to a binomial "chance" model where p(head)=p(tail)=0.5.</p>
+<p>And in the failure rate example for the turbine, we set the failure probability to 0.6 and compared our observed failure rate to this model.</p>
+<p>Here, we are comparing our observed frequencies of hand signs to a "chance" model where p(rock)=p(paper)=p(scissors)=1/3.</p>
+</aside>
+</section>
+<!-- Rock Paper Scissors 3 -->
+<section data-auto-animate="" data-transition="fade-in">
+<div class="grid-wrapper">
+<div class="header">
+<h2>Rock Paper Scissors</h2>
+</div>
+<div class="content">
+<div class="grid-generic" style="grid-template-columns:3fr 2fr;grid-auto-rows:auto;gap:1vmin;">
+<p style="grid-column:1/3;">
+<i class="fas fa-arrow-circle-right success"></i>
+          Could we <span class="success-dark">test independently</span> for all three possible outcomes?
+      </p>
+<!-- left -->
+<div class="small">
+<p class="left-justify fragment sided-no-bg border-danger no-hang small" data-fragment-index="0">
+          $$
+          \begin{aligned}
+          &amp;H_0^{\text{rock}}: \pi_\class{danger}{\mathrm{rock}} = \frac{1}{3} \\
+          &amp;H_0^{\text{paper}}: \pi_\class{info}{\mathrm{paper}} = \frac{1}{3} \\
+          &amp;H_0^{\text{scissors}}: \pi_\class{warning-dark}{\mathrm{scissors}} = \frac{1}{3}
+          \end{aligned}
+          $$
+        </p>
+<table class="small center-justify latex-style-table-row-labels">
+<col width="25%"/>
+<col width="20%"/>
+<col width="20%"/>
+<col width="20%"/>
+<col width="20%"/>
+<tr class="small">
+<td></td>
+<td class="bg-danger-light">Rock</td>
+<td class="bg-info-light">Paper</td>
+<td class="bg-warning-light">Scissors</td>
+<td>Total</td>
+</tr>
+<tr class="small">
+<td>Observed count</td>
+<td>107</td>
+<td>124</td>
+<td>150</td>
+<td>381</td>
+</tr>
+<tr class="small">
+<td>Observed proportion</td>
+<td>0.281</td>
+<td>0.325</td>
+<td>0.394</td>
+<td>1</td>
+</tr>
+</table>
+</div>
+<!-- right -->
+<div style="align-self:center;align-items:center;align-content:center;display:grid;">
+<svg viewbox="0 0 432 288" width="100%">
+<use xlink:href="lib/img/rock-paper-scissors-simulation-multiple-testing.svg#axes_1"></use>
+<use class="fragment" data-fragment-index="1" xlink:href="lib/img/rock-paper-scissors-simulation-multiple-testing.svg#axes_2"></use>
+<use class="fragment" data-fragment-index="0" xlink:href="lib/img/rock-paper-scissors-simulation-multiple-testing.svg#axes_3"></use>
+<use class="fragment" data-fragment-index="2" xlink:href="lib/img/rock-paper-scissors-simulation-multiple-testing.svg#axes_4"></use>
+</svg>
+</div>
+<div class="grid-generic left-justify smaller" style="grid-template-columns:auto 1fr;grid-auto-rows:auto;gap:1vmin;grid-column:1/3;">
+<div class="fragment bigger" data-fragment-index="3" style="height:100%;align-content:center;">
+<i class="fas fa-exclamation-triangle danger"></i>
+</div>
+<p class="fragment" data-fragment-index="3">
+          No! Conducting 3 independent tests increases the risk of Type I errors, leading to incorrect conclusions due to the <span class="danger">multiple testing problem</span>.
+        </p>
+<div class="fragment bigger" data-fragment-index="4" style="height:100%;align-content:center;">
+<i class="fas fa-arrow-circle-right pop"></i>
+</div>
+<p class="fragment" data-fragment-index="4">
+          We want to compare our data to a <span class="pop">single distribution pattern</span> ($\frac{1}{3}/\frac{1}{3}/\frac{1}{3}$), so we need to find a way to perform the analysis in a <span class="pop">single test</span>.
+        </p>
+</div>
+</div>
+</div>
+</div>
+<aside class="notes">
+<p>That is, we need a distribution that represents the equal probability of each hand sign being chosen.</p>
+<p>Let's build an expected frequency table for our data using the null hypothesis.</p>
+</aside>
+</section>
+<!-- Expected Frequency -->
+<section>
+<div class="grid-wrapper">
+<div class="header">
+<h2>Expected Frequency</h2>
+</div>
+<div class="content">
+<div class="grid-generic" style="grid-template-columns:1fr 1fr;grid-auto-rows:auto;gap:1vmin;">
+<div>
+<p>
+          The <span class="pop">expected count</span> for each category is the number we would anticipate <span class="pop">if the null hypothesis were true</span> for our sample size.
+        </p>
+<div class="border-pop bg-pop-light black framed normal center fragment" data-fragment-index="1">
+          $\mathrm{Expected}_i = n_\mathrm{total}\times\pi_i$
+        </div>
+<p class="fragment" data-fragment-index="2">
+          For each cell, the expected count is the total sample size ($n_\mathrm{total}$) times the null proportion for each hand sign, $\pi_\mathrm{i}$.
+        </p>
+</div>
+<div>
+<table class="center-justify latex-style-table-row-labels">
+<col width="25%"/>
+<col width="20%"/>
+<col width="20%"/>
+<col width="20%"/>
+<col width="20%"/>
+<tr>
+<td></td>
+<td class="bg-danger-light">Rock</td>
+<td class="bg-info-light">Paper</td>
+<td class="bg-warning-light">Scissors</td>
+<td>Total</td>
+</tr>
+<tr>
+<td class="border-right">Observed count</td>
+<td>107</td>
+<td>124</td>
+<td class="border-right">150</td>
+<td>381</td>
+</tr>
+<tr>
+<td class="border-right">Observed proportion</td>
+<td>0.281</td>
+<td>0.325</td>
+<td class="border-right">0.394</td>
+<td>1</td>
+</tr>
+<tr>
+<td class="border-right">Expected proportion</td>
+<td>$\frac{1}{3}$</td>
+<td>$\frac{1}{3}$</td>
+<td class="border-right">$\frac{1}{3}$</td>
+<td>1</td>
+</tr>
+<tr class="fragment pop border-bottom" data-fragment-index="3">
+<td class="border-right">Expected count</td>
+<td><span class="fragment print-invisible" data-fragment-index="4" style="display:inline;padding:0;margin:0;">127</span></td>
+<td><span class="fragment print-invisible" data-fragment-index="4" style="display:inline;padding:0;margin:0;">127</span></td>
+<td class="border-right"><span class="fragment print-invisible" data-fragment-index="4" style="display:inline;padding:0;margin:0;">127</span></td>
+<td><span class="fragment print-invisible" data-fragment-index="4" style="display:inline;padding:0;margin:0;">381</span></td>
+</tr>
+</table>
+</div>
+</div>
+</div>
+</div>
+<aside class="notes">
+<p>We can see that the expected counts are the same for each hand sign, which is what we would expect if the null hypothesis were true.</p>
+</aside>
+</section>
+<!-- Expected Frequency: Analysis -->
+<section>
+<div class="grid-wrapper">
+<div class="header">
+<h2>Expected Frequency: Analysis</h2>
+</div>
+<div class="content">
+<div class="grid-generic" style="grid-template-columns:1fr 1fr;grid-auto-rows:auto;gap:1vmin;">
+<div class="left-justify">
+<p>
+          Now that we have both the <span class="orange">observed</span> and <span class="pop">expected</span> counts laid out, what should we do next?
+        </p>
+<p class="fragment" data-fragment-index="1">
+<i class="fas fa-arrow-circle-right pop"></i>
+          A natural first step is to look at <strong>how much each observed count differs from its expected value</strong>.
+        </p>
+<p class="fragment em" data-fragment-index="5">
+          How could we <span class="strong">combine</span> those 3 differences into a <span class="success">single statistic</span> of interest?
+          Add them up? Average them?
+        </p>
+</div>
+<div>
+<table class="small center">
+<col width="34%"/>
+<col width="22%"/>
+<col width="22%"/>
+<col width="22%"/>
+<tr>
+<td></td>
+<td class="bg-danger-light">Rock</td>
+<td class="bg-info-light">Paper</td>
+<td class="bg-warning-light">Scissors</td>
+</tr>
+<tr class="border-bottom">
+<td>Observed</td>
+<td>107</td>
+<td>124</td>
+<td>150</td>
+</tr>
+<tr class="border-bottom">
+<td>Expected</td>
+<td>127</td>
+<td>127</td>
+<td>127</td>
+</tr>
+</table>
+<div class="grid-generic" style="grid-template-columns:3fr 7fr;grid-auto-rows:auto;gap:1vmin;">
+<div class="right-justify" style="justify-content:end;">
+<p class="fragment u em danger" data-fragment-index="2">Rock:</p>
+<p class="fragment u em info" data-fragment-index="3">Paper:</p>
+<p class="fragment u em warning" data-fragment-index="4">Scissors:</p>
+</div>
+<div class="left-justify" style="justify-content:start;">
+<p class="fragment danger" data-fragment-index="2">$d_1 = 107-127=-20$</p>
+<p class="fragment info" data-fragment-index="3">$d_2 = 124-127=-3$</p>
+<p class="fragment warning" data-fragment-index="4">$d_3 = 150-127=23$</p>
+</div>
+</div>
+</div>
+<div class="left-justify" style="grid-column:1/3;">
+<p class="fragment framed border-success center-justify" data-fragment-index="7">
+          What could we do so we don't get a sum of zero?
+        </p>
+<ul class="fragment small padded" data-fragment-index="8">
+<li>
+            Compute the Mean Absolute Difference of the proportions (called <span class="strong">MAD</span>, <span class="u">no theoretical distribution</span>)
+          </li>
+<li>
+            Compute a <span class="em">standardized</span> statistic: $\chi^2$ (theory exists)
+          </li>
+</ul>
+</div>
+</div>
+</div>
+</div>
+</section>
+<!-- $\chi^2$ Goodness Of Fit -->
+<section>
+<div class="grid-wrapper">
+<div class="header">
+<h2>$\chi^2$ Goodness Of Fit</h2>
+</div>
+<div class="content">
+<div class="grid-generic box-width" style="grid-template-columns:1fr 1fr;grid-auto-rows:auto;gap:5vmin;">
+<p class="quoted" style="grid-column: 1/3;">
+        When we calculate a $\chi^2$ statistic to compare distribution patterns of categorical variables, this is called a <span class="strong">$\chi^2$ goodness of fit test.</span>
+</p>
+<p class="small">
+        $\chi^2=\sum_{i=1}^n\frac{(\mathrm{Observed}_i-\mathrm{Expected}_i)^2}{\mathrm{Expected}_i}$
+      </p>
+<div>
+<table class="small center">
+<col width="34%"/>
+<col width="22%"/>
+<col width="22%"/>
+<col width="22%"/>
+<tr>
+<td></td>
+<td class="bg-danger-light">Rock</td>
+<td class="bg-info-light">Paper</td>
+<td class="bg-warning-light">Scissors</td>
+</tr>
+<tr class="border-bottom">
+<td>Observed</td>
+<td>107</td>
+<td>124</td>
+<td>150</td>
+</tr>
+<tr class="border-bottom">
+<td>Expected</td>
+<td>127</td>
+<td>127</td>
+<td>127</td>
+</tr>
+</table>
+</div>
+<div class="grid-generic" style="grid-template-columns:2fr 1fr;grid-auto-rows:auto;gap:5vmin;grid-column:1/3;">
+<div class="left-justify">
+<p>
+            $\chi^2=\frac{(107-127)^2}{127}+\frac{(124-127)^2}{127}+\frac{(150-127)^2}{127}$
+          </p>
+<p>
+            $\chi^2=\class{print-invisible}{3.150+0.071+4.165}$
+          </p>
+<p class="pop fragment" data-fragment-index="1">
+            $\chi^2=\class{print-invisible}{7.386}$
+          </p>
+</div>
+<p class="framed border-pop fragment" data-fragment-index="2" style="align-self:center;justify-self:center;">
+          What does a $\chi^2$ of <span class="u"><span class="print-invisible">7.386</span></span> mean? Is it a large or a small value?
+        </p>
+</div>
+</div>
+</div>
+</div>
+</section>
+<!-- $\chi^2$ Sampling Distribution -->
+<section>
+<div class="grid-wrapper">
+<div class="header">
+<h2>$\chi^2$ Sampling Distribution</h2>
+</div>
+<div class="content">
+<div class="grid-generic box-width" style="grid-template-columns:1fr;grid-auto-rows:auto;gap:1vmin;">
+<p>
+        After calculating our observed $\chi^2$, the important question is: <br><strong>How unusual is this value?</strong>
+</br></p>
+<p class="fragment left-justify" data-fragment-index="1">
+<i class="fas fa-arrow-circle-right pop"></i>
+        To answer this, we compare our observed $\chi^2$ to what we would expect <span class="pop">if the null hypothesis ($H_0$) were actually true</span>.
+      </p>
+<p class="u em fragment left-justify" data-fragment-index="2">
+        Where does this comparison distribution come from?
+      </p>
+<ul class="small fragment left-justify" data-fragment-index="3">
+<li><strong>Simulation:</strong> Randomly shuffle or generate many samples under $H_0$ to build up the distribution of possible $\chi^2$ values.</li>
+<li>
+<strong>Theoretical distribution:</strong> Use the mathematical $\chi^2$ distribution, <span class="warning">but only if its assumptions are met!</span>
+</li>
+</ul>
+<p class="small em fragment left-justify" data-fragment-index="4">
+<span class="faded">This comparison helps us determine whether our result was likely to come from chance alone, or if it is statistically significant.</span>
+</p>
+</div>
+</div>
+</div>
+<aside class="notes">
+<p>This let's us determine whether our result was likely to come from chance alone, or if it is statistically significant.</p>
+</aside>
+</section>
+<!-- $\chi^2$ Distribution -->
+<section>
+<div class="grid-wrapper">
+<div class="header">
+<h2>$\chi^2$ Distribution: Simulation</h2>
+</div>
+<div class="content">
+<div class="grid-generic" style="grid-template-columns:1fr 1fr;grid-auto-rows:auto;gap:5vmin;">
+<div style="gap:2vmin;">
+<p class="framed smaller">
+<span class="u em small faded">Note:</span> Like $\operatorname{F}$, $\chi^2$ will always be positive. Always use the <span class="danger">right tail</span> to find a p-value.
+        </p>
+<div class="space-h-sm smallest">
+<pre class="lang-matlab"><code data-trim="">
+% Rock-Paper-Scissors observed data (example: [Rock, Paper, Scissors])
+observed = [107 124 150]; 
+n = sum(observed);         % Total games
+expected = n .* [1/3 1/3 1/3]; % Expected if random choice
+numSims = 10000;          % Number of simulations
+chi2_sim = zeros(numSims,1);
+for i = 1:numSims
+    sim_counts = histcounts(randsample(1:3, n, true, [1/3 1/3 1/3]), 0.5:1:3.5);
+    chi2_sim(i) = sum((sim_counts - expected).^2 ./ expected);
+end
+% Observed chi-square statistic
+chi2_obs = sum((observed - expected).^2 ./ expected);
+% p-value is proportion of simulated chi2 at least as extreme as observed
+pval = mean(chi2_sim &gt;= chi2_obs);</code></pre>
+</div>
+</div>
+<div>
+<svg viewbox="0 0 432 288" width="100%">
+<use xlink:href="lib/img/rock-paper-scissors-simulation-chi2.svg#axes_1"></use>
+<use xlink:href="lib/img/rock-paper-scissors-simulation-chi2.svg#axes_2"></use>
+<use class="fragment" data-fragment-index="1" xlink:href="lib/img/rock-paper-scissors-simulation-chi2.svg#axes_3"></use>
+</svg>
+</div>
+<div style="grid-column: 1/3;">
+<p class="fragment" data-fragment-index="1">
+<i class="fas fa-arrow-circle-right danger"></i>
+          We have strong evidence against the null hypothesis. At least one of the hand signs frequency can be considered statistically different to the expected frequency of this hand sign if the probability of choosing either hand sign was $\frac{1}{3}$. 
+        </p>
+</div>
+</div>
+</div>
+</div>
+<aside class="notes">
+<p>Optional histogram:</p>
+<pre class="lang-matlab"><code data-trim="">
+    histogram(chi2_sim, 30); hold on;
+    xline(chi2_obs, 'r', 'LineWidth', 2);
+    xlabel('\chi^2'); ylabel('Frequency')
+    title('Monte Carlo distribution of \chi^2 under H_0')
+  </code></pre>
+</aside>
+</section>
+<!-- $\chi^2$ Distribution: Theory -->
+<section>
+<div class="grid-wrapper">
+<div class="header">
+<h2>$\chi^2$ Distribution: Theory</h2>
+</div>
+<div class="content">
+<div class="grid-generic" style="grid-template-columns:1fr;grid-auto-rows:auto;gap:2vmin;">
+<p class="left-justify">
+<span class="strong">If each of the expected counts are at least 10</span> (validity condition), AND if the null hypothesis is true, then the $\chi^2$ statistic follows a $\chi^2$-distribution, with degrees of freedom equal to:
+      </p>
+<p class="small danger">$df = (\textrm{number of categories} - 1)$</p>
+<div class="grid-generic box-width" style="grid-template-columns:1fr 1fr;grid-auto-rows:auto;gap:1vmin;">
+<div class="framed" style="max-height:500vh;justify-items:center;justify-content:center;">
+<img src="lib/img/chi2-table.png" width="100%"/>
+</div>
+<div style="max-height:500vh;">
+<img src="lib/img/chi2-distribution.svg" width="100%"/>
+</div>
+</div>
+</div>
+</div>
+</div>
+</section>
+<!-- $\chi^2$ Distribution: RPS -->
+<section>
+<div class="grid-wrapper">
+<div class="header">
+<h2>$\chi^2$ Distribution: RPS</h2>
+</div>
+<div class="content">
+<div class="grid-generic" style="grid-template-columns:1fr;grid-auto-rows:auto;gap:2vmin;">
+<p class="left-justify">
+<span class="u">For Rock-Paper-Scissors:</span><br/>
+            df = 3 - 1 = 2
+        </p>
+<div class="grid-generic box-width" style="grid-template-columns:1fr 1fr;grid-auto-rows:auto;gap:1vmin;">
+<div style="height:50vh;justify-items:center;justify-content:center;">
+<p class="smaller em">Simulation</p>
+<svg style="height:50vh;" viewbox="0 0 432 288" width="100%">
+<use xlink:href="lib/img/rock-paper-scissors-simulation-chi2.svg#axes_1"></use>
+<use xlink:href="lib/img/rock-paper-scissors-simulation-chi2.svg#axes_2"></use>
+<use xlink:href="lib/img/rock-paper-scissors-simulation-chi2.svg#axes_3"></use>
+</svg>
+</div>
+<div style="height:50vh;justify-items:center;justify-content:center;">
+<p class="smaller em">Theoretical distribution</p>
+<svg style="height:50vh;" viewbox="0 0 432 288" width="100%">
+<use xlink:href="lib/img/rock-paper-scissors-theory-chi2.svg#axes_1"></use>
+<use xlink:href="lib/img/rock-paper-scissors-theory-chi2.svg#axes_2"></use>
+</svg>
+</div>
+</div>
+</div>
+</div>
+</div>
+</section>
+<!-- $\chi^2$ Distribution: RPS -->
+<section>
+<div class="grid-wrapper">
+<div class="header">
+<h2>$\chi^2$ Distribution: RPS</h2>
+</div>
+<div class="content">
+<div class="grid-generic" style="grid-template-columns:5fr 2.4fr;grid-auto-rows:auto;gap:2vmin;">
+<div style="height:100%;">
+<p class="left-justify">
+<span class="u">For Rock-Paper-Scissors:</span> df = 3 - 1 = 2
+        </p>
+<!-- explanation -->
+<p class="left-justify smaller">
+          The observed $\chi^2$ value is 7.386, which corresponds to very small p-values (0.023 from simulation and 0.025 from the theoretical calculation), both less than the commonly used significance level of $\alpha=0.05$.
+        </p>
+<p class="left-justify fragment smaller">
+          Since these p-values are so low, it means the hand sign choices we observed in Rock-Paper-Scissors are <span class="info">unlikely to have occurred by random chance</span>. Instead, the data show a <span class="strong">statistically significant pattern or preference</span> in the players' choices, contrary to the assumption that all options (Rock, Paper, and Scissors) are equally likely. This could reflect real strategy or bias, i.e., something that might matter for both game theory and player psychology.
+        </p>
+</div>
+<div class="grid-generic" style="grid-template-columns:1fr;grid-auto-rows:auto;gap:2vmin;">
+<div style="display:flex;flex-direction:column;align-items:center;width:100%">
+<p class="smaller em">Simulation</p>
+<div style="width:90%;margin:0 auto;">
+<svg height="100%" preserveaspectratio="xMidYMid meet" viewbox="0 0 432 288" width="100%">
+<use xlink:href="lib/img/rock-paper-scissors-simulation-chi2.svg#axes_1"></use>
+<use xlink:href="lib/img/rock-paper-scissors-simulation-chi2.svg#axes_2"></use>
+<use xlink:href="lib/img/rock-paper-scissors-simulation-chi2.svg#axes_3"></use>
+</svg>
+</div>
+</div>
+<div style="display:flex;flex-direction:column;align-items:center;width:100%">
+<p class="smaller em">Theoretical distribution</p>
+<div style="width:90%;margin:0 auto;">
+<svg height="100%" preserveaspectratio="xMidYMid meet" viewbox="0 0 432 288" width="100%">
+<use xlink:href="lib/img/rock-paper-scissors-theory-chi2.svg#axes_1"></use>
+<use xlink:href="lib/img/rock-paper-scissors-theory-chi2.svg#axes_2"></use>
+</svg>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+<aside class="notes">
+<p>note here</p>
+</aside>
+</section>
+<!-- Follow Up -->
+<section>
+<div class="grid-wrapper">
+<div class="header">
+<h2>Follow Up</h2>
+</div>
+<div class="content">
+<div class="grid-generic" style="grid-template-columns:1fr;grid-auto-rows:auto;gap:5vmin;">
+<p class="em left-justify">
+      We found a difference in distribution pattern that may be considered statistically significant.
+    </p>
+<p class="question big">
+      So, what's next
+    </p>
+<p class="left-justify">
+      The $\chi^2$ test tells you whether you have an overall difference between the observed and expected pattern, but <span class="strong">it does not tell you which specific groups differ</span>: <span class="danger u">post hoc tests</span> do. 
+    </p>
+<p class="left-justify">
+<span class="muted u em">Note:</span>
+      Because post hoc tests are run to confirm where the differences occurred between groups, they should only be run when you have shown an overall statistically significant difference. Post hoc tests are termed <span class="strong">a posteriori tests</span>, that is, performed after the event (the event in this case being the overall analysis).
+    </p>
+</div>
+</div>
+</div>
+</section>
+<!-- Follow Up -->
+<section>
+<div class="grid-wrapper">
+<div class="header">
+<h2>Follow Up</h2>
+</div>
+<div class="content">
+<div class="grid-generic" style="grid-template-columns:1fr;grid-auto-rows:auto;gap:1vmin;">
+<p class="em left-justify">
+      We found a difference in the distributional pattern considered statistically significant ($\text{p-value}\lt 0.05$)
+    </p>
+<p class="question big">
+      So, what's next
+    </p>
+<div class="left-justify">
+<p>
+<i class="fas fa-arrow-circle-right danger"></i>
+<span class="danger">No standard approach</span> to follow, there are many different follow-up approaches possible.
+      </p>
+<p class="framed border-pop">
+        We want to know if one of the hand sign (rock, paper, scissors) is used more often compared to the others so we could play the opposite sign more often to get an advantage.
+      </p>
+</div>
+<p class="fragment">
+<i class="fas fa-arrow-circle-right pink"></i>
+      Now that we know that there is a statistical difference in the distribution pattern of the signs, we could use <span class="pink">pairwise analysis of difference in proportions</span> to determine exactly which signs are more often played (i.e.: <span class="em">Tukey post hoc test</span>).
+    </p>
+<div class="grid-generic fragment" style="grid-template-columns:1fr 1fr 1fr;grid-auto-rows:auto;gap:5vmin;">
+<p class="framed border-muted fragment highlight-bg-warning-light black full-width padded">
+        Paper vs Scissors <br/> $d=-0.068$ <br/> pvalue=0.0583
+      </p>
+<p class="framed border-muted full-width padded fragment highlight-bg-danger-light black">
+        Paper vs Rock <br/> $d=0.045$ <br/> pvalue=0.2058
+      </p>
+<p class="framed border-muted fragment highlight-bg-success-light black full-width padded">
+        Rock vs Scissors <br/> $d=-0.113$ <br/> pvalue=0.0010
+      </p>
+</div>
+</div>
+</div>
+</div>
+<aside class="notes">
+<p>It apprears your opponent is using Scissors more often than the other hand signs.</p>
+<p>Which hand would you want to throw more often if you wanted to WIN?</p>
+<p>
+  Recall that the hypothesis was that all probabilities were equal, which we call UNIFORM. 
+  What about when the probabilities of each category level are non-uniform?
+</p>
+</aside>
+<!-- </section> -->
+</section>
+<section>
+<!-- When Theory Isn't Uniform: Mendel's Pea -->
+<!-- <section> -->
+<div class="grid-wrapper">
+<div class="header">
+<h2>When Theory Isn't Uniform</h2>
+</div>
+<div class="content">
+<div class="grid-generic no-hang" style="grid-template-columns:1fr;grid-auto-rows:auto;gap:5vmin;">
+<p>
+          A $\chi^2$ goodness-of-fit test assesses the <span class="info">total distance between the observed and theoretical distribution</span>, a sum of the squared, relative differences!
+        </p>
+<p class="framed framed border-pop bg-pop-alpha-02">
+          Note that the <span class="strong">theoretical proportions</span> for each category <span class="strong">do not have to be the same</span>!
+        </p>
+<hr style="clear:both;display:block;width:100%;height:2px;"/>
+<div class="grid-generic small" style="grid-template-columns:1fr auto 1fr auto;grid-auto-rows:auto;gap:5vmin;">
+<p class="no-margin-top fragment" data-fragment-index="1">
+<span class="u em">Ex:</span> Are the six colors (green, orange, blue, red, yellow, brown) of M&amp;Ms equally likely in a pack?
+          </p>
+<div class="fragment" data-fragment-index="1" style="height:100%;">
+<img src="lib/img/m&amp;ms-pic.png" width="100%"/>
+</div>
+<p class="no-margin-top fragment" data-fragment-index="2">
+<span class="u em">Ex:</span> Does the grade distribution of the class
+            follow the usual pattern?
+          </p>
+<div class="fragment" data-fragment-index="2" style="height:100%;">
+<img src="lib/img/multiple-proportions-grades.svg" width="100%"/>
+</div>
+</div>
+</div>
+</div>
+</div>
+<aside class="notes">
+<p>
+      Recall that the theoretical distribution for the RPS was uniform: 1/3 across. 
+      But this isn't always the case, consider expected final grades distribution.
+    </p>
+<p>
+      Suppose you had some other theoretical distribution to test against.
+    </p>
+</aside>
+</section>
+<!-- Mendel's Peas -->
+<section data-auto-animate="">
+<div class="grid-wrapper">
+<div class="header">
+<h2 data-id="mlab">Mendel's Peas</h2>
+</div>
+<div class="content">
+<div class="grid-generic" style="grid-template-columns:1fr 0.9fr;grid-auto-rows:auto;gap:3vmin;">
+<div class="left-justify small" style="gap:5vmin;">
+<p data-id="mtop">
+            In his groundbreaking 1866 work, <span class="strong">Gregor Mendel</span>, often hailed as the "father of genetics," meticulously cataloged the inheritance patterns of pea plants. Through careful cross-breeding experiments, Mendel deduced foundational genetic laws, quantifying inheritance through phenotypic ratios.
+          </p>
+<p data-id="mbot">
+            His rigor in experimentation yielded phenotypic distributions that <span class="pop">remarkably aligned with the ratios his genetic models predicted</span>. These models proposed discrete units of inheritance (now known as alleles) and the concepts of dominant and recessive traits, which laid the groundwork for the modern understanding of genetic inheritance.
+          </p>
+</div>
+<div data-id="mright" style="height:100%;">
+<img class="framed" src="lib/img/mendel-pea-genetics.png" width="100%"/>
+<img class="framed fragment" src="lib/img/mendel-pea-results.png"/>
+</div>
+<div data-id="mfoot" style="grid-column:1/3;">
+</div>
+</div>
+</div>
+</div>
+<aside class="notes">
+<p>Introduce Gregor Mendel as a meticulous experimenter whose work in the mid-19th century laid the foundation for our understanding of genetic inheritance.</p>
+<p>Explain how Mendel's methodical cross-breeding of pea plants allowed him to observe patterns of inheritance that were predictable and quantifiable, challenging the prevailing blending theories of the time.</p>
+<p>Highlight that Mendel's discovery of dominant and recessive traits, and the consistent 3:1 ratio observed in the second filial (F2) generation, was revolutionary. It was this clear mathematical pattern that indicated the presence of underlying principles governing inheritance.</p>
+<p>Discuss the importance of Mendel's ratios, which emerged from analyzing large sample sizes-key to validating his genetic models. Emphasize the engineering parallels in systematic data collection and validation of theoretical models against empirical data.</p>
+<p>Finally, transition to how these historic findings form the basis of the Chi-Squared test, illustrating the segue into the topic of Chi-Squared analysis for the audience.</p>
+</aside>
+</section>
+<!-- Mendel's Peas -->
+<section data-auto-animate="">
+<div class="grid-wrapper">
+<div class="header">
+<h2 data-id="mlab">Mendel's Peas</h2>
+</div>
+<div class="content">
+<div class="grid-generic" style="grid-template-columns:1fr 0.9fr;grid-auto-rows:auto;gap:3vmin;">
+<div class="left-justify small" style="gap:5vmin;">
+<p class="framed padded" data-id="mtop">
+            Does the observed experimental distribution match the
+            theoretical distribution predicted by genetics?
+          </p>
+<p data-id="mbot">
+<i class="fas fa-arrow-circle-right pop"></i>
+            Let's test these data against the <span class="pop">null hypothesis of the proportions distribution</span> based on the theory of genetics.
+          </p>
+</div>
+<div data-id="mright" style="height:100%;">
+<table class="center-justify latex-style-table-row-labels small">
+<col width="44%"/>
+<col width="28%"/>
+<col width="28%"/>
+<tr class="bg-warning-light black">
+<td>Phenotype</td>
+<td>Theoretical proportion</td>
+<td>Observed count</td>
+</tr>
+<tr>
+<td>Round, Yellow</td>
+<td>$9/16$</td>
+<td>$315$</td>
+</tr>
+<tr>
+<td>Round, Green</td>
+<td>$3/16$</td>
+<td>$108$</td>
+</tr>
+<tr>
+<td>Wrinkled, Yellow</td>
+<td>$3/16$</td>
+<td>$101$</td>
+</tr>
+<tr>
+<td>Wrinkled, Green</td>
+<td>$1/16$</td>
+<td>$32$</td>
+</tr>
+<tr class="bg-muted-light black">
+<td>Total</td>
+<td>$1$</td>
+<td>$556$</td>
+</tr>
+</table>
+</div>
+<div class="left-justify box-width" data-id="mfoot" style="grid-column:1/3;justify-self:center;">
+<p class="fragment">
+<span class="u em">Null Hypothesis:</span><br/>
+            $H_0: \pi_1=\frac{9}{16},\, \pi_2=\frac{3}{16},\, \pi_3=\frac{3}{16},\, \pi_4=\frac{1}{16}$
+          </p>
+<p class="fragment">
+<span class="u em">Alternative Hypothesis:</span><br/>
+            $H_a:$ at least one $\pi_i$ is not as specified in $H_0$
+          </p>
+</div>
+</div>
+</div>
+</div>
+</section>
+<!-- Mendel's Peas -->
+<section data-auto-animate="">
+<div class="grid-wrapper">
+<div class="header">
+<h2 data-id="mlab">Mendel's Peas</h2>
+</div>
+<div class="content">
+<div class="grid-generic" style="grid-template-columns:1fr 0.9fr;grid-auto-rows:auto;gap:3vmin;">
+<div class="small" style="gap:5vmin;grid-column:1/3;">
+<p class="framed padded" data-id="mtop">
+              What is the <span class="pop">expected count for each pea category</span>? ($n_\mathrm{total}\times\pi_i$)
+            </p>
+</div>
+<div class="box-width" data-id="mright" style="height:100%;grid-column:1/3;">
+<table class="center-justify latex-style-table-row-labels smaller">
+<col width="29%"/>
+<col width="18%"/>
+<col width="18%"/>
+<col width="35%"/>
+<thead>
+<tr class="bg-warning-light black">
+<td>Phenotype</td>
+<td>Theoretical proportion</td>
+<td>Observed count</td>
+<td>Expected count</td>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Round, Yellow</td>
+<td>$9/16$</td>
+<td>$315$</td>
+<td>$556\times9/16=\class{pop}{312.75}$</td>
+</tr>
+<tr>
+<td>Round, Green</td>
+<td>$3/16$</td>
+<td>$108$</td>
+<td>$556\times3/16=\class{pop}{104.25}$</td>
+</tr>
+<tr>
+<td>Wrinkled, Yellow</td>
+<td>$3/16$</td>
+<td>$101$</td>
+<td>$556\times3/16=\class{pop}{104.25}$</td>
+</tr>
+<tr>
+<td>Wrinkled, Green</td>
+<td>$1/16$</td>
+<td>$32$</td>
+<td>$556\times1/16=\class{pop}{34.75}$</td>
+</tr>
+<tr class="bg-muted-light black">
+<td>Total</td>
+<td>$1$</td>
+<td>$556$</td>
+<td>$556$</td>
+</tr>
+</tbody>
+</table>
+</div>
+<div class="left-justify box-width" data-id="mfoot" style="grid-column:1/3;justify-self:center;">
+<p class="u fragment" data-fragment-index="1">
+<i class="fas fa-arrow-circle-right info"></i>
+              What is the calculated $\chi^2$ from these results?
+            </p>
+<p class="fragment" data-fragment-index="2">
+              $\chi^2=\frac{(315-312.75)^2}{312.75}+\frac{(108-104.25)^2}{104.25}+\frac{(101-104.25)^2}{104.25}+\frac{(32-34.75)^2}{34.75}$
+            </p>
+<p class="fragment" data-fragment-index="2">
+              $\chi^2=0.016+0.135+0.101+0.218$
+            </p>
+<p class="fragment info" data-fragment-index="2">
+              $\chi^2=0.470$
+            </p>
+</div>
+</div>
+</div>
+</div>
+</section>
+<!-- Mendel's Pea Experiment -->
+<section>
+<div class="grid-wrapper">
+<div class="header">
+<h2>Mendel's Pea Experiment</h2>
+</div>
+<div class="content">
+<div class="grid-generic no-hang" style="grid-template-columns:1fr;grid-auto-rows:auto;gap:3vmin;">
+<div class="grid-generic box-width" style="grid-template-columns:1fr 1fr;grid-auto-rows:auto;grid-row-gap:3vmin;">
+<div style="height:37vh;justify-items:center;justify-content:center;">
+<p class="smaller em">Simulation</p>
+<svg height="100%" viewbox="0 0 432 288">
+<use xlink:href="lib/img/mendel-pea-simulation-chi2.svg#axes_1"></use>
+<use xlink:href="lib/img/mendel-pea-simulation-chi2.svg#axes_2"></use>
+<use xlink:href="lib/img/mendel-pea-simulation-chi2.svg#axes_3"></use>
+</svg>
+</div>
+<div style="height:37vh;justify-items:center;justify-content:center;">
+<p class="smaller em">Theoretical distribution</p>
+<svg height="100%" viewbox="0 0 432 288">
+<use xlink:href="lib/img/mendel-pea-theory-chi2.svg#axes_1"></use>
+<use xlink:href="lib/img/mendel-pea-theory-chi2.svg#axes_2"></use>
+</svg>
+</div>
+</div>
+<div class="icon-left smaller">
+<div class="fragment" data-fragment-index="2"><i class="fas fa-exclamation-triangle danger"></i></div>
+<div class="small">
+<p class="fragment smaller" data-fragment-index="1">Our p-value is 0.93, should we <span class="em">accept</span> the Null Hypothesis?</p>
+<p class="fragment left-justify small" data-fragment-index="2">
+              No! You should never <span class="em">accept</span> the Null Hypothesis!<br>
+              A high p-value doesn't “prove” the <span class="danger">Null Hypothesis</span> is true.
+            </br></p>
+</div>
+</div>
+<p class="fragment smaller" data-fragment-index="3">
+          This p-value only <span class="danger">suggests</span> that the obtained distribution of pea phenotypes <span class="danger">could have been observed if the null hypothesis was true</span>. 
+        </p>
+</div>
+</div>
+</div>
+</section>
+<!-- $\chi^2$ Goodness Of Fit -->
+<section>
+<div class="grid-wrapper">
+<div class="header">
+<h2>$\chi^2$ Goodness Of Fit</h2>
+</div>
+<div class="content">
+<div class="grid-generic" style="grid-template-columns:1fr;grid-auto-rows:auto;gap:1vmin;">
+<div class="icon-left">
+<div><i class="fa-solid fa-share-from-square danger"></i></div>
+<p>Characterize the discrepancy between the <span class="u">overall distribution pattern</span> of observed and theoretical <span class="danger strong u">counts</span>.</p>
+</div>
+<div class="grid-generic" style="grid-template-columns:1fr 2fr;grid-auto-rows:auto;gap:5vmin;">
+<div>
+<p class="smallest rounded bg-pink-light black">
+              $\chi^2=\sum_{i=1}^n\frac{(\mathrm{Observed}_i-\mathrm{Expected}_i)^2}{\mathrm{Expected}_i}$ 
+            </p>
+<p class="em u" style="margin-top: 30px;">
+              Mendel's pea experiment
+            </p>
+<ul class="smaller">
+<li>Obsv. units: each pea</li>
+<li>Variable: pea type<br/>(4 possible outcomes)</li>
+</ul>
+<p class="smaller center pop">
+              $\mathrm{Expected}_i = n_\mathrm{total}\times\pi_i$
+            </p>
+</div>
+<div>
+<table class="center-justify latex-style-table-row-labels smaller">
+<col width="44%"/>
+<col width="28%"/>
+<col width="28%"/>
+<thead>
+<tr class="bg-warning-light black">
+<td>Phenotype</td>
+<td>Observed count</td>
+<td class="fragment danger bg-warning-light" data-fragment-index="2">Observed proportion</td>
+<td>Theoretical proportion</td>
+<td class="fragment bg-warning-light" data-fragment-index="1">Theoretical count</td>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Round, Yellow</td>
+<td>$315$</td>
+<td class="fragment danger" data-fragment-index="2">$315/556$</td>
+<td>$9/16$</td>
+<td class="fragment" data-fragment-index="1">$315\times9/16=\class{pop}{312.75}$</td>
+</tr>
+<tr>
+<td>Round, Green</td>
+<td>$108$</td>
+<td class="fragment danger" data-fragment-index="2">$108/556$</td>
+<td>$3/16$</td>
+<td class="fragment" data-fragment-index="1">$108\times3/16=\class{pop}{104.25}$</td>
+</tr>
+<tr>
+<td>Wrinkled, Yellow</td>
+<td>$101$</td>
+<td class="fragment danger" data-fragment-index="2">$101/556$</td>
+<td>$3/16$</td>
+<td class="fragment" data-fragment-index="1">$101\times3/16=\class{pop}{104.25}$</td>
+</tr>
+<tr>
+<td>Wrinkled, Green</td>
+<td>$32$</td>
+<td class="fragment danger" data-fragment-index="2">$32/556$</td>
+<td>$1/16$</td>
+<td class="fragment" data-fragment-index="1">$32\times1/16=\class{pop}{34.75}$</td>
+</tr>
+<tr class="bg-muted-light black">
+<td>Total</td>
+<td>$556$</td>
+<td class="fragment danger bg-muted-light" data-fragment-index="2">$556/556$</td>
+<td>$1$</td>
+<td class="fragment bg-muted-light" data-fragment-index="1">$556\times1=\class{pop}{556}$</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+<div class="icon-left small">
+<div><i class="fas fa-exclamation-triangle danger"></i></div>
+<p>
+<span class="danger">Use the counts, not the proportions</span> to calculate the $\chi^2$! <br/>
+            The <span class="u">sample size information is included in the counts</span>, not in the proportions ... a distribution of proportions <span class="as-code smaller">[1.0 / 0.0 / 0.0 / 0.0]</span> means very different things if it is from a sample of size 1 as opposed to  a sample of size 100.
+          </p>
+</div>
+</div>
+</div>
+</div>
+<aside class="notes">
+<p>To review, we use the counts and not the proportions, as sample size has an impact we don't want to throw away.</p>
+</aside>
+<!-- </section> -->
+</section>
+<section>
+<!-- Chi-Squared Definitions -->
+<!-- <section> -->
+<div class="grid-wrapper">
+<div class="header">
+<h2>Definitions: $\chi^2$</h2>
+</div>
+<div class="content">
+<div class="grid-generic full-width left-justify" style="
+        grid-template-columns: 2.5fr 7.5fr;
+        grid-auto-rows: auto;
+        row-gap: 1vmin;
+        column-gap: 0;
+      ">
+<!-- Term 1 -->
+<div class="fragment small border-bottom" data-fragment-index="1" style="height: 100%; align-items: center">
+<p><i class="fa-solid fa-file-contract"></i> Chi-Squared Test</p>
+</div>
+<div class="fragment small border-bottom" data-fragment-index="1" style="height: 100%; align-items: center">
+<p>
+          A statistical test used to determine if there is a significant
+          difference between the expected frequencies and the observed
+          frequencies in one or more categories.
+        </p>
+</div>
+<!-- Term 2 -->
+<div class="fragment small border-bottom" data-fragment-index="2" style="height: 100%; align-items: center">
+<p><i class="fa-solid fa-file-contract"></i> Expected Frequency</p>
+</div>
+<div class="fragment small border-bottom" data-fragment-index="2" style="height: 100%; align-items: center">
+<p>
+          The frequency expected in a category if the null hypothesis is true,
+          calculated as the total sample size multiplied by the expected
+          proportion under the null hypothesis.
+        </p>
+</div>
+<!-- Term 3 -->
+<div class="fragment small border-bottom" data-fragment-index="3" style="height: 100%; align-items: center">
+<p><i class="fa-solid fa-file-contract"></i> Observed Frequency</p>
+</div>
+<div class="fragment small border-bottom" data-fragment-index="3" style="height: 100%; align-items: center">
+<p>The actual frequency observed in the sample for a category.</p>
+</div>
+<!-- Term 4 -->
+<div class="fragment small border-bottom" data-fragment-index="4" style="height: 100%; align-items: center">
+<p><i class="fa-solid fa-file-contract"></i> Chi-Squared Statistic</p>
+</div>
+<div class="fragment small border-bottom" data-fragment-index="4" style="height: 100%; align-items: center">
+<p>
+          A measure of the discrepancy between the observed and expected
+          frequencies, calculated using the formula: \( \chi^2 = \sum
+          \frac{{(Observed - Expected)^2}}{Expected} \).
+        </p>
+</div>
+<!-- Term 5 -->
+<div class="fragment small border-bottom" data-fragment-index="5" style="height: 100%; align-items: center">
+<p><i class="fa-solid fa-file-contract"></i> Degrees of Freedom</p>
+</div>
+<div class="fragment small border-bottom" data-fragment-index="5" style="height: 100%; align-items: center">
+<p>
+          In the context of the chi-squared test, the number of degrees of
+          freedom is the number of categories minus one.
+        </p>
+</div>
+<!-- Term 6 -->
+<div class="fragment small border-bottom" data-fragment-index="6" style="height: 100%; align-items: center">
+<p><i class="fa-solid fa-file-contract"></i> Goodness of Fit</p>
+</div>
+<div class="fragment small border-bottom" data-fragment-index="6" style="height: 100%; align-items: center">
+<p>
+          A type of chi-squared test that assesses how well the observed
+          distribution of data matches with the expected distribution if no
+          relationship exists in the population.
+        </p>
+</div>
+</div>
+</div>
+</div>
+<aside class="notes">
+  This slide covers fundamental terms and definitions in Chi-Squared testing,
+  suitable for study and reference, aiding students in understanding key
+  concepts and their applications in statistical analysis.
+</aside>
+<!-- </section> -->
+</section>
+</div>
+<footer class="main-footer">
+<span>
+          Lecture 22
+        </span>
+<span style="text-align:center;">
+</span>
+<span style="text-align:right;">
+<a href="https:\\khrisgriffis.com" rel="noopener noreferrer" target="_blank">Khris Griffis ©2025</a>
+</span>
+</footer>
+</div>
+<script src="./src/reveal.js">
+</script>
+<script src="./src/plugin/notes/notes.js">
+</script>
+<script src="./src/plugin/highlight/highlight.js">
+</script>
+<script src="./src/plugin/math/math.js">
+</script>
+<script src="./src/plugin/reveal-splash/reveal-splash.js">
+</script>
+<script src="./src/plugin/vizzy-reveal/vizzy.js">
+</script>
+<script>
+      Reveal.initialize({
+              autoSlide: 0,
+              center: true,
+              controls: true,
+              controlsBackArrows: "faded",
+              controlsLayout: "bottom-right",
+              display: "block",
+              fragments: true,
+              fragmentInURL: true,
+              hash: true,
+              hideCursorTime: 5000,
+              keyboard: true,
+              mobileViewDistance: 3,
+              mouseWheel: false,
+              navigationMode: "linear",
+              overview: true,
+              pdfMaxPagesPerSlide: 1,
+              pdfSeparateFragments: false,
+              preloadIframes: null,
+              progress: false,
+              showNotes: false,
+              showSlideNumber: "print",
+              sortFragmentsOnSync: true,
+              touch: true,
+              transition: "fade",
+              transitionSpeed: "default",
+              viewDistance: 3,
+              backgroundTransition: "fade",
+              controlsTutorial: false,
+              embedded: false,
+              help: true,
+              hideInactiveCursor: true,
+              history: false,
+              loop: false,
+              previewLinks: false,
+              rtl: false,
+              shuffle: false,
+              slideNumber: false,
+              width: 1920,
+              height: 1080,
+              margin: 0.081,
+              minScale: 0.08,
+              maxScale: 1.67,
+              mathjax4: {
+                mathjax: "./src/plugin/mathjax/tex-chtml.js",
+                loader: {
+                  load: [
+                    "[tex]/html",
+                  ],
+                },
+                tex: {
+                  packages: {
+                    '[+]': [
+                      "html",
+                    ],
+                  },
+                  inlineMath: [
+                    ["$", "$"],
+                    ["\\(", "\\)"],
+                  ],
+                  displayMath: [
+                    ["$$", "$$"],
+                    ["\\[", "\\]"],
+                  ],
+                  processEscapes: true,
+                  processEnvironments: true,
+                  processRefs: true,
+                },
+                options: {
+                  skipHtmlTags: [
+                    "script",
+                    "noscript",
+                    "style",
+                    "textarea",
+                    "pre",
+                  ],
+                  enableMenu: true,
+                  menuOptions: {
+                    settings: {
+                      enrich: false,
+                      speech: false,
+                      braille: false,
+                      subtitles: false,
+                      inTabOrder: false,
+                      assistiveMml: false,
+                      showTex: true,
+                      semantics: true,
+                    },
+                    annotationTypes: {
+                      TeX: [
+                        "TeX",
+                        "LaTeX",
+                        "application/x-tex",
+                      ],
+                    },
+                  },
+                },
+                chtml: {
+                  scale: 0.8,
+                  minScale: 0.4,
+                },
+                Safe: {
+                  sizeMin: 0.4,
+                  sizeMax: 1.25,
+                },
+                output: {
+                  linebreaks: {
+                    inline: true,
+                    width: "100%",
+                    lineleading: 0.2,
+                    LinebreakVisitor: null,
+                  },
+                },
+              },
+              notes: {
+
+              },
+              highlight: {
+
+              },
+              vizzy: {
+                autoRunTransitions: true,
+                autoTransitionDelay: 100,
+                devMode: false,
+                onSlideChangedDelay: 0,
+              },
+              splash: {
+                splashImage: "lib/img/ME3040_splash.png",
+                text: "Welcome to ME3040!",
+                minimumDisplay: 2,
+              },
+            plugins: [RevealNotes, RevealHighlight, RevealMath.MathJax4, Splash, Vizzy]
+            });
+    </script>
+</body>
+</html>

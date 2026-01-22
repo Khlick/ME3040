@@ -1,0 +1,2753 @@
+@charset "UTF-8";
+.no-margin {
+  margin: 0 !important;
+  padding: 0 !important;
+}
+
+.reveal {
+  /*
+  .title-slide
+  - Grid layout for title slides with 4 rows, 5 columns
+  - fill-view mixin scales to fit view
+
+  .image
+  - Covers full grid, background image settings, z-index 1
+
+  .headline
+  - Top right, spans 2 columns, z-index 3
+  - fill-view mixin, bold h2
+
+  .sub-header
+  - Middle right, spans 2 columns, z-index 3
+  - .by paragraph with specific font and styling
+
+  .byline
+  - Bottom right, spans 2 columns, z-index 3
+  - .byinfo paragraph with specific font and styling
+
+  .background
+  - Partial cover, spans 2 columns, z-index 2
+  - Gradient background, border-radius, margin adjustment
+  */
+  /*
+  Provide a generic slide layout using grid css. This is used for 
+  section title content.
+  .grid-wrapper
+  - Responsive grid layout for slides: header, content, footer
+  - fill-view mixin scales to fit view
+  - 3 rows: auto (header), 1fr (content), min-content (footer)
+  - 3 columns: 1fr each
+
+  .header, h2
+  - Centered in header area
+
+  .content
+  - Centered flexbox in content area
+  - Child divs take full width
+
+  .foot-left, .foot-center, .foot-right
+  - Footer areas with respective text alignment, smaller font
+
+  .section-title-content
+  - Specific grid layout for section titles
+  - Areas: section-number, headlines, gap
+  - .section-number: Large, bold, stylized number
+  - .headlines: Column flexbox, custom fonts, colors
+  */
+}
+.reveal .title-slide {
+  margin: 0;
+  padding: 0;
+  height: calc(var(--slide-height) * 0.99 * var(--slide-scale));
+  width: 100%;
+  display: grid;
+  grid-template-rows: 1fr 1fr 1fr 1fr;
+  grid-template-columns: 10vw 1fr 1fr 1fr 1fr;
+}
+.reveal .title-slide .image {
+  grid-row: 1/5;
+  grid-column: 1/6;
+  z-index: 1;
+  background-repeat: no-repeat !important;
+  background-position: center center !important;
+  background-size: contain;
+}
+.reveal .title-slide .headline {
+  grid-row: 1/2;
+  grid-column: 4/6;
+  z-index: 3;
+  display: block;
+  justify-self: right;
+  align-self: center;
+  align-content: start;
+  height: calc(var(--slide-height) * 0.15 * var(--slide-scale));
+  width: 100%;
+}
+.reveal .title-slide .headline h2 {
+  font-weight: bold;
+}
+.reveal .title-slide .sub-header {
+  grid-row: 2/4;
+  grid-column: 4/6;
+  z-index: 3;
+  align-self: end;
+}
+.reveal .title-slide .sub-header p.by {
+  margin: 0;
+  padding: 0;
+  font-family: "Playfair Display", serif;
+  font-weight: normal;
+  text-align: end;
+}
+.reveal .title-slide .byline {
+  grid-row: 4/6;
+  grid-column: 4/6;
+  align-self: start;
+  z-index: 3;
+}
+.reveal .title-slide .byline p.byinfo {
+  margin: 0;
+  padding: 0;
+  font-family: "PT Sans", sans-serif;
+  font-style: italic;
+  text-align: end;
+}
+.reveal .title-slide .background {
+  grid-row: 1/5;
+  grid-column: 3/6;
+  z-index: 2;
+  border-radius: 2rem;
+  margin-right: -4vmin;
+}
+.reveal footer.main-footer {
+  position: absolute;
+  width: calc(100% - 1em);
+  bottom: 0;
+  font-size: 30%;
+  z-index: 1;
+  display: flex;
+  justify-content: space-between;
+  padding: 0.5em;
+}
+.reveal .grid-generic {
+  align-self: start;
+  justify-self: center;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  justify-items: center;
+  align-items: start;
+  justify-content: center;
+  align-content: start;
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+.reveal .grid-generic > div {
+  display: grid;
+  width: 100%;
+}
+.reveal .grid-generic > div p {
+  margin-top: 3px;
+  margin-bottom: 0;
+  padding: 0;
+}
+.reveal .grid-generic > p {
+  width: 100%;
+  margin-top: 5px;
+  margin-bottom: 0;
+  padding: 0;
+}
+.reveal .grid-wrapper {
+  margin: 0;
+  padding: 0;
+  height: calc(var(--slide-height) * 0.95 * var(--slide-scale));
+  width: 100%;
+  box-sizing: border-box;
+  display: grid;
+  grid-template-areas: "header header header" "content content content" "foot-left foot-center foot-right";
+  grid-template-rows: auto 1fr min-content;
+  grid-template-columns: 1fr 1fr 1fr;
+  grid-column-gap: 1vmin;
+}
+.reveal .grid-wrapper .header {
+  grid-area: header;
+  align-self: center;
+  align-content: center;
+  padding-top: 0;
+  padding-bottom: 0;
+  margin-top: 0;
+  margin-bottom: 0;
+}
+.reveal .grid-wrapper .header > * {
+  margin-top: 0;
+  margin-bottom: 0;
+  padding-top: 0;
+  padding-bottom: 0;
+}
+.reveal .grid-wrapper .header .MathJax_Display {
+  margin-top: 0 !important;
+  margin-bottom: 0 !important;
+  padding-top: 0 !important;
+  padding-bottom: 0 !important;
+}
+.reveal .grid-wrapper > h2 {
+  grid-area: header;
+  align-self: center;
+  align-content: center;
+}
+.reveal .grid-wrapper .content {
+  grid-area: content;
+  display: flex;
+  flex-wrap: wrap;
+  flex-direction: column;
+  justify-content: center;
+  justify-items: center;
+  align-items: center;
+  align-content: center;
+  height: 100%;
+}
+.reveal .grid-wrapper .content > div {
+  width: 100%;
+}
+.reveal .grid-wrapper .foot-left {
+  grid-area: foot-left;
+  text-align: left;
+  font-size: 40%;
+}
+.reveal .grid-wrapper .foot-center {
+  grid-area: foot-center;
+  text-align: center;
+  font-size: 40%;
+}
+.reveal .grid-wrapper .foot-right {
+  grid-area: foot-right;
+  text-align: right;
+  font-size: 40%;
+}
+.reveal .grid-wrapper .section-title-content {
+  grid-area: content;
+  display: grid;
+  grid-template-areas: "section-number headlines gap";
+  grid-template-columns: min-content 20fr 1fr;
+  align-items: center;
+  grid-column-gap: 6vmin;
+  height: 100%;
+  width: 100%;
+}
+.reveal .grid-wrapper .section-title-content .section-number {
+  grid-area: section-number;
+  display: flex;
+  place-self: start center;
+  align-items: start;
+  margin: 0;
+  padding: 0;
+  transform: translateY(-6vmin);
+}
+.reveal .grid-wrapper .section-title-content .section-number .large-number {
+  font-size: 8em;
+  font-weight: bold;
+  margin: 0;
+  padding: 0;
+  text-align: top;
+  line-height: 1;
+}
+.reveal .grid-wrapper .section-title-content .section-number h2 {
+  overflow-wrap: break-word;
+}
+.reveal .grid-wrapper .section-title-content .headlines {
+  grid-area: headlines;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+}
+.reveal .grid-wrapper .section-title-content .headlines h2 {
+  align-self: center;
+}
+
+.massive {
+  font-size: 250% !important;
+}
+
+.huge {
+  font-size: 200% !important;
+}
+
+.biggest {
+  font-size: 160% !important;
+}
+
+.bigger {
+  font-size: 140% !important;
+}
+
+.big {
+  font-size: 110% !important;
+}
+
+.small {
+  font-size: 90% !important;
+}
+
+.smaller {
+  font-size: 80% !important;
+}
+
+.smallest {
+  font-size: 70% !important;
+}
+
+.tiny {
+  font-size: 65% !important;
+}
+
+.strong {
+  font-weight: bold !important;
+}
+
+.bold {
+  font-weight: bold !important;
+}
+
+.em {
+  font-style: italic !important;
+}
+
+.u {
+  text-decoration: underline;
+}
+
+.strike {
+  text-decoration: line-through !important;
+}
+
+.tt {
+  font-family: monospace !important;
+}
+
+.sf {
+  font-family: sans-serif !important;
+}
+
+.full-width {
+  width: 100% !important;
+}
+
+.q3-width {
+  width: 75% !important;
+}
+
+.half-width {
+  width: 50% !important;
+}
+
+.q1-width {
+  width: 25% !important;
+}
+
+.box-width {
+  width: 80% !important;
+}
+
+.left-justify, .left-justify p, .left-justify div {
+  text-align: left;
+}
+
+.right-justify, .right-justify p, .right-justify div {
+  text-align: right;
+}
+
+.just-justify, .just-justify p, .just-justify div {
+  text-align: justify;
+  text-justify: inter-word;
+  padding-right: 5px;
+  padding-left: 5px;
+}
+
+.no-hang > * {
+  margin-top: 0 !important;
+  margin-bottom: 0 !important;
+  padding-top: 0 !important;
+  padding-bottom: 0 !important;
+  line-height: 1.2 !important;
+}
+.no-hang .MathJax_Display {
+  margin-top: 0 !important;
+  margin-bottom: 0 !important;
+}
+
+.pdf-page .grid-wrapper .section-title-content .headlines {
+  max-width: 100% !important;
+  max-height: 80vh !important;
+}
+.pdf-page .grid-wrapper .section-title-content .headlines h2 {
+  display: block !important;
+  font-size: clamp(1.5rem, 4vw, 4.5rem) !important;
+  overflow-wrap: break-word !important;
+}
+.pdf-page .title-slide {
+  max-width: 100vw;
+  max-height: 90vh;
+}
+.pdf-page .print-invisible {
+  visibility: hidden !important;
+}
+
+/*********************************************
+* EMOJIS
+*********************************************/
+i.alien::before {
+  content: "👽";
+  font-family: "Noto Color Emoji", "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji", "Android Emoji", "EmojiSymbols", sans-serif;
+  speak: none;
+  font-style: normal;
+  font-weight: normal;
+  font-variant: normal;
+  text-transform: none;
+  line-height: 1;
+  -webkit-font-smoothing: antialiased;
+  font-size: 75%;
+}
+i.angry::before {
+  content: "😡";
+  font-family: "Noto Color Emoji", "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji", "Android Emoji", "EmojiSymbols", sans-serif;
+  speak: none;
+  font-style: normal;
+  font-weight: normal;
+  font-variant: normal;
+  text-transform: none;
+  line-height: 1;
+  -webkit-font-smoothing: antialiased;
+  font-size: 75%;
+}
+i.angry_face::before {
+  content: "🤬";
+  font-family: "Noto Color Emoji", "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji", "Android Emoji", "EmojiSymbols", sans-serif;
+  speak: none;
+  font-style: normal;
+  font-weight: normal;
+  font-variant: normal;
+  text-transform: none;
+  line-height: 1;
+  -webkit-font-smoothing: antialiased;
+  font-size: 75%;
+}
+i.arrowl::before {
+  content: "←";
+  font-family: "Noto Color Emoji", "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji", "Android Emoji", "EmojiSymbols", sans-serif;
+  speak: none;
+  font-style: normal;
+  font-weight: normal;
+  font-variant: normal;
+  text-transform: none;
+  line-height: 1;
+  -webkit-font-smoothing: antialiased;
+  font-size: 75%;
+}
+i.arrowr::before {
+  content: "→";
+  font-family: "Noto Color Emoji", "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji", "Android Emoji", "EmojiSymbols", sans-serif;
+  speak: none;
+  font-style: normal;
+  font-weight: normal;
+  font-variant: normal;
+  text-transform: none;
+  line-height: 1;
+  -webkit-font-smoothing: antialiased;
+  font-size: 75%;
+}
+i.atom::before {
+  content: "⚛";
+  font-family: "Noto Color Emoji", "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji", "Android Emoji", "EmojiSymbols", sans-serif;
+  speak: none;
+  font-style: normal;
+  font-weight: normal;
+  font-variant: normal;
+  text-transform: none;
+  line-height: 1;
+  -webkit-font-smoothing: antialiased;
+  font-size: 75%;
+}
+i.beaker::before {
+  content: "🧪";
+  font-family: "Noto Color Emoji", "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji", "Android Emoji", "EmojiSymbols", sans-serif;
+  speak: none;
+  font-style: normal;
+  font-weight: normal;
+  font-variant: normal;
+  text-transform: none;
+  line-height: 1;
+  -webkit-font-smoothing: antialiased;
+  font-size: 75%;
+}
+i.books::before {
+  content: "📚";
+  font-family: "Noto Color Emoji", "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji", "Android Emoji", "EmojiSymbols", sans-serif;
+  speak: none;
+  font-style: normal;
+  font-weight: normal;
+  font-variant: normal;
+  text-transform: none;
+  line-height: 1;
+  -webkit-font-smoothing: antialiased;
+  font-size: 75%;
+}
+i.brain::before {
+  content: "🧠";
+  font-family: "Noto Color Emoji", "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji", "Android Emoji", "EmojiSymbols", sans-serif;
+  speak: none;
+  font-style: normal;
+  font-weight: normal;
+  font-variant: normal;
+  text-transform: none;
+  line-height: 1;
+  -webkit-font-smoothing: antialiased;
+  font-size: 75%;
+}
+i.bulb::before {
+  content: "💡";
+  font-family: "Noto Color Emoji", "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji", "Android Emoji", "EmojiSymbols", sans-serif;
+  speak: none;
+  font-style: normal;
+  font-weight: normal;
+  font-variant: normal;
+  text-transform: none;
+  line-height: 1;
+  -webkit-font-smoothing: antialiased;
+  font-size: 75%;
+}
+i.calculator::before {
+  content: "🖩";
+  font-family: "Noto Color Emoji", "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji", "Android Emoji", "EmojiSymbols", sans-serif;
+  speak: none;
+  font-style: normal;
+  font-weight: normal;
+  font-variant: normal;
+  text-transform: none;
+  line-height: 1;
+  -webkit-font-smoothing: antialiased;
+  font-size: 75%;
+}
+i.calendar::before {
+  content: "🗓";
+  font-family: "Noto Color Emoji", "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji", "Android Emoji", "EmojiSymbols", sans-serif;
+  speak: none;
+  font-style: normal;
+  font-weight: normal;
+  font-variant: normal;
+  text-transform: none;
+  line-height: 1;
+  -webkit-font-smoothing: antialiased;
+  font-size: 75%;
+}
+i.chart::before {
+  content: "📈";
+  font-family: "Noto Color Emoji", "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji", "Android Emoji", "EmojiSymbols", sans-serif;
+  speak: none;
+  font-style: normal;
+  font-weight: normal;
+  font-variant: normal;
+  text-transform: none;
+  line-height: 1;
+  -webkit-font-smoothing: antialiased;
+  font-size: 75%;
+}
+i.chart-up::before {
+  content: "📈";
+  font-family: "Noto Color Emoji", "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji", "Android Emoji", "EmojiSymbols", sans-serif;
+  speak: none;
+  font-style: normal;
+  font-weight: normal;
+  font-variant: normal;
+  text-transform: none;
+  line-height: 1;
+  -webkit-font-smoothing: antialiased;
+  font-size: 75%;
+}
+i.chart-down::before {
+  content: "📉";
+  font-family: "Noto Color Emoji", "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji", "Android Emoji", "EmojiSymbols", sans-serif;
+  speak: none;
+  font-style: normal;
+  font-weight: normal;
+  font-variant: normal;
+  text-transform: none;
+  line-height: 1;
+  -webkit-font-smoothing: antialiased;
+  font-size: 75%;
+}
+i.check::before {
+  content: "✔︎";
+  font-family: "Noto Color Emoji", "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji", "Android Emoji", "EmojiSymbols", sans-serif;
+  speak: none;
+  font-style: normal;
+  font-weight: normal;
+  font-variant: normal;
+  text-transform: none;
+  line-height: 1;
+  -webkit-font-smoothing: antialiased;
+  font-size: 75%;
+}
+i.check-empty::before {
+  content: "☐️";
+  font-family: "Noto Color Emoji", "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji", "Android Emoji", "EmojiSymbols", sans-serif;
+  speak: none;
+  font-style: normal;
+  font-weight: normal;
+  font-variant: normal;
+  text-transform: none;
+  line-height: 1;
+  -webkit-font-smoothing: antialiased;
+  font-size: 75%;
+}
+i.checklist::before {
+  content: "☑️";
+  font-family: "Noto Color Emoji", "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji", "Android Emoji", "EmojiSymbols", sans-serif;
+  speak: none;
+  font-style: normal;
+  font-weight: normal;
+  font-variant: normal;
+  text-transform: none;
+  line-height: 1;
+  -webkit-font-smoothing: antialiased;
+  font-size: 75%;
+}
+i.clock::before {
+  content: "🕗";
+  font-family: "Noto Color Emoji", "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji", "Android Emoji", "EmojiSymbols", sans-serif;
+  speak: none;
+  font-style: normal;
+  font-weight: normal;
+  font-variant: normal;
+  text-transform: none;
+  line-height: 1;
+  -webkit-font-smoothing: antialiased;
+  font-size: 75%;
+}
+i.compass::before {
+  content: "🧭";
+  font-family: "Noto Color Emoji", "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji", "Android Emoji", "EmojiSymbols", sans-serif;
+  speak: none;
+  font-style: normal;
+  font-weight: normal;
+  font-variant: normal;
+  text-transform: none;
+  line-height: 1;
+  -webkit-font-smoothing: antialiased;
+  font-size: 75%;
+}
+i.construction::before {
+  content: "🚧";
+  font-family: "Noto Color Emoji", "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji", "Android Emoji", "EmojiSymbols", sans-serif;
+  speak: none;
+  font-style: normal;
+  font-weight: normal;
+  font-variant: normal;
+  text-transform: none;
+  line-height: 1;
+  -webkit-font-smoothing: antialiased;
+  font-size: 75%;
+}
+i.cool::before {
+  content: "😎";
+  font-family: "Noto Color Emoji", "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji", "Android Emoji", "EmojiSymbols", sans-serif;
+  speak: none;
+  font-style: normal;
+  font-weight: normal;
+  font-variant: normal;
+  text-transform: none;
+  line-height: 1;
+  -webkit-font-smoothing: antialiased;
+  font-size: 75%;
+}
+i.crying::before {
+  content: "😭";
+  font-family: "Noto Color Emoji", "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji", "Android Emoji", "EmojiSymbols", sans-serif;
+  speak: none;
+  font-style: normal;
+  font-weight: normal;
+  font-variant: normal;
+  text-transform: none;
+  line-height: 1;
+  -webkit-font-smoothing: antialiased;
+  font-size: 75%;
+}
+i.dice::before {
+  content: "🎲";
+  font-family: "Noto Color Emoji", "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji", "Android Emoji", "EmojiSymbols", sans-serif;
+  speak: none;
+  font-style: normal;
+  font-weight: normal;
+  font-variant: normal;
+  text-transform: none;
+  line-height: 1;
+  -webkit-font-smoothing: antialiased;
+  font-size: 75%;
+}
+i.dna::before {
+  content: "🧬";
+  font-family: "Noto Color Emoji", "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji", "Android Emoji", "EmojiSymbols", sans-serif;
+  speak: none;
+  font-style: normal;
+  font-weight: normal;
+  font-variant: normal;
+  text-transform: none;
+  line-height: 1;
+  -webkit-font-smoothing: antialiased;
+  font-size: 75%;
+}
+i.dna_double::before {
+  content: "🧬";
+  font-family: "Noto Color Emoji", "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji", "Android Emoji", "EmojiSymbols", sans-serif;
+  speak: none;
+  font-style: normal;
+  font-weight: normal;
+  font-variant: normal;
+  text-transform: none;
+  line-height: 1;
+  -webkit-font-smoothing: antialiased;
+  font-size: 75%;
+}
+i.double_exclamation::before {
+  content: "‼";
+  font-family: "Noto Color Emoji", "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji", "Android Emoji", "EmojiSymbols", sans-serif;
+  speak: none;
+  font-style: normal;
+  font-weight: normal;
+  font-variant: normal;
+  text-transform: none;
+  line-height: 1;
+  -webkit-font-smoothing: antialiased;
+  font-size: 75%;
+}
+i.exclamation::before {
+  content: "❗";
+  font-family: "Noto Color Emoji", "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji", "Android Emoji", "EmojiSymbols", sans-serif;
+  speak: none;
+  font-style: normal;
+  font-weight: normal;
+  font-variant: normal;
+  text-transform: none;
+  line-height: 1;
+  -webkit-font-smoothing: antialiased;
+  font-size: 75%;
+}
+i.exclamation_question::before {
+  content: "⁉";
+  font-family: "Noto Color Emoji", "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji", "Android Emoji", "EmojiSymbols", sans-serif;
+  speak: none;
+  font-style: normal;
+  font-weight: normal;
+  font-variant: normal;
+  text-transform: none;
+  line-height: 1;
+  -webkit-font-smoothing: antialiased;
+  font-size: 75%;
+}
+i.exploding_head::before {
+  content: "🤯";
+  font-family: "Noto Color Emoji", "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji", "Android Emoji", "EmojiSymbols", sans-serif;
+  speak: none;
+  font-style: normal;
+  font-weight: normal;
+  font-variant: normal;
+  text-transform: none;
+  line-height: 1;
+  -webkit-font-smoothing: antialiased;
+  font-size: 75%;
+}
+i.fire::before {
+  content: "🔥";
+  font-family: "Noto Color Emoji", "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji", "Android Emoji", "EmojiSymbols", sans-serif;
+  speak: none;
+  font-style: normal;
+  font-weight: normal;
+  font-variant: normal;
+  text-transform: none;
+  line-height: 1;
+  -webkit-font-smoothing: antialiased;
+  font-size: 75%;
+}
+i.floppy_disk::before {
+  content: "💾";
+  font-family: "Noto Color Emoji", "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji", "Android Emoji", "EmojiSymbols", sans-serif;
+  speak: none;
+  font-style: normal;
+  font-weight: normal;
+  font-variant: normal;
+  text-transform: none;
+  line-height: 1;
+  -webkit-font-smoothing: antialiased;
+  font-size: 75%;
+}
+i.footprint::before {
+  content: "👣";
+  font-family: "Noto Color Emoji", "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji", "Android Emoji", "EmojiSymbols", sans-serif;
+  speak: none;
+  font-style: normal;
+  font-weight: normal;
+  font-variant: normal;
+  text-transform: none;
+  line-height: 1;
+  -webkit-font-smoothing: antialiased;
+  font-size: 75%;
+}
+i.gem_stone::before {
+  content: "💎";
+  font-family: "Noto Color Emoji", "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji", "Android Emoji", "EmojiSymbols", sans-serif;
+  speak: none;
+  font-style: normal;
+  font-weight: normal;
+  font-variant: normal;
+  text-transform: none;
+  line-height: 1;
+  -webkit-font-smoothing: antialiased;
+  font-size: 75%;
+}
+i.goggles::before {
+  content: "🥽";
+  font-family: "Noto Color Emoji", "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji", "Android Emoji", "EmojiSymbols", sans-serif;
+  speak: none;
+  font-style: normal;
+  font-weight: normal;
+  font-variant: normal;
+  text-transform: none;
+  line-height: 1;
+  -webkit-font-smoothing: antialiased;
+  font-size: 75%;
+}
+i.graduation_cap::before {
+  content: "🎓";
+  font-family: "Noto Color Emoji", "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji", "Android Emoji", "EmojiSymbols", sans-serif;
+  speak: none;
+  font-style: normal;
+  font-weight: normal;
+  font-variant: normal;
+  text-transform: none;
+  line-height: 1;
+  -webkit-font-smoothing: antialiased;
+  font-size: 75%;
+}
+i.graph::before {
+  content: "📉";
+  font-family: "Noto Color Emoji", "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji", "Android Emoji", "EmojiSymbols", sans-serif;
+  speak: none;
+  font-style: normal;
+  font-weight: normal;
+  font-variant: normal;
+  text-transform: none;
+  line-height: 1;
+  -webkit-font-smoothing: antialiased;
+  font-size: 75%;
+}
+i.grid::before {
+  content: "🗞";
+  font-family: "Noto Color Emoji", "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji", "Android Emoji", "EmojiSymbols", sans-serif;
+  speak: none;
+  font-style: normal;
+  font-weight: normal;
+  font-variant: normal;
+  text-transform: none;
+  line-height: 1;
+  -webkit-font-smoothing: antialiased;
+  font-size: 75%;
+}
+i.happy::before {
+  content: "🙂";
+  font-family: "Noto Color Emoji", "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji", "Android Emoji", "EmojiSymbols", sans-serif;
+  speak: none;
+  font-style: normal;
+  font-weight: normal;
+  font-variant: normal;
+  text-transform: none;
+  line-height: 1;
+  -webkit-font-smoothing: antialiased;
+  font-size: 75%;
+}
+i.key::before {
+  content: "🗝";
+  font-family: "Noto Color Emoji", "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji", "Android Emoji", "EmojiSymbols", sans-serif;
+  speak: none;
+  font-style: normal;
+  font-weight: normal;
+  font-variant: normal;
+  text-transform: none;
+  line-height: 1;
+  -webkit-font-smoothing: antialiased;
+  font-size: 75%;
+}
+i.lightbulb::before {
+  content: "💡";
+  font-family: "Noto Color Emoji", "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji", "Android Emoji", "EmojiSymbols", sans-serif;
+  speak: none;
+  font-style: normal;
+  font-weight: normal;
+  font-variant: normal;
+  text-transform: none;
+  line-height: 1;
+  -webkit-font-smoothing: antialiased;
+  font-size: 75%;
+}
+i.lightning::before {
+  content: "⚡";
+  font-family: "Noto Color Emoji", "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji", "Android Emoji", "EmojiSymbols", sans-serif;
+  speak: none;
+  font-style: normal;
+  font-weight: normal;
+  font-variant: normal;
+  text-transform: none;
+  line-height: 1;
+  -webkit-font-smoothing: antialiased;
+  font-size: 75%;
+}
+i.locked::before {
+  content: "🔒";
+  font-family: "Noto Color Emoji", "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji", "Android Emoji", "EmojiSymbols", sans-serif;
+  speak: none;
+  font-style: normal;
+  font-weight: normal;
+  font-variant: normal;
+  text-transform: none;
+  line-height: 1;
+  -webkit-font-smoothing: antialiased;
+  font-size: 75%;
+}
+i.loudspeaker::before {
+  content: "📢";
+  font-family: "Noto Color Emoji", "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji", "Android Emoji", "EmojiSymbols", sans-serif;
+  speak: none;
+  font-style: normal;
+  font-weight: normal;
+  font-variant: normal;
+  text-transform: none;
+  line-height: 1;
+  -webkit-font-smoothing: antialiased;
+  font-size: 75%;
+}
+i.magic_wand::before {
+  content: "🪄";
+  font-family: "Noto Color Emoji", "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji", "Android Emoji", "EmojiSymbols", sans-serif;
+  speak: none;
+  font-style: normal;
+  font-weight: normal;
+  font-variant: normal;
+  text-transform: none;
+  line-height: 1;
+  -webkit-font-smoothing: antialiased;
+  font-size: 75%;
+}
+i.magnifying_glass::before {
+  content: "🔍";
+  font-family: "Noto Color Emoji", "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji", "Android Emoji", "EmojiSymbols", sans-serif;
+  speak: none;
+  font-style: normal;
+  font-weight: normal;
+  font-variant: normal;
+  text-transform: none;
+  line-height: 1;
+  -webkit-font-smoothing: antialiased;
+  font-size: 75%;
+}
+i.medal::before {
+  content: "🥇";
+  font-family: "Noto Color Emoji", "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji", "Android Emoji", "EmojiSymbols", sans-serif;
+  speak: none;
+  font-style: normal;
+  font-weight: normal;
+  font-variant: normal;
+  text-transform: none;
+  line-height: 1;
+  -webkit-font-smoothing: antialiased;
+  font-size: 75%;
+}
+i.memo::before {
+  content: "📝";
+  font-family: "Noto Color Emoji", "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji", "Android Emoji", "EmojiSymbols", sans-serif;
+  speak: none;
+  font-style: normal;
+  font-weight: normal;
+  font-variant: normal;
+  text-transform: none;
+  line-height: 1;
+  -webkit-font-smoothing: antialiased;
+  font-size: 75%;
+}
+i.microscope::before {
+  content: "🔬";
+  font-family: "Noto Color Emoji", "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji", "Android Emoji", "EmojiSymbols", sans-serif;
+  speak: none;
+  font-style: normal;
+  font-weight: normal;
+  font-variant: normal;
+  text-transform: none;
+  line-height: 1;
+  -webkit-font-smoothing: antialiased;
+  font-size: 75%;
+}
+i.mirror::before {
+  content: "🪞";
+  font-family: "Noto Color Emoji", "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji", "Android Emoji", "EmojiSymbols", sans-serif;
+  speak: none;
+  font-style: normal;
+  font-weight: normal;
+  font-variant: normal;
+  text-transform: none;
+  line-height: 1;
+  -webkit-font-smoothing: antialiased;
+  font-size: 75%;
+}
+i.muscle::before {
+  content: "💪";
+  font-family: "Noto Color Emoji", "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji", "Android Emoji", "EmojiSymbols", sans-serif;
+  speak: none;
+  font-style: normal;
+  font-weight: normal;
+  font-variant: normal;
+  text-transform: none;
+  line-height: 1;
+  -webkit-font-smoothing: antialiased;
+  font-size: 75%;
+}
+i.nerd_face::before {
+  content: "🤓";
+  font-family: "Noto Color Emoji", "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji", "Android Emoji", "EmojiSymbols", sans-serif;
+  speak: none;
+  font-style: normal;
+  font-weight: normal;
+  font-variant: normal;
+  text-transform: none;
+  line-height: 1;
+  -webkit-font-smoothing: antialiased;
+  font-size: 75%;
+}
+i.notebook::before {
+  content: "📓";
+  font-family: "Noto Color Emoji", "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji", "Android Emoji", "EmojiSymbols", sans-serif;
+  speak: none;
+  font-style: normal;
+  font-weight: normal;
+  font-variant: normal;
+  text-transform: none;
+  line-height: 1;
+  -webkit-font-smoothing: antialiased;
+  font-size: 75%;
+}
+i.no-entry::before {
+  content: "⛔";
+  font-family: "Noto Color Emoji", "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji", "Android Emoji", "EmojiSymbols", sans-serif;
+  speak: none;
+  font-style: normal;
+  font-weight: normal;
+  font-variant: normal;
+  text-transform: none;
+  line-height: 1;
+  -webkit-font-smoothing: antialiased;
+  font-size: 75%;
+}
+i.no_entry::before {
+  content: "🚫";
+  font-family: "Noto Color Emoji", "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji", "Android Emoji", "EmojiSymbols", sans-serif;
+  speak: none;
+  font-style: normal;
+  font-weight: normal;
+  font-variant: normal;
+  text-transform: none;
+  line-height: 1;
+  -webkit-font-smoothing: antialiased;
+  font-size: 75%;
+}
+i.party_popper::before {
+  content: "🎉";
+  font-family: "Noto Color Emoji", "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji", "Android Emoji", "EmojiSymbols", sans-serif;
+  speak: none;
+  font-style: normal;
+  font-weight: normal;
+  font-variant: normal;
+  text-transform: none;
+  line-height: 1;
+  -webkit-font-smoothing: antialiased;
+  font-size: 75%;
+}
+i.pin::before {
+  content: "📌";
+  font-family: "Noto Color Emoji", "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji", "Android Emoji", "EmojiSymbols", sans-serif;
+  speak: none;
+  font-style: normal;
+  font-weight: normal;
+  font-variant: normal;
+  text-transform: none;
+  line-height: 1;
+  -webkit-font-smoothing: antialiased;
+  font-size: 75%;
+}
+i.questionmark::before {
+  content: "❓";
+  font-family: "Noto Color Emoji", "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji", "Android Emoji", "EmojiSymbols", sans-serif;
+  speak: none;
+  font-style: normal;
+  font-weight: normal;
+  font-variant: normal;
+  text-transform: none;
+  line-height: 1;
+  -webkit-font-smoothing: antialiased;
+  font-size: 75%;
+}
+i.report::before {
+  content: "📝";
+  font-family: "Noto Color Emoji", "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji", "Android Emoji", "EmojiSymbols", sans-serif;
+  speak: none;
+  font-style: normal;
+  font-weight: normal;
+  font-variant: normal;
+  text-transform: none;
+  line-height: 1;
+  -webkit-font-smoothing: antialiased;
+  font-size: 75%;
+}
+i.ribbon::before {
+  content: "🎗";
+  font-family: "Noto Color Emoji", "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji", "Android Emoji", "EmojiSymbols", sans-serif;
+  speak: none;
+  font-style: normal;
+  font-weight: normal;
+  font-variant: normal;
+  text-transform: none;
+  line-height: 1;
+  -webkit-font-smoothing: antialiased;
+  font-size: 75%;
+}
+i.robot::before {
+  content: "🤖";
+  font-family: "Noto Color Emoji", "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji", "Android Emoji", "EmojiSymbols", sans-serif;
+  speak: none;
+  font-style: normal;
+  font-weight: normal;
+  font-variant: normal;
+  text-transform: none;
+  line-height: 1;
+  -webkit-font-smoothing: antialiased;
+  font-size: 75%;
+}
+i.rocket::before {
+  content: "🚀";
+  font-family: "Noto Color Emoji", "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji", "Android Emoji", "EmojiSymbols", sans-serif;
+  speak: none;
+  font-style: normal;
+  font-weight: normal;
+  font-variant: normal;
+  text-transform: none;
+  line-height: 1;
+  -webkit-font-smoothing: antialiased;
+  font-size: 75%;
+}
+i.sad::before {
+  content: "😞";
+  font-family: "Noto Color Emoji", "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji", "Android Emoji", "EmojiSymbols", sans-serif;
+  speak: none;
+  font-style: normal;
+  font-weight: normal;
+  font-variant: normal;
+  text-transform: none;
+  line-height: 1;
+  -webkit-font-smoothing: antialiased;
+  font-size: 75%;
+}
+i.scream::before {
+  content: "😱";
+  font-family: "Noto Color Emoji", "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji", "Android Emoji", "EmojiSymbols", sans-serif;
+  speak: none;
+  font-style: normal;
+  font-weight: normal;
+  font-variant: normal;
+  text-transform: none;
+  line-height: 1;
+  -webkit-font-smoothing: antialiased;
+  font-size: 75%;
+}
+i.shrug::before {
+  content: "🤷";
+  font-family: "Noto Color Emoji", "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji", "Android Emoji", "EmojiSymbols", sans-serif;
+  speak: none;
+  font-style: normal;
+  font-weight: normal;
+  font-variant: normal;
+  text-transform: none;
+  line-height: 1;
+  -webkit-font-smoothing: antialiased;
+  font-size: 75%;
+}
+i.sigh::before {
+  content: "😔";
+  font-family: "Noto Color Emoji", "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji", "Android Emoji", "EmojiSymbols", sans-serif;
+  speak: none;
+  font-style: normal;
+  font-weight: normal;
+  font-variant: normal;
+  text-transform: none;
+  line-height: 1;
+  -webkit-font-smoothing: antialiased;
+  font-size: 75%;
+}
+i.skull_and_crossbones::before {
+  content: "☠";
+  font-family: "Noto Color Emoji", "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji", "Android Emoji", "EmojiSymbols", sans-serif;
+  speak: none;
+  font-style: normal;
+  font-weight: normal;
+  font-variant: normal;
+  text-transform: none;
+  line-height: 1;
+  -webkit-font-smoothing: antialiased;
+  font-size: 75%;
+}
+i.smiley::before {
+  content: "😄";
+  font-family: "Noto Color Emoji", "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji", "Android Emoji", "EmojiSymbols", sans-serif;
+  speak: none;
+  font-style: normal;
+  font-weight: normal;
+  font-variant: normal;
+  text-transform: none;
+  line-height: 1;
+  -webkit-font-smoothing: antialiased;
+  font-size: 75%;
+}
+i.sparkles::before {
+  content: "✨";
+  font-family: "Noto Color Emoji", "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji", "Android Emoji", "EmojiSymbols", sans-serif;
+  speak: none;
+  font-style: normal;
+  font-weight: normal;
+  font-variant: normal;
+  text-transform: none;
+  line-height: 1;
+  -webkit-font-smoothing: antialiased;
+  font-size: 75%;
+}
+i.speech_balloon::before {
+  content: "🗨";
+  font-family: "Noto Color Emoji", "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji", "Android Emoji", "EmojiSymbols", sans-serif;
+  speak: none;
+  font-style: normal;
+  font-weight: normal;
+  font-variant: normal;
+  text-transform: none;
+  line-height: 1;
+  -webkit-font-smoothing: antialiased;
+  font-size: 75%;
+}
+i.star::before {
+  content: "🌟";
+  font-family: "Noto Color Emoji", "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji", "Android Emoji", "EmojiSymbols", sans-serif;
+  speak: none;
+  font-style: normal;
+  font-weight: normal;
+  font-variant: normal;
+  text-transform: none;
+  line-height: 1;
+  -webkit-font-smoothing: antialiased;
+  font-size: 75%;
+}
+i.star-struck::before {
+  content: "🤩";
+  font-family: "Noto Color Emoji", "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji", "Android Emoji", "EmojiSymbols", sans-serif;
+  speak: none;
+  font-style: normal;
+  font-weight: normal;
+  font-variant: normal;
+  text-transform: none;
+  line-height: 1;
+  -webkit-font-smoothing: antialiased;
+  font-size: 75%;
+}
+i.stop_sign::before {
+  content: "🛑";
+  font-family: "Noto Color Emoji", "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji", "Android Emoji", "EmojiSymbols", sans-serif;
+  speak: none;
+  font-style: normal;
+  font-weight: normal;
+  font-variant: normal;
+  text-transform: none;
+  line-height: 1;
+  -webkit-font-smoothing: antialiased;
+  font-size: 75%;
+}
+i.student::before {
+  content: "🧑‍🎓";
+  font-family: "Noto Color Emoji", "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji", "Android Emoji", "EmojiSymbols", sans-serif;
+  speak: none;
+  font-style: normal;
+  font-weight: normal;
+  font-variant: normal;
+  text-transform: none;
+  line-height: 1;
+  -webkit-font-smoothing: antialiased;
+  font-size: 75%;
+}
+i.superhero::before {
+  content: "🦸";
+  font-family: "Noto Color Emoji", "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji", "Android Emoji", "EmojiSymbols", sans-serif;
+  speak: none;
+  font-style: normal;
+  font-weight: normal;
+  font-variant: normal;
+  text-transform: none;
+  line-height: 1;
+  -webkit-font-smoothing: antialiased;
+  font-size: 75%;
+}
+i.target::before {
+  content: "🎯";
+  font-family: "Noto Color Emoji", "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji", "Android Emoji", "EmojiSymbols", sans-serif;
+  speak: none;
+  font-style: normal;
+  font-weight: normal;
+  font-variant: normal;
+  text-transform: none;
+  line-height: 1;
+  -webkit-font-smoothing: antialiased;
+  font-size: 75%;
+}
+i.teacher::before {
+  content: "🧑‍🏫";
+  font-family: "Noto Color Emoji", "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji", "Android Emoji", "EmojiSymbols", sans-serif;
+  speak: none;
+  font-style: normal;
+  font-weight: normal;
+  font-variant: normal;
+  text-transform: none;
+  line-height: 1;
+  -webkit-font-smoothing: antialiased;
+  font-size: 75%;
+}
+i.telescope::before {
+  content: "🔭";
+  font-family: "Noto Color Emoji", "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji", "Android Emoji", "EmojiSymbols", sans-serif;
+  speak: none;
+  font-style: normal;
+  font-weight: normal;
+  font-variant: normal;
+  text-transform: none;
+  line-height: 1;
+  -webkit-font-smoothing: antialiased;
+  font-size: 75%;
+}
+i.test_tube::before {
+  content: "🧪";
+  font-family: "Noto Color Emoji", "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji", "Android Emoji", "EmojiSymbols", sans-serif;
+  speak: none;
+  font-style: normal;
+  font-weight: normal;
+  font-variant: normal;
+  text-transform: none;
+  line-height: 1;
+  -webkit-font-smoothing: antialiased;
+  font-size: 75%;
+}
+i.thinking::before {
+  content: "🤔";
+  font-family: "Noto Color Emoji", "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji", "Android Emoji", "EmojiSymbols", sans-serif;
+  speak: none;
+  font-style: normal;
+  font-weight: normal;
+  font-variant: normal;
+  text-transform: none;
+  line-height: 1;
+  -webkit-font-smoothing: antialiased;
+  font-size: 75%;
+}
+i.thought_balloon::before {
+  content: "💭";
+  font-family: "Noto Color Emoji", "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji", "Android Emoji", "EmojiSymbols", sans-serif;
+  speak: none;
+  font-style: normal;
+  font-weight: normal;
+  font-variant: normal;
+  text-transform: none;
+  line-height: 1;
+  -webkit-font-smoothing: antialiased;
+  font-size: 75%;
+}
+i.trophy::before {
+  content: "🏆";
+  font-family: "Noto Color Emoji", "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji", "Android Emoji", "EmojiSymbols", sans-serif;
+  speak: none;
+  font-style: normal;
+  font-weight: normal;
+  font-variant: normal;
+  text-transform: none;
+  line-height: 1;
+  -webkit-font-smoothing: antialiased;
+  font-size: 75%;
+}
+i.unlocked::before {
+  content: "🔓";
+  font-family: "Noto Color Emoji", "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji", "Android Emoji", "EmojiSymbols", sans-serif;
+  speak: none;
+  font-style: normal;
+  font-weight: normal;
+  font-variant: normal;
+  text-transform: none;
+  line-height: 1;
+  -webkit-font-smoothing: antialiased;
+  font-size: 75%;
+}
+i.vending_machine::before {
+  content: "🏧";
+  font-family: "Noto Color Emoji", "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji", "Android Emoji", "EmojiSymbols", sans-serif;
+  speak: none;
+  font-style: normal;
+  font-weight: normal;
+  font-variant: normal;
+  text-transform: none;
+  line-height: 1;
+  -webkit-font-smoothing: antialiased;
+  font-size: 75%;
+}
+i.warning_icon::before {
+  content: "🚨";
+  font-family: "Noto Color Emoji", "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji", "Android Emoji", "EmojiSymbols", sans-serif;
+  speak: none;
+  font-style: normal;
+  font-weight: normal;
+  font-variant: normal;
+  text-transform: none;
+  line-height: 1;
+  -webkit-font-smoothing: antialiased;
+  font-size: 75%;
+}
+i.wrench::before {
+  content: "🔧";
+  font-family: "Noto Color Emoji", "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji", "Android Emoji", "EmojiSymbols", sans-serif;
+  speak: none;
+  font-style: normal;
+  font-weight: normal;
+  font-variant: normal;
+  text-transform: none;
+  line-height: 1;
+  -webkit-font-smoothing: antialiased;
+  font-size: 75%;
+}
+
+i[role=emoji] {
+  font-family: "Noto Color Emoji", "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji", "Android Emoji", "EmojiSymbols", sans-serif;
+  speak: none;
+  font-style: normal;
+  font-weight: normal;
+  font-variant: normal;
+  text-transform: none;
+  line-height: 1;
+  -webkit-font-smoothing: antialiased;
+}
+i[role=emoji]::before {
+  content: attr(data-emoji);
+  font-size: 105%;
+}
+
+li.emoji-alien {
+  list-style-type: none;
+  position: relative;
+  padding-left: 1.5em;
+}
+li.emoji-alien::before {
+  content: "👽";
+  position: absolute;
+  left: 0;
+  top: 0;
+  font-family: "Noto Color Emoji", "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji", "Android Emoji", "EmojiSymbols", sans-serif;
+  font-style: normal;
+  font-size: 80%;
+}
+
+li.emoji-angry {
+  list-style-type: none;
+  position: relative;
+  padding-left: 1.5em;
+}
+li.emoji-angry::before {
+  content: "😡";
+  position: absolute;
+  left: 0;
+  top: 0;
+  font-family: "Noto Color Emoji", "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji", "Android Emoji", "EmojiSymbols", sans-serif;
+  font-style: normal;
+  font-size: 80%;
+}
+
+li.emoji-angry_face {
+  list-style-type: none;
+  position: relative;
+  padding-left: 1.5em;
+}
+li.emoji-angry_face::before {
+  content: "🤬";
+  position: absolute;
+  left: 0;
+  top: 0;
+  font-family: "Noto Color Emoji", "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji", "Android Emoji", "EmojiSymbols", sans-serif;
+  font-style: normal;
+  font-size: 80%;
+}
+
+li.emoji-arrowl {
+  list-style-type: none;
+  position: relative;
+  padding-left: 1.5em;
+}
+li.emoji-arrowl::before {
+  content: "←";
+  position: absolute;
+  left: 0;
+  top: 0;
+  font-family: "Noto Color Emoji", "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji", "Android Emoji", "EmojiSymbols", sans-serif;
+  font-style: normal;
+  font-size: 80%;
+}
+
+li.emoji-arrowr {
+  list-style-type: none;
+  position: relative;
+  padding-left: 1.5em;
+}
+li.emoji-arrowr::before {
+  content: "→";
+  position: absolute;
+  left: 0;
+  top: 0;
+  font-family: "Noto Color Emoji", "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji", "Android Emoji", "EmojiSymbols", sans-serif;
+  font-style: normal;
+  font-size: 80%;
+}
+
+li.emoji-atom {
+  list-style-type: none;
+  position: relative;
+  padding-left: 1.5em;
+}
+li.emoji-atom::before {
+  content: "⚛";
+  position: absolute;
+  left: 0;
+  top: 0;
+  font-family: "Noto Color Emoji", "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji", "Android Emoji", "EmojiSymbols", sans-serif;
+  font-style: normal;
+  font-size: 80%;
+}
+
+li.emoji-beaker {
+  list-style-type: none;
+  position: relative;
+  padding-left: 1.5em;
+}
+li.emoji-beaker::before {
+  content: "🧪";
+  position: absolute;
+  left: 0;
+  top: 0;
+  font-family: "Noto Color Emoji", "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji", "Android Emoji", "EmojiSymbols", sans-serif;
+  font-style: normal;
+  font-size: 80%;
+}
+
+li.emoji-books {
+  list-style-type: none;
+  position: relative;
+  padding-left: 1.5em;
+}
+li.emoji-books::before {
+  content: "📚";
+  position: absolute;
+  left: 0;
+  top: 0;
+  font-family: "Noto Color Emoji", "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji", "Android Emoji", "EmojiSymbols", sans-serif;
+  font-style: normal;
+  font-size: 80%;
+}
+
+li.emoji-brain {
+  list-style-type: none;
+  position: relative;
+  padding-left: 1.5em;
+}
+li.emoji-brain::before {
+  content: "🧠";
+  position: absolute;
+  left: 0;
+  top: 0;
+  font-family: "Noto Color Emoji", "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji", "Android Emoji", "EmojiSymbols", sans-serif;
+  font-style: normal;
+  font-size: 80%;
+}
+
+li.emoji-bulb {
+  list-style-type: none;
+  position: relative;
+  padding-left: 1.5em;
+}
+li.emoji-bulb::before {
+  content: "💡";
+  position: absolute;
+  left: 0;
+  top: 0;
+  font-family: "Noto Color Emoji", "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji", "Android Emoji", "EmojiSymbols", sans-serif;
+  font-style: normal;
+  font-size: 80%;
+}
+
+li.emoji-calculator {
+  list-style-type: none;
+  position: relative;
+  padding-left: 1.5em;
+}
+li.emoji-calculator::before {
+  content: "🖩";
+  position: absolute;
+  left: 0;
+  top: 0;
+  font-family: "Noto Color Emoji", "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji", "Android Emoji", "EmojiSymbols", sans-serif;
+  font-style: normal;
+  font-size: 80%;
+}
+
+li.emoji-calendar {
+  list-style-type: none;
+  position: relative;
+  padding-left: 1.5em;
+}
+li.emoji-calendar::before {
+  content: "🗓";
+  position: absolute;
+  left: 0;
+  top: 0;
+  font-family: "Noto Color Emoji", "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji", "Android Emoji", "EmojiSymbols", sans-serif;
+  font-style: normal;
+  font-size: 80%;
+}
+
+li.emoji-chart {
+  list-style-type: none;
+  position: relative;
+  padding-left: 1.5em;
+}
+li.emoji-chart::before {
+  content: "📈";
+  position: absolute;
+  left: 0;
+  top: 0;
+  font-family: "Noto Color Emoji", "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji", "Android Emoji", "EmojiSymbols", sans-serif;
+  font-style: normal;
+  font-size: 80%;
+}
+
+li.emoji-chart-up {
+  list-style-type: none;
+  position: relative;
+  padding-left: 1.5em;
+}
+li.emoji-chart-up::before {
+  content: "📈";
+  position: absolute;
+  left: 0;
+  top: 0;
+  font-family: "Noto Color Emoji", "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji", "Android Emoji", "EmojiSymbols", sans-serif;
+  font-style: normal;
+  font-size: 80%;
+}
+
+li.emoji-chart-down {
+  list-style-type: none;
+  position: relative;
+  padding-left: 1.5em;
+}
+li.emoji-chart-down::before {
+  content: "📉";
+  position: absolute;
+  left: 0;
+  top: 0;
+  font-family: "Noto Color Emoji", "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji", "Android Emoji", "EmojiSymbols", sans-serif;
+  font-style: normal;
+  font-size: 80%;
+}
+
+li.emoji-check {
+  list-style-type: none;
+  position: relative;
+  padding-left: 1.5em;
+}
+li.emoji-check::before {
+  content: "✔︎";
+  position: absolute;
+  left: 0;
+  top: 0;
+  font-family: "Noto Color Emoji", "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji", "Android Emoji", "EmojiSymbols", sans-serif;
+  font-style: normal;
+  font-size: 80%;
+}
+
+li.emoji-check-empty {
+  list-style-type: none;
+  position: relative;
+  padding-left: 1.5em;
+}
+li.emoji-check-empty::before {
+  content: "☐️";
+  position: absolute;
+  left: 0;
+  top: 0;
+  font-family: "Noto Color Emoji", "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji", "Android Emoji", "EmojiSymbols", sans-serif;
+  font-style: normal;
+  font-size: 80%;
+}
+
+li.emoji-checklist {
+  list-style-type: none;
+  position: relative;
+  padding-left: 1.5em;
+}
+li.emoji-checklist::before {
+  content: "☑️";
+  position: absolute;
+  left: 0;
+  top: 0;
+  font-family: "Noto Color Emoji", "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji", "Android Emoji", "EmojiSymbols", sans-serif;
+  font-style: normal;
+  font-size: 80%;
+}
+
+li.emoji-clock {
+  list-style-type: none;
+  position: relative;
+  padding-left: 1.5em;
+}
+li.emoji-clock::before {
+  content: "🕗";
+  position: absolute;
+  left: 0;
+  top: 0;
+  font-family: "Noto Color Emoji", "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji", "Android Emoji", "EmojiSymbols", sans-serif;
+  font-style: normal;
+  font-size: 80%;
+}
+
+li.emoji-compass {
+  list-style-type: none;
+  position: relative;
+  padding-left: 1.5em;
+}
+li.emoji-compass::before {
+  content: "🧭";
+  position: absolute;
+  left: 0;
+  top: 0;
+  font-family: "Noto Color Emoji", "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji", "Android Emoji", "EmojiSymbols", sans-serif;
+  font-style: normal;
+  font-size: 80%;
+}
+
+li.emoji-construction {
+  list-style-type: none;
+  position: relative;
+  padding-left: 1.5em;
+}
+li.emoji-construction::before {
+  content: "🚧";
+  position: absolute;
+  left: 0;
+  top: 0;
+  font-family: "Noto Color Emoji", "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji", "Android Emoji", "EmojiSymbols", sans-serif;
+  font-style: normal;
+  font-size: 80%;
+}
+
+li.emoji-cool {
+  list-style-type: none;
+  position: relative;
+  padding-left: 1.5em;
+}
+li.emoji-cool::before {
+  content: "😎";
+  position: absolute;
+  left: 0;
+  top: 0;
+  font-family: "Noto Color Emoji", "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji", "Android Emoji", "EmojiSymbols", sans-serif;
+  font-style: normal;
+  font-size: 80%;
+}
+
+li.emoji-crying {
+  list-style-type: none;
+  position: relative;
+  padding-left: 1.5em;
+}
+li.emoji-crying::before {
+  content: "😭";
+  position: absolute;
+  left: 0;
+  top: 0;
+  font-family: "Noto Color Emoji", "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji", "Android Emoji", "EmojiSymbols", sans-serif;
+  font-style: normal;
+  font-size: 80%;
+}
+
+li.emoji-dice {
+  list-style-type: none;
+  position: relative;
+  padding-left: 1.5em;
+}
+li.emoji-dice::before {
+  content: "🎲";
+  position: absolute;
+  left: 0;
+  top: 0;
+  font-family: "Noto Color Emoji", "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji", "Android Emoji", "EmojiSymbols", sans-serif;
+  font-style: normal;
+  font-size: 80%;
+}
+
+li.emoji-dna {
+  list-style-type: none;
+  position: relative;
+  padding-left: 1.5em;
+}
+li.emoji-dna::before {
+  content: "🧬";
+  position: absolute;
+  left: 0;
+  top: 0;
+  font-family: "Noto Color Emoji", "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji", "Android Emoji", "EmojiSymbols", sans-serif;
+  font-style: normal;
+  font-size: 80%;
+}
+
+li.emoji-dna_double {
+  list-style-type: none;
+  position: relative;
+  padding-left: 1.5em;
+}
+li.emoji-dna_double::before {
+  content: "🧬";
+  position: absolute;
+  left: 0;
+  top: 0;
+  font-family: "Noto Color Emoji", "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji", "Android Emoji", "EmojiSymbols", sans-serif;
+  font-style: normal;
+  font-size: 80%;
+}
+
+li.emoji-double_exclamation {
+  list-style-type: none;
+  position: relative;
+  padding-left: 1.5em;
+}
+li.emoji-double_exclamation::before {
+  content: "‼";
+  position: absolute;
+  left: 0;
+  top: 0;
+  font-family: "Noto Color Emoji", "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji", "Android Emoji", "EmojiSymbols", sans-serif;
+  font-style: normal;
+  font-size: 80%;
+}
+
+li.emoji-exclamation {
+  list-style-type: none;
+  position: relative;
+  padding-left: 1.5em;
+}
+li.emoji-exclamation::before {
+  content: "❗";
+  position: absolute;
+  left: 0;
+  top: 0;
+  font-family: "Noto Color Emoji", "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji", "Android Emoji", "EmojiSymbols", sans-serif;
+  font-style: normal;
+  font-size: 80%;
+}
+
+li.emoji-exclamation_question {
+  list-style-type: none;
+  position: relative;
+  padding-left: 1.5em;
+}
+li.emoji-exclamation_question::before {
+  content: "⁉";
+  position: absolute;
+  left: 0;
+  top: 0;
+  font-family: "Noto Color Emoji", "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji", "Android Emoji", "EmojiSymbols", sans-serif;
+  font-style: normal;
+  font-size: 80%;
+}
+
+li.emoji-exploding_head {
+  list-style-type: none;
+  position: relative;
+  padding-left: 1.5em;
+}
+li.emoji-exploding_head::before {
+  content: "🤯";
+  position: absolute;
+  left: 0;
+  top: 0;
+  font-family: "Noto Color Emoji", "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji", "Android Emoji", "EmojiSymbols", sans-serif;
+  font-style: normal;
+  font-size: 80%;
+}
+
+li.emoji-fire {
+  list-style-type: none;
+  position: relative;
+  padding-left: 1.5em;
+}
+li.emoji-fire::before {
+  content: "🔥";
+  position: absolute;
+  left: 0;
+  top: 0;
+  font-family: "Noto Color Emoji", "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji", "Android Emoji", "EmojiSymbols", sans-serif;
+  font-style: normal;
+  font-size: 80%;
+}
+
+li.emoji-floppy_disk {
+  list-style-type: none;
+  position: relative;
+  padding-left: 1.5em;
+}
+li.emoji-floppy_disk::before {
+  content: "💾";
+  position: absolute;
+  left: 0;
+  top: 0;
+  font-family: "Noto Color Emoji", "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji", "Android Emoji", "EmojiSymbols", sans-serif;
+  font-style: normal;
+  font-size: 80%;
+}
+
+li.emoji-footprint {
+  list-style-type: none;
+  position: relative;
+  padding-left: 1.5em;
+}
+li.emoji-footprint::before {
+  content: "👣";
+  position: absolute;
+  left: 0;
+  top: 0;
+  font-family: "Noto Color Emoji", "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji", "Android Emoji", "EmojiSymbols", sans-serif;
+  font-style: normal;
+  font-size: 80%;
+}
+
+li.emoji-gem_stone {
+  list-style-type: none;
+  position: relative;
+  padding-left: 1.5em;
+}
+li.emoji-gem_stone::before {
+  content: "💎";
+  position: absolute;
+  left: 0;
+  top: 0;
+  font-family: "Noto Color Emoji", "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji", "Android Emoji", "EmojiSymbols", sans-serif;
+  font-style: normal;
+  font-size: 80%;
+}
+
+li.emoji-goggles {
+  list-style-type: none;
+  position: relative;
+  padding-left: 1.5em;
+}
+li.emoji-goggles::before {
+  content: "🥽";
+  position: absolute;
+  left: 0;
+  top: 0;
+  font-family: "Noto Color Emoji", "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji", "Android Emoji", "EmojiSymbols", sans-serif;
+  font-style: normal;
+  font-size: 80%;
+}
+
+li.emoji-graduation_cap {
+  list-style-type: none;
+  position: relative;
+  padding-left: 1.5em;
+}
+li.emoji-graduation_cap::before {
+  content: "🎓";
+  position: absolute;
+  left: 0;
+  top: 0;
+  font-family: "Noto Color Emoji", "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji", "Android Emoji", "EmojiSymbols", sans-serif;
+  font-style: normal;
+  font-size: 80%;
+}
+
+li.emoji-graph {
+  list-style-type: none;
+  position: relative;
+  padding-left: 1.5em;
+}
+li.emoji-graph::before {
+  content: "📉";
+  position: absolute;
+  left: 0;
+  top: 0;
+  font-family: "Noto Color Emoji", "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji", "Android Emoji", "EmojiSymbols", sans-serif;
+  font-style: normal;
+  font-size: 80%;
+}
+
+li.emoji-grid {
+  list-style-type: none;
+  position: relative;
+  padding-left: 1.5em;
+}
+li.emoji-grid::before {
+  content: "🗞";
+  position: absolute;
+  left: 0;
+  top: 0;
+  font-family: "Noto Color Emoji", "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji", "Android Emoji", "EmojiSymbols", sans-serif;
+  font-style: normal;
+  font-size: 80%;
+}
+
+li.emoji-happy {
+  list-style-type: none;
+  position: relative;
+  padding-left: 1.5em;
+}
+li.emoji-happy::before {
+  content: "🙂";
+  position: absolute;
+  left: 0;
+  top: 0;
+  font-family: "Noto Color Emoji", "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji", "Android Emoji", "EmojiSymbols", sans-serif;
+  font-style: normal;
+  font-size: 80%;
+}
+
+li.emoji-key {
+  list-style-type: none;
+  position: relative;
+  padding-left: 1.5em;
+}
+li.emoji-key::before {
+  content: "🗝";
+  position: absolute;
+  left: 0;
+  top: 0;
+  font-family: "Noto Color Emoji", "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji", "Android Emoji", "EmojiSymbols", sans-serif;
+  font-style: normal;
+  font-size: 80%;
+}
+
+li.emoji-lightbulb {
+  list-style-type: none;
+  position: relative;
+  padding-left: 1.5em;
+}
+li.emoji-lightbulb::before {
+  content: "💡";
+  position: absolute;
+  left: 0;
+  top: 0;
+  font-family: "Noto Color Emoji", "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji", "Android Emoji", "EmojiSymbols", sans-serif;
+  font-style: normal;
+  font-size: 80%;
+}
+
+li.emoji-lightning {
+  list-style-type: none;
+  position: relative;
+  padding-left: 1.5em;
+}
+li.emoji-lightning::before {
+  content: "⚡";
+  position: absolute;
+  left: 0;
+  top: 0;
+  font-family: "Noto Color Emoji", "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji", "Android Emoji", "EmojiSymbols", sans-serif;
+  font-style: normal;
+  font-size: 80%;
+}
+
+li.emoji-locked {
+  list-style-type: none;
+  position: relative;
+  padding-left: 1.5em;
+}
+li.emoji-locked::before {
+  content: "🔒";
+  position: absolute;
+  left: 0;
+  top: 0;
+  font-family: "Noto Color Emoji", "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji", "Android Emoji", "EmojiSymbols", sans-serif;
+  font-style: normal;
+  font-size: 80%;
+}
+
+li.emoji-loudspeaker {
+  list-style-type: none;
+  position: relative;
+  padding-left: 1.5em;
+}
+li.emoji-loudspeaker::before {
+  content: "📢";
+  position: absolute;
+  left: 0;
+  top: 0;
+  font-family: "Noto Color Emoji", "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji", "Android Emoji", "EmojiSymbols", sans-serif;
+  font-style: normal;
+  font-size: 80%;
+}
+
+li.emoji-magic_wand {
+  list-style-type: none;
+  position: relative;
+  padding-left: 1.5em;
+}
+li.emoji-magic_wand::before {
+  content: "🪄";
+  position: absolute;
+  left: 0;
+  top: 0;
+  font-family: "Noto Color Emoji", "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji", "Android Emoji", "EmojiSymbols", sans-serif;
+  font-style: normal;
+  font-size: 80%;
+}
+
+li.emoji-magnifying_glass {
+  list-style-type: none;
+  position: relative;
+  padding-left: 1.5em;
+}
+li.emoji-magnifying_glass::before {
+  content: "🔍";
+  position: absolute;
+  left: 0;
+  top: 0;
+  font-family: "Noto Color Emoji", "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji", "Android Emoji", "EmojiSymbols", sans-serif;
+  font-style: normal;
+  font-size: 80%;
+}
+
+li.emoji-medal {
+  list-style-type: none;
+  position: relative;
+  padding-left: 1.5em;
+}
+li.emoji-medal::before {
+  content: "🥇";
+  position: absolute;
+  left: 0;
+  top: 0;
+  font-family: "Noto Color Emoji", "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji", "Android Emoji", "EmojiSymbols", sans-serif;
+  font-style: normal;
+  font-size: 80%;
+}
+
+li.emoji-memo {
+  list-style-type: none;
+  position: relative;
+  padding-left: 1.5em;
+}
+li.emoji-memo::before {
+  content: "📝";
+  position: absolute;
+  left: 0;
+  top: 0;
+  font-family: "Noto Color Emoji", "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji", "Android Emoji", "EmojiSymbols", sans-serif;
+  font-style: normal;
+  font-size: 80%;
+}
+
+li.emoji-microscope {
+  list-style-type: none;
+  position: relative;
+  padding-left: 1.5em;
+}
+li.emoji-microscope::before {
+  content: "🔬";
+  position: absolute;
+  left: 0;
+  top: 0;
+  font-family: "Noto Color Emoji", "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji", "Android Emoji", "EmojiSymbols", sans-serif;
+  font-style: normal;
+  font-size: 80%;
+}
+
+li.emoji-mirror {
+  list-style-type: none;
+  position: relative;
+  padding-left: 1.5em;
+}
+li.emoji-mirror::before {
+  content: "🪞";
+  position: absolute;
+  left: 0;
+  top: 0;
+  font-family: "Noto Color Emoji", "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji", "Android Emoji", "EmojiSymbols", sans-serif;
+  font-style: normal;
+  font-size: 80%;
+}
+
+li.emoji-muscle {
+  list-style-type: none;
+  position: relative;
+  padding-left: 1.5em;
+}
+li.emoji-muscle::before {
+  content: "💪";
+  position: absolute;
+  left: 0;
+  top: 0;
+  font-family: "Noto Color Emoji", "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji", "Android Emoji", "EmojiSymbols", sans-serif;
+  font-style: normal;
+  font-size: 80%;
+}
+
+li.emoji-nerd_face {
+  list-style-type: none;
+  position: relative;
+  padding-left: 1.5em;
+}
+li.emoji-nerd_face::before {
+  content: "🤓";
+  position: absolute;
+  left: 0;
+  top: 0;
+  font-family: "Noto Color Emoji", "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji", "Android Emoji", "EmojiSymbols", sans-serif;
+  font-style: normal;
+  font-size: 80%;
+}
+
+li.emoji-notebook {
+  list-style-type: none;
+  position: relative;
+  padding-left: 1.5em;
+}
+li.emoji-notebook::before {
+  content: "📓";
+  position: absolute;
+  left: 0;
+  top: 0;
+  font-family: "Noto Color Emoji", "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji", "Android Emoji", "EmojiSymbols", sans-serif;
+  font-style: normal;
+  font-size: 80%;
+}
+
+li.emoji-no-entry {
+  list-style-type: none;
+  position: relative;
+  padding-left: 1.5em;
+}
+li.emoji-no-entry::before {
+  content: "⛔";
+  position: absolute;
+  left: 0;
+  top: 0;
+  font-family: "Noto Color Emoji", "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji", "Android Emoji", "EmojiSymbols", sans-serif;
+  font-style: normal;
+  font-size: 80%;
+}
+
+li.emoji-no_entry {
+  list-style-type: none;
+  position: relative;
+  padding-left: 1.5em;
+}
+li.emoji-no_entry::before {
+  content: "🚫";
+  position: absolute;
+  left: 0;
+  top: 0;
+  font-family: "Noto Color Emoji", "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji", "Android Emoji", "EmojiSymbols", sans-serif;
+  font-style: normal;
+  font-size: 80%;
+}
+
+li.emoji-party_popper {
+  list-style-type: none;
+  position: relative;
+  padding-left: 1.5em;
+}
+li.emoji-party_popper::before {
+  content: "🎉";
+  position: absolute;
+  left: 0;
+  top: 0;
+  font-family: "Noto Color Emoji", "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji", "Android Emoji", "EmojiSymbols", sans-serif;
+  font-style: normal;
+  font-size: 80%;
+}
+
+li.emoji-pin {
+  list-style-type: none;
+  position: relative;
+  padding-left: 1.5em;
+}
+li.emoji-pin::before {
+  content: "📌";
+  position: absolute;
+  left: 0;
+  top: 0;
+  font-family: "Noto Color Emoji", "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji", "Android Emoji", "EmojiSymbols", sans-serif;
+  font-style: normal;
+  font-size: 80%;
+}
+
+li.emoji-questionmark {
+  list-style-type: none;
+  position: relative;
+  padding-left: 1.5em;
+}
+li.emoji-questionmark::before {
+  content: "❓";
+  position: absolute;
+  left: 0;
+  top: 0;
+  font-family: "Noto Color Emoji", "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji", "Android Emoji", "EmojiSymbols", sans-serif;
+  font-style: normal;
+  font-size: 80%;
+}
+
+li.emoji-report {
+  list-style-type: none;
+  position: relative;
+  padding-left: 1.5em;
+}
+li.emoji-report::before {
+  content: "📝";
+  position: absolute;
+  left: 0;
+  top: 0;
+  font-family: "Noto Color Emoji", "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji", "Android Emoji", "EmojiSymbols", sans-serif;
+  font-style: normal;
+  font-size: 80%;
+}
+
+li.emoji-ribbon {
+  list-style-type: none;
+  position: relative;
+  padding-left: 1.5em;
+}
+li.emoji-ribbon::before {
+  content: "🎗";
+  position: absolute;
+  left: 0;
+  top: 0;
+  font-family: "Noto Color Emoji", "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji", "Android Emoji", "EmojiSymbols", sans-serif;
+  font-style: normal;
+  font-size: 80%;
+}
+
+li.emoji-robot {
+  list-style-type: none;
+  position: relative;
+  padding-left: 1.5em;
+}
+li.emoji-robot::before {
+  content: "🤖";
+  position: absolute;
+  left: 0;
+  top: 0;
+  font-family: "Noto Color Emoji", "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji", "Android Emoji", "EmojiSymbols", sans-serif;
+  font-style: normal;
+  font-size: 80%;
+}
+
+li.emoji-rocket {
+  list-style-type: none;
+  position: relative;
+  padding-left: 1.5em;
+}
+li.emoji-rocket::before {
+  content: "🚀";
+  position: absolute;
+  left: 0;
+  top: 0;
+  font-family: "Noto Color Emoji", "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji", "Android Emoji", "EmojiSymbols", sans-serif;
+  font-style: normal;
+  font-size: 80%;
+}
+
+li.emoji-sad {
+  list-style-type: none;
+  position: relative;
+  padding-left: 1.5em;
+}
+li.emoji-sad::before {
+  content: "😞";
+  position: absolute;
+  left: 0;
+  top: 0;
+  font-family: "Noto Color Emoji", "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji", "Android Emoji", "EmojiSymbols", sans-serif;
+  font-style: normal;
+  font-size: 80%;
+}
+
+li.emoji-scream {
+  list-style-type: none;
+  position: relative;
+  padding-left: 1.5em;
+}
+li.emoji-scream::before {
+  content: "😱";
+  position: absolute;
+  left: 0;
+  top: 0;
+  font-family: "Noto Color Emoji", "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji", "Android Emoji", "EmojiSymbols", sans-serif;
+  font-style: normal;
+  font-size: 80%;
+}
+
+li.emoji-shrug {
+  list-style-type: none;
+  position: relative;
+  padding-left: 1.5em;
+}
+li.emoji-shrug::before {
+  content: "🤷";
+  position: absolute;
+  left: 0;
+  top: 0;
+  font-family: "Noto Color Emoji", "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji", "Android Emoji", "EmojiSymbols", sans-serif;
+  font-style: normal;
+  font-size: 80%;
+}
+
+li.emoji-sigh {
+  list-style-type: none;
+  position: relative;
+  padding-left: 1.5em;
+}
+li.emoji-sigh::before {
+  content: "😔";
+  position: absolute;
+  left: 0;
+  top: 0;
+  font-family: "Noto Color Emoji", "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji", "Android Emoji", "EmojiSymbols", sans-serif;
+  font-style: normal;
+  font-size: 80%;
+}
+
+li.emoji-skull_and_crossbones {
+  list-style-type: none;
+  position: relative;
+  padding-left: 1.5em;
+}
+li.emoji-skull_and_crossbones::before {
+  content: "☠";
+  position: absolute;
+  left: 0;
+  top: 0;
+  font-family: "Noto Color Emoji", "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji", "Android Emoji", "EmojiSymbols", sans-serif;
+  font-style: normal;
+  font-size: 80%;
+}
+
+li.emoji-smiley {
+  list-style-type: none;
+  position: relative;
+  padding-left: 1.5em;
+}
+li.emoji-smiley::before {
+  content: "😄";
+  position: absolute;
+  left: 0;
+  top: 0;
+  font-family: "Noto Color Emoji", "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji", "Android Emoji", "EmojiSymbols", sans-serif;
+  font-style: normal;
+  font-size: 80%;
+}
+
+li.emoji-sparkles {
+  list-style-type: none;
+  position: relative;
+  padding-left: 1.5em;
+}
+li.emoji-sparkles::before {
+  content: "✨";
+  position: absolute;
+  left: 0;
+  top: 0;
+  font-family: "Noto Color Emoji", "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji", "Android Emoji", "EmojiSymbols", sans-serif;
+  font-style: normal;
+  font-size: 80%;
+}
+
+li.emoji-speech_balloon {
+  list-style-type: none;
+  position: relative;
+  padding-left: 1.5em;
+}
+li.emoji-speech_balloon::before {
+  content: "🗨";
+  position: absolute;
+  left: 0;
+  top: 0;
+  font-family: "Noto Color Emoji", "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji", "Android Emoji", "EmojiSymbols", sans-serif;
+  font-style: normal;
+  font-size: 80%;
+}
+
+li.emoji-star {
+  list-style-type: none;
+  position: relative;
+  padding-left: 1.5em;
+}
+li.emoji-star::before {
+  content: "🌟";
+  position: absolute;
+  left: 0;
+  top: 0;
+  font-family: "Noto Color Emoji", "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji", "Android Emoji", "EmojiSymbols", sans-serif;
+  font-style: normal;
+  font-size: 80%;
+}
+
+li.emoji-star-struck {
+  list-style-type: none;
+  position: relative;
+  padding-left: 1.5em;
+}
+li.emoji-star-struck::before {
+  content: "🤩";
+  position: absolute;
+  left: 0;
+  top: 0;
+  font-family: "Noto Color Emoji", "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji", "Android Emoji", "EmojiSymbols", sans-serif;
+  font-style: normal;
+  font-size: 80%;
+}
+
+li.emoji-stop_sign {
+  list-style-type: none;
+  position: relative;
+  padding-left: 1.5em;
+}
+li.emoji-stop_sign::before {
+  content: "🛑";
+  position: absolute;
+  left: 0;
+  top: 0;
+  font-family: "Noto Color Emoji", "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji", "Android Emoji", "EmojiSymbols", sans-serif;
+  font-style: normal;
+  font-size: 80%;
+}
+
+li.emoji-student {
+  list-style-type: none;
+  position: relative;
+  padding-left: 1.5em;
+}
+li.emoji-student::before {
+  content: "🧑‍🎓";
+  position: absolute;
+  left: 0;
+  top: 0;
+  font-family: "Noto Color Emoji", "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji", "Android Emoji", "EmojiSymbols", sans-serif;
+  font-style: normal;
+  font-size: 80%;
+}
+
+li.emoji-superhero {
+  list-style-type: none;
+  position: relative;
+  padding-left: 1.5em;
+}
+li.emoji-superhero::before {
+  content: "🦸";
+  position: absolute;
+  left: 0;
+  top: 0;
+  font-family: "Noto Color Emoji", "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji", "Android Emoji", "EmojiSymbols", sans-serif;
+  font-style: normal;
+  font-size: 80%;
+}
+
+li.emoji-target {
+  list-style-type: none;
+  position: relative;
+  padding-left: 1.5em;
+}
+li.emoji-target::before {
+  content: "🎯";
+  position: absolute;
+  left: 0;
+  top: 0;
+  font-family: "Noto Color Emoji", "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji", "Android Emoji", "EmojiSymbols", sans-serif;
+  font-style: normal;
+  font-size: 80%;
+}
+
+li.emoji-teacher {
+  list-style-type: none;
+  position: relative;
+  padding-left: 1.5em;
+}
+li.emoji-teacher::before {
+  content: "🧑‍🏫";
+  position: absolute;
+  left: 0;
+  top: 0;
+  font-family: "Noto Color Emoji", "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji", "Android Emoji", "EmojiSymbols", sans-serif;
+  font-style: normal;
+  font-size: 80%;
+}
+
+li.emoji-telescope {
+  list-style-type: none;
+  position: relative;
+  padding-left: 1.5em;
+}
+li.emoji-telescope::before {
+  content: "🔭";
+  position: absolute;
+  left: 0;
+  top: 0;
+  font-family: "Noto Color Emoji", "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji", "Android Emoji", "EmojiSymbols", sans-serif;
+  font-style: normal;
+  font-size: 80%;
+}
+
+li.emoji-test_tube {
+  list-style-type: none;
+  position: relative;
+  padding-left: 1.5em;
+}
+li.emoji-test_tube::before {
+  content: "🧪";
+  position: absolute;
+  left: 0;
+  top: 0;
+  font-family: "Noto Color Emoji", "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji", "Android Emoji", "EmojiSymbols", sans-serif;
+  font-style: normal;
+  font-size: 80%;
+}
+
+li.emoji-thinking {
+  list-style-type: none;
+  position: relative;
+  padding-left: 1.5em;
+}
+li.emoji-thinking::before {
+  content: "🤔";
+  position: absolute;
+  left: 0;
+  top: 0;
+  font-family: "Noto Color Emoji", "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji", "Android Emoji", "EmojiSymbols", sans-serif;
+  font-style: normal;
+  font-size: 80%;
+}
+
+li.emoji-thought_balloon {
+  list-style-type: none;
+  position: relative;
+  padding-left: 1.5em;
+}
+li.emoji-thought_balloon::before {
+  content: "💭";
+  position: absolute;
+  left: 0;
+  top: 0;
+  font-family: "Noto Color Emoji", "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji", "Android Emoji", "EmojiSymbols", sans-serif;
+  font-style: normal;
+  font-size: 80%;
+}
+
+li.emoji-trophy {
+  list-style-type: none;
+  position: relative;
+  padding-left: 1.5em;
+}
+li.emoji-trophy::before {
+  content: "🏆";
+  position: absolute;
+  left: 0;
+  top: 0;
+  font-family: "Noto Color Emoji", "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji", "Android Emoji", "EmojiSymbols", sans-serif;
+  font-style: normal;
+  font-size: 80%;
+}
+
+li.emoji-unlocked {
+  list-style-type: none;
+  position: relative;
+  padding-left: 1.5em;
+}
+li.emoji-unlocked::before {
+  content: "🔓";
+  position: absolute;
+  left: 0;
+  top: 0;
+  font-family: "Noto Color Emoji", "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji", "Android Emoji", "EmojiSymbols", sans-serif;
+  font-style: normal;
+  font-size: 80%;
+}
+
+li.emoji-vending_machine {
+  list-style-type: none;
+  position: relative;
+  padding-left: 1.5em;
+}
+li.emoji-vending_machine::before {
+  content: "🏧";
+  position: absolute;
+  left: 0;
+  top: 0;
+  font-family: "Noto Color Emoji", "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji", "Android Emoji", "EmojiSymbols", sans-serif;
+  font-style: normal;
+  font-size: 80%;
+}
+
+li.emoji-warning_icon {
+  list-style-type: none;
+  position: relative;
+  padding-left: 1.5em;
+}
+li.emoji-warning_icon::before {
+  content: "🚨";
+  position: absolute;
+  left: 0;
+  top: 0;
+  font-family: "Noto Color Emoji", "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji", "Android Emoji", "EmojiSymbols", sans-serif;
+  font-style: normal;
+  font-size: 80%;
+}
+
+li.emoji-wrench {
+  list-style-type: none;
+  position: relative;
+  padding-left: 1.5em;
+}
+li.emoji-wrench::before {
+  content: "🔧";
+  position: absolute;
+  left: 0;
+  top: 0;
+  font-family: "Noto Color Emoji", "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji", "Android Emoji", "EmojiSymbols", sans-serif;
+  font-style: normal;
+  font-size: 80%;
+}
+
+li[role=fa] {
+  list-style: none; /* Remove default list bullet */
+  position: relative;
+}
+li[role=fa]::before {
+  content: attr(data-icon); /* Insert the icon from data-icon attribute */
+  font-family: "Font Awesome 6 Free"; /* Ensure you use the correct font family */
+  margin-right: 8px; /* Add some space between the icon and text */
+  font-weight: 900;
+}
+
+span.emoji {
+  font-family: "Noto Color Emoji", "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji", "Android Emoji", "EmojiSymbols", sans-serif !important;
+  font-style: normal;
+  display: inline-block;
+  vertical-align: middle;
+}

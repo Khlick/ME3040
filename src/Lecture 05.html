@@ -1,0 +1,1484 @@
+<!DOCTYPE html>
+
+<html lang="en-US">
+<head>
+<meta charset="utf-8"/>
+<meta content="notranslate" name="google"/>
+<meta content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" name="viewport"/>
+<title>
+      Lecture 05 - Normality And The Central Limit Theorem
+    </title>
+<link href="lib\favicon.png" rel="icon" type="image/x-icon"/>
+<link href="./src/css/reset.css" rel="stylesheet"/>
+<link href="./src/css/reveal.css" rel="stylesheet"/>
+<link href="./src/css/revealpack.css" rel="stylesheet"/>
+<link href="./src/theme/drG.css" id="theme" rel="stylesheet"/>
+<!-- highlight.js theme -->
+<link href="./src/theme/magula.css" id="highlight-theme" rel="stylesheet"/>
+<!-- Custom CSS -->
+<!-- Custom Scripts -->
+<!-- Print PDF and Show logic -->
+<script>
+      const params = window.location.search.replace('?', '').split('+');
+            const hasPrintPDF = params.includes('print-pdf');
+            const hasShow = params.includes('show');
+
+            const link = document.createElement('link');
+            link.rel = 'stylesheet';
+            link.type = 'text/css';
+            link.href = hasPrintPDF ? './src/css/print/pdf.css' : './src/css/print/paper.css';
+            document.head.appendChild(link);
+
+            if (hasPrintPDF && hasShow) {
+                const style = document.createElement('style');
+                style.innerHTML = `
+                    html.print-pdf .reveal .slides .pdf-page section .print-invisible,
+                    html.reveal-print .reveal .slides .pdf-page section .print-invisible {
+                        visibility: visible !important;
+                        display: block !important;
+                    }
+                `;
+                document.head.appendChild(style);
+            }
+    </script>
+<!-- Deck CSS Injections -->
+<!-- Deck Script Injections -->
+<!-- Deck Raw Injections -->
+</head>
+<body>
+<div class="reveal">
+<div class="slides">
+<section data-background-image="lib/img/bg_bimodal_3.png" id="deck-title-slide">
+<div class="title-slide background">
+<div class="headline">
+<h2 class="r-fit-text">
+                Lecture 05 - Normality
+              </h2>
+<h3>
+                And The Central Limit Theorem
+              </h3>
+</div>
+<div class="sub-header">
+<p class="by">
+                Khris Griffis, Ph.D.
+              </p>
+</div>
+<div class="byline">
+<p class="byinfo">
+                Lecture 05
+              </p>
+<p class="byinfo">
+                CSULA: ME3040
+              </p>
+</div>
+</div>
+</section>
+<section>
+<!-- Objectives -->
+<div class="grid-wrapper">
+<div class="header">
+<h2>Today's Objectives</h2>
+</div>
+<div class="content">
+<div class="grid-generic left-justify big" style="grid-template-columns: 1fr; grid-auto-rows: 1fr; gap: 1vmin">
+<div><p></p></div>
+<div class="border-bottom fragment" data-fragment-index="1">
+<p><i class="target"></i> Understand how the Central Limit Theorem (CLT) explains the emergence of the normal distribution</p>
+</div>
+<div class="border-bottom fragment" data-fragment-index="2">
+<p><i class="target"></i> Describe the shape and properties of the Normal and Standard Normal distributions</p>
+</div>
+<div class="border-bottom fragment" data-fragment-index="3">
+<p><i class="target"></i> Use the ECDF and QQ plots to evaluate whether a dataset is approximately normal</p>
+</div>
+<div class="border-bottom fragment" data-fragment-index="4">
+<p><i class="target"></i> Recognize the need for the t-distribution when the population standard deviation is unknown</p>
+</div>
+<div><p></p></div>
+</div>
+</div>
+</div>
+<aside class="notes">
+<p>We are connecting sampling theory to real-world data evaluation. This sets up how we move from data to inference. The transition to the t-distribution also prepares us for comparing sample means when $\sigma$ is not known.</p>
+</aside>
+</section>
+<section data-background-image="lib/img/norm_pdf.svg" data-background-repeat="no-repeat" data-background-size="contain" id="section-title-1">
+<div class="grid-wrapper">
+<div class="section-title-content" id="section-content-1">
+<div class="section-number">
+<span class="large-number">
+                  1
+                </span>
+</div>
+<div class="headlines">
+<h2 class="r-fit-text">
+                  The Normal Distribution
+                </h2>
+<h3>
+                  A Review
+                </h3>
+</div>
+</div>
+</div>
+<style>
+  #section-content-1.section-title-content {
+    background-color: rgba(240, 240, 240, 0.6) !important;
+    border-radius: 2rem !important;
+    box-shadow: 0 0 2rem 2rem rgba(240, 240, 240, 0.6) !important;
+  }
+</style>
+<aside class="notes">
+<p>Here is where one of the biggest issues lies, the normal distribution is a theoretical distribution that is used to model the behavior of many real-world phenomena. However, it is not always possible to directly observe the normal distribution in practice.</p>
+</aside>
+</section> <!-- End section title -->
+<!-- Normal Distribution -->
+<section>
+<div class="grid-wrapper">
+<div class="header">
+<h2>The Normal Distribution</h2>
+</div>
+<div class="content">
+<div class="grid-generic" data-id="cont1" style="grid-template-columns:2fr 1.5fr;grid-auto-rows:auto;gap:1vmin;">
+<div class="small" style="height:100%;"> <!-- Left Column: Definition and Example -->
+<p class="quoted">The normal (or Gaussian) distribution is a continuous probability distribution characterized by a symmetric, bell-shaped curve.</p>
+<div>
+<div class="no-hang"><p class="strong left-justify">PDF:</p> $$f(\class{warning}{x}; \class{info}{\mu}, \class{info}{\sigma}) = \frac{1}{\sigma\sqrt{2\pi}} e^{-\frac{1}{2}\left(\frac{x-\mu}{\sigma}\right)^2}$$</div>
+<div class="full-width small">
+<ul class="two-column-list no-hang">
+<li><span class="info">$\mu$</span> = Central Tendency ($E[X]$)</li>
+<li class="smaller">
+                  68% of the observations lie within 1 standard "distance" of the center
+                </li>
+<li><span class="info">$\sigma$</span> = Spread ($E[X-E[X]]$)</li>
+<li class="smaller">
+                  95% lie within 1.96 standard "distance" of the center
+                </li>
+<li><span class="warning">$x$</span> = Specific value of the continuous variable</li>
+<li class="smaller">
+                  99% lie within 2.58 standard "distance" of the center
+                </li>
+</ul>
+</div>
+</div>
+</div>
+<div style="height:100%;align-items:center;"> <!-- Right Column: Placeholder for Graphic -->
+<!-- <img src="lib/img/normal-distribution-standardized-distances.svg" alt="coinflip" width="100%;"> -->
+<svg style="margin-top: 0; margin-bottom: 0;margin-left:auto;margin-right:auto;" viewbox="0 0 468 288" width="100%">
+<use xlink:href="lib/img/normal-distribution-standardized-distances.svg#PolyCollection_1"></use>
+<use xlink:href="lib/img/normal-distribution-standardized-distances.svg#PolyCollection_2"></use>
+<use xlink:href="lib/img/normal-distribution-standardized-distances.svg#PolyCollection_3"></use>
+<use xlink:href="lib/img/normal-distribution-standardized-distances.svg#PolyCollection_4"></use>
+<use xlink:href="lib/img/normal-distribution-standardized-distances.svg#PolyCollection_5"></use>
+<use xlink:href="lib/img/normal-distribution-standardized-distances.svg#PolyCollection_6"></use>
+<use xlink:href="lib/img/normal-distribution-standardized-distances.svg#matplotlib.axis_1"></use>
+<use xlink:href="lib/img/normal-distribution-standardized-distances.svg#patch_3"></use>
+<use xlink:href="lib/img/normal-distribution-standardized-distances.svg#line2d_8"></use>
+<use xlink:href="lib/img/normal-distribution-standardized-distances.svg#line2d_9"></use>
+<use xlink:href="lib/img/normal-distribution-standardized-distances.svg#line2d_10"></use>
+<use xlink:href="lib/img/normal-distribution-standardized-distances.svg#line2d_11"></use>
+<use xlink:href="lib/img/normal-distribution-standardized-distances.svg#line2d_12"></use>
+<use xlink:href="lib/img/normal-distribution-standardized-distances.svg#line2d_13"></use>
+<use xlink:href="lib/img/normal-distribution-standardized-distances.svg#line2d_14"></use>
+<use xlink:href="lib/img/normal-distribution-standardized-distances.svg#patch_4"></use>
+<use xlink:href="lib/img/normal-distribution-standardized-distances.svg#text_9"></use>
+<use xlink:href="lib/img/normal-distribution-standardized-distances.svg#patch_5"></use>
+<use xlink:href="lib/img/normal-distribution-standardized-distances.svg#text_10"></use>
+<use xlink:href="lib/img/normal-distribution-standardized-distances.svg#patch_6"></use>
+<use xlink:href="lib/img/normal-distribution-standardized-distances.svg#text_11"></use>
+</svg>
+</div>
+<div class="full-width" style="grid-column:1/3;">
+<p class="sided border-success small">
+            The <span class="info">Empirical Rule</span> (or 68-95-99.7 rule) is a simplification that describes <span class="pop">how much</span> of the data falls within 1, 2, or 3 <span class="danger">standardized distances</span> from the center (Expected Value) of the distribution.
+          </p>
+</div>
+</div>
+</div>
+</div>
+<aside class="notes">
+<p>While the Empirical Rule gives us a rough sense of the spread of data in a normal distribution, how can we assess whether real-world data actually follows this pattern?</p>
+</aside>
+</section>
+<!-- Standard Normal Distribution Overview -->
+<section>
+<div class="grid-wrapper">
+<div class="header">
+<h2>The Standard Normal Distribution</h2>
+</div>
+<div class="content">
+<div class="grid-generic" style="grid-template-columns:1.3fr 1fr;grid-auto-rows:auto;gap:1vmin;">
+<div class="framed left-justify small">
+<p>
+            The <span class="info">Standard Normal Distribution</span> is a normal distribution with mean $\mu = 0$ and standard deviation $\sigma = 1$. It is often denoted as:
+          </p>
+<div class="center-justify no-hang">
+            $$ Z \sim \mathcal{N}(0, 1) $$
+          </div>
+<ul class="small">
+<li class="fragment" data-fragment-index="1">Also called the <strong>Z distribution</strong>, it is the reference shape for all normal distributions.</li>
+<li class="fragment" data-fragment-index="2">Areas under the curve represent probabilities-e.g., 68%, 95%, 99.7% correspond to increasing ranges from the center.</li>
+<li class="fragment" data-fragment-index="3">This curve is symmetric, bell-shaped, and used to evaluate probabilities for all normally distributed variables via standardization.<span class="fragment warning" data-fragment-index="4"> $\Rightarrow$ called the Z-score, <span class="em"> more on this later!</span></span></li>
+<li class="fragment" data-fragment-index="5">We'll return to this shape when comparing real data using ECDFs and quantile plots.</li>
+</ul>
+<p class="fragment em smaller" data-fragment-index="6"><i class="lightbulb"></i> The Z distribution is our benchmark for normality-it lets us define what's <span class="s-quote">unusual</span> in a consistent way.</p>
+</div>
+<div class="center-justify full-width">
+<img alt="Standard Normal Distribution" src="lib/img/sd-normal.svg" style="width:100%;"/>
+<p class="em visible" style="font-size: 0.65em; margin-top: 0;">Normal Distribution</p>
+</div>
+</div>
+</div>
+</div>
+</section>
+<!-- Cumulative Distribution Function -->
+<section>
+<div class="grid-wrapper">
+<div class="header">
+<h2>Cumulative Distribution Function</h2>
+</div>
+<div class="content">
+<div class="grid-generic" style="grid-template-columns:6.5fr 3fr;grid-auto-rows:auto;gap:1vmin;">
+<div class="left-justify" style="height:100%;"> <!-- LEFT -->
+<p>A Cumulative Distribution Function (CDF) is a function that indicates the probability that a random variable takes on a value less than or equal to a given point. It's a way to describe the distribution of random variables, providing a complete picture of the probability distribution.</p>
+<p>For a normal distribution, the CDF is defined as the integral of its probability density function (PDF) up to a point x: $F(x) = \int_{-\infty}^x \frac{1}{\sigma\sqrt{2\pi}} e^{-\frac{(x-\mu)^2}{2\sigma^2}} dx$. While this mathematical form may seem complex, we can estimate it empirically from data without calculating the integral directly. This empirical approach provides a practical way to assess whether our data follows a normal distribution.</p>
+</div>
+<div style="height:100%;"> <!-- RIGHT -->
+<img src="lib/img/stress_prob_cdf.svg" width="100%"/>
+</div>
+</div>
+</div>
+</div>
+<aside class="notes">
+<p>Again, we will revisit this idea of cumulative probability over and over. The specific CDF can be calculated easily in matlab and depends on the pdf of the distribution of interest.</p>
+</aside>
+</section>
+<!-- ECDF Definition -->
+<section>
+<div class="grid-wrapper">
+<div class="header">
+<h4>The Empirical CDF</h4>
+</div>
+<div class="content">
+<div class="grid-generic" style="grid-template-columns:1fr 1fr;grid-auto-rows:auto;gap:1vmin;">
+<div class="small">
+<div class="framed">
+<p class="em">Empirical Cumulative Distribution Function (ECDF)</p>
+<p class="smaller info">A <span class="strong">step function</span> that estimates the cumulative distribution function of a sample by mapping each data point to its corresponding percentile rank within the sample</p>
+<p>\(\hat{F}(x) = \frac{1}{n} \sum_{i=1}^{n} I(X_i \le x)\)</p>
+<p class="smaller em warning fragment" data-fragment-index="1">Sample-based estimate of the CDF!</p>
+</div>
+<div class="left-justify">
+<p class="fragment" data-fragment-index="1">
+              The Empirical Rule gives interval-based probabilities <span class="danger">assuming normality</span>.
+            </p>
+<p class="fragment" data-fragment-index="2">
+              The Empirical CDF gives <span class="success">direct empirical probabilities</span> from observed data <span class="success">without assumptions of any kind</span>.
+            </p>
+<p class="fragment question small no-hang" data-fragment-index="3">
+              If you want to compare a sample's distribution to a theoretical distribution, how might you do that
+            </p>
+</div>
+</div>
+<div style="align-self: center;">
+<svg viewbox="0 0 447 432" width="100%">
+<use xlink:href="lib/img/qq_build_ecdf.svg#axes_1"></use>
+</svg>
+</div>
+</div>
+</div>
+</div>
+<aside class="notes">
+<p>Thought experiment: If you want to compare a sample's distribution to a theoretical distribution, how might you do that?</p>
+<p>Since the ECDF is an approximation of the CDF of our sample, we can use it to compare against the CDF of our theortical distribution</p>
+<p>But how do we know which part of the sample's probability matches up with which part of the theoretical distribution?</p>
+<p>You could just overlay the two and see if they match up. This is what we will do next.</p>
+</aside>
+<!-- </section> -->
+</section>
+<section data-background-image="lib/img/normality-bg.png" data-background-size="cover" id="section-title-2">
+<div class="grid-wrapper">
+<div class="section-title-content" id="section-content-2">
+<div class="section-number">
+<span class="large-number">
+                  2
+                </span>
+</div>
+<div class="headlines">
+<h2 class="r-fit-text">
+                  When Is A Sample Normal?
+                </h2>
+<h3>
+                  Testing Normality
+                </h3>
+</div>
+</div>
+</div>
+<style>
+  #section-content-2.section-title-content {
+    background-color: rgba(240, 240, 240, 0.6) !important;
+    border-radius: 2rem !important;
+    box-shadow: 0 0 2rem 2rem rgba(240, 240, 240, 0.6) !important;
+  }
+</style>
+<aside class="notes">
+<p>CLT, Law of large numbers, etc., are ill-suited assumptions for biological data.</p>
+<p>In biology, we are often interested in the distribution of a small number of observations.</p>
+<p>How can you</p>
+</aside>
+</section> <!-- End section title -->
+<!-- Empirical vs Theoretical CDF -->
+<section>
+<div class="grid-wrapper">
+<div class="header">
+<h2>Empirical CDF vs Theoretical CDF</h2>
+</div>
+<div class="content">
+<div class="grid-generic" style="grid-template-columns:3fr 2fr;grid-auto-rows:auto;gap:1.2vmin;">
+<div class="left-justify small">
+<p>The <span class="info">Empirical CDF (ECDF)</span> is a step function built from sample data. It estimates the probability that a random observation is less than or equal to a given value.</p>
+<p>The <span class="danger">Theoretical CDF</span> represents the known cumulative distribution under an assumed model (e.g., Normal).</p>
+<ul>
+<li class="fragment" data-fragment-index="5">The ECDF is based on data: it changes with the sample.</li>
+<li class="fragment" data-fragment-index="6">Theoretical CDF assumes a known distribution with fixed parameters.</li>
+<li class="fragment" data-fragment-index="7">Overlaying both allows us to check for agreement between our data and a theoretical model.</li>
+</ul>
+<p class="fragment info smaller" data-fragment-index="8">
+<i class="lightbulb"></i> When the Empirical CDF closely follows the theoretical CDF, it suggests our data matches the assumed distribution. Deviations between them can reveal issues like skewness (asymmetry), heavy tails (more extreme values than expected), or other departures from normality.
+          </p>
+<p class="fragment warning smaller" data-fragment-index="9">
+            This is a qualitative assessment, not a quantitative one. To get a better sense, we need to think about the way values are distributed according to their probabilities.
+          </p>
+</div>
+<div class="center-justify full-width">
+<svg viewbox="0 0 331 317" width="100%">
+<use class="fragment" data-fragment-index="1" xlink:href="lib/img/ecdf_vs_cdf_layers.svg#axes_1"></use>
+<use class="fragment" data-fragment-index="2" xlink:href="lib/img/ecdf_vs_cdf_layers.svg#axes_2"></use>
+<use class="fragment" data-fragment-index="3" xlink:href="lib/img/ecdf_vs_cdf_layers.svg#axes_3"></use>
+<use class="fragment" data-fragment-index="4" xlink:href="lib/img/ecdf_vs_cdf_layers.svg#axes_4"></use>
+</svg>
+</div>
+</div>
+</div>
+</div>
+<aside class="notes">
+<p>Let's overlay them and see if they match up.</p>
+<p>Let's say you some sample of data, and you think it is from a normal distribution with a mean of 0 and a standard deviation of 1 (red curve)</p>
+<p>Let's plot the sample in a rug plot (blue lines), then plot them according to their cumulative probability (black points) and connect them with a step function (blue stairs)</p>
+<p>This method is a good qualitative way to assess whether a sample's distribution matches a theoretical distribution.</p>
+<p>It is not a perfect method, but it is a good way to get a sense of whether the sample's distribution is close to the theoretical distribution. To get a better sense, we need to think a little more quantitatively.</p>
+</aside>
+</section>
+<!-- ECDF Refined Explanation -->
+<section>
+<div class="grid-wrapper">
+<div class="header">
+<h4>The Empirical CDF</h4>
+</div>
+<div class="content">
+<div class="grid-generic" style="grid-template-columns:1fr 1fr;grid-auto-rows:auto;gap:1vmin;">
+<div class="small">
+<div class="framed">
+<p class="smaller info">
+              A <span class="strong">step function</span> that estimates the probability that a value from the sample is less than or equal to a given number.
+            </p>
+<p class="center-justify no-hang">
+              $$\hat{F}(x) = \frac{1}{n} \sum_{i=1}^{n} I(X_i \le x)$$
+            </p>
+<p class="smaller">
+              Here, $I$ is the <span class="strong">indicator function</span>, equal to 1 if $X_i \le x$ and 0 otherwise.
+            </p>
+<p class="fragment em strong danger smallest" data-fragment-index="1">
+              The ECDF always reaches a value of 1.0 at the maximum sample point!
+            </p>
+</div>
+<div class="left-justify">
+<p class="fragment info" data-fragment-index="2">
+              For sorted data values $x_1 \leq x_2 \leq \cdots \leq x_n$, let <span class="success">$p(i) = \frac{i}{n}$</span> be the probability function where $i$ is the rank. Then $\hat{F}(x)$ represents the probability that a value is less than or equal to $x$: $\hat{F}(x) = P(X \leq x) = p(i)$, where $x_i$ is the largest value less than or equal to $x$.
+            </p>
+<p class="fragment warning small" data-fragment-index="3">
+              If the domain of the theoretical CDF is $-\infty \leq x \leq +\infty$, what is the value of $x$ at $P(X \leq x) = 1.0$? <span class="fragment danger strong print-invisible" data-fragment-index="4">$\Rightarrow$ $+\infty$</span>
+</p>
+<p class="fragment question smaller no-hang" data-fragment-index="5">
+              How can we better map the sample values to the theoretical CDF
+            </p>
+</div>
+</div>
+<div style="align-self: center;">
+<svg viewbox="0 0 447 432" width="100%">
+<use xlink:href="lib/img/qq_build_ecdf.svg#axes_1"></use>
+<!-- <use xlink:href="lib/img/qq_build_ecdf.svg#axes_2" class="fragment" data-fragment-index="2"></use>
+            <use xlink:href="lib/img/qq_build_ecdf.svg#axes_3" class="fragment" data-fragment-index="3"></use>
+            <use xlink:href="lib/img/qq_build_ecdf.svg#axes_4" class="fragment" data-fragment-index="4"></use> -->
+</svg>
+</div>
+</div>
+</div>
+</div>
+<aside class="notes">
+<p>Recall, our purpose is to determine if a sample of data is normally distributed.</p>
+<p>But since it steps to 1.0 at the largest value, it does not align perfectly with continuous curves like the normal distribution.</p>
+<p>Infinite values are not possible, so we need to adjust the ECDF to align with the theoretical CDF.</p>
+<p>This is why we introduce plotting formulas to calculate expected values and probabilities for each rank position in the sample.</p>
+</aside>
+</section>
+<!-- Quantile Probability Points -->
+<section>
+<div class="grid-wrapper">
+<div class="header">
+<h2>Probability Points</h2>
+</div>
+<div class="content">
+<div class="grid-generic" style="grid-template-columns:1fr;grid-auto-rows:auto;gap:1vmin;">
+<div class="fragment sided border-info" data-fragment-index="1">
+<p class="left-justify">Probability points are used to estimate the cumulative probabilities for each data point in a sample of size N. These points help in mapping empirical data values to their corresponding theoretical positions when comparing distributions.</p>
+</div>
+<div class="fragment" data-fragment-index="2">
+<p class="left-justify">For a dataset of size $N$, the $i^{th}$ probability point $p_i$ is calculated as:</p>
+<p>
+            $p_i = \frac{i - \alpha}{N + 1 - 2\alpha}$, <br/>
+<span class="smaller">where $i$ ranges from 1 to $N$, and $\alpha$ is an adjustment factor (commonly 0.5 or $\frac{3}{8}$ for small samples).</span>
+</p>
+</div>
+<div class="grid-generic" style="grid-template-columns: auto auto;grid-auto-rows:auto;gap:1vmin;align-items:center;">
+<div class="fragment" data-fragment-index="3">
+<p class="left-justify">Example for $N = 10$:</p>
+<ul>
+<li>Using $\alpha = 0.4$, calculate $p_i$ for $i = 1$ to $10$.</li>
+<li>$p_1 = \frac{1 - 0.4}{10 + 1 - 2 \times 0.4} = \frac{0.6}{10.2} \approx 0.059$</li>
+<li class="fragment" data-fragment-index="4">Similarly, $p_{10} = \class{print-invisible}{\frac{\class{fragment}{10 - 0.4}}{\class{fragment}{10 + 1 - 2 \times 0.4}} = \class{fragment}{\frac{9.6}{10.2}} \approx \class{fragment}{0.941}}$</li>
+</ul>
+</div>
+<div class="fragment" data-fragment-index="2">
+<ul>
+<li class="emoji-loudspeaker">$N &lt; 10$: $\alpha=0.375$</li>
+<li class="emoji-loudspeaker">$10 \leq N &lt; 50$: $\alpha=0.4$</li>
+<li class="emoji-loudspeaker">$N \geq 50$: $\alpha = 0.5$</li>
+</ul>
+</div>
+</div>
+</div>
+</div>
+</div>
+<aside class="notes">
+<p>Notice how we've adjusted the i/n to account for the fact that the ECDF is a step function and the theoretical CDF is a continuous function.</p>
+<p>
+      Now we can map our sample size to the cumulative probability points in the normal distribution. 
+      More specifically, to the standard normal with mean 0 and standard deviation of 1.
+    </p>
+<p>
+      But, recall I said the standard normal distribution assumes values on the interval -infty to + infty?
+      We have to deal with that.
+    </p>
+</aside>
+</section>
+<!-- Probability Points -->
+<section>
+<div class="grid-wrapper">
+<div class="header">
+<h4>Probability Points And The ECDF</h4>
+</div>
+<div class="content">
+<div class="grid-generic" style="grid-template-columns:1fr 1fr;grid-auto-rows:auto;gap:1vmin;">
+<div class="small">
+<div class="framed">
+<p class="em">Empirical Cumulative Density Function (ECDF)</p>
+<p class="smaller info">A <span class="strong">step function</span> that estimates the cumulative distribution function of a sample by mapping each data point to its corresponding percentile rank within the sample</p>
+<p>$\hat{F}(x) = \frac{1}{n} \sum_{i=1}^{n} I(X_i \le x)$</p>
+<p class="smaller em warning">Sample-based estimate of the CDF!</p>
+</div>
+<div class="grid-generic small left-justify" style="grid-template-columns:1fr;grid-auto-rows:1fr;gap:1vmin;">
+<p class="small left-justify">
+              The formula for probability points is 
+              adjusted from the ECDF's simple $1/n$ weighting to accommodate the 
+              range of the inverse quantile function of a normal distribution.
+            </p>
+<p class="small left-justify">
+              Specifically, as the inverse quantile function approaches infinity at $p = 1$, 
+              using a midpoint approach <span class="center-justify">$\left(\frac{i - 0.5}{n}\right)$</span> prevents 
+              the calculation of impossible values and 
+              <span class="fragment highlight-current-info" data-fragment-index="1">better aligns</span> 
+              with the theoretical distribution, providing a more accurate comparison.
+            </p>
+</div>
+</div>
+<div style="align-self: center;">
+<svg viewbox="0 0 447 432" width="100%">
+<use xlink:href="lib/img/qq_build_ecdf.svg#axes_1"></use>
+<use class="fragment" data-fragment-index="1" xlink:href="lib/img/qq_build_ecdf.svg#axes_2"></use>
+<use class="fragment" data-fragment-index="1" xlink:href="lib/img/qq_build_ecdf.svg#axes_3"></use>
+</svg>
+</div>
+</div>
+</div>
+</div>
+<aside class="notes">
+<p>
+      Recall the cumulative density function for the normal distribution is the sum of the probability density function. The total area under the curve is 1, the upper limit of the CDF.
+    </p>
+<p>Because the CDF (theory) expects values from -infty to +infty, we can't simply map our sample to the CDF. Instead, we use the empirical cumulative density function (ECDF) to estimate the CDF.</p>
+<p>
+      If we have probability points that map directly to the sample, we would end up with a cumulative 
+      density of 1, which would correspond to the +infinity value, so our probability points formula 
+      allows us to adjust for this, making the estimates from the standard normal distribution more 
+      accurate.
+    </p>
+</aside>
+</section>
+<!-- Assessing Normality -->
+<section>
+<div class="grid-wrapper">
+<div class="header">
+<h2>Assessing Normality</h2>
+</div>
+<div class="content">
+<div class="grid-generic" style="grid-template-columns:5fr 1fr;grid-auto-rows:auto;gap:1vmin;">
+<div class="left-justify">
+<p class="sided bg-background-warning-alpha-02">
+            Before using methods that <span class="em pop">assume</span> a <span class="info em">Normal Distribution</span>,
+            we need to assess whether the data are normally distributed.
+          </p>
+<div class="fragment small" data-fragment-index="1">
+<p no-hang="">
+              Calculate probability points for sample quantiles:
+              $$p_i = \frac{i - \alpha}{N + 1 - 2\alpha}$$
+            </p>
+<p class="fragment small" data-fragment-index="2">
+              Choose $\alpha$ based on sample size:
+            </p>
+<ul class="small fragment" data-fragment-index="2">
+<li>$N &lt; 10$: $\alpha=0.375$ (Blom's adjustment)</li>
+<li class="fragment highlight-success" data-fragment-index="3">$10 \leq N &lt; 50$: $\alpha=0.4$ (improves mid-range fit)</li>
+<li>$N \geq 50$: $\alpha = 0.5$ (median rank)</li>
+</ul>
+</div>
+<p class="fragment smaller" data-fragment-index="14">
+            The inverse quantile function allows us to calculate the standard normal value:
+          </p>
+<div class="fragment smaller" data-fragment-index="14">
+            $$F^{-1}(p) = Z_p \quad \text{where} \quad P(Z \leq Z_p) = p$$
+            <div class="fragment" data-fragment-index="15" style="margin-left:1em; margin-right:1em;">
+<pre class="language-matlab">
+                <code data-trim="">
+                  p = 0.03921;
+                  Z_p = norminv(p); % -&gt; -1.7599
+                </code>
+              </pre>
+</div>
+</div>
+</div>
+<div class="smaller fragment" data-fragment-index="3">
+<table class="latex-style-table-row-labels full-grid-table">
+<thead>
+<tr class="small strong" style="text-align: right;">
+<th>Probability Points</th>
+<th>Sample Value</th>
+<th>Mapped Z-Value</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="fragment print-invisible" data-fragment-index="4">0.0392</td>
+<td>166.6</td>
+<td class="fragment" data-fragment-index="16">-1.7599</td>
+</tr>
+<tr>
+<td class="fragment print-invisible" data-fragment-index="5">0.1373</td>
+<td>400.6</td>
+<td class="fragment" data-fragment-index="16">-1.0927</td>
+</tr>
+<tr>
+<td class="fragment print-invisible" data-fragment-index="6">0.2353</td>
+<td>407.9</td>
+<td class="fragment" data-fragment-index="16">-0.7215</td>
+</tr>
+<tr>
+<td class="fragment print-invisible" data-fragment-index="7">0.3333</td>
+<td>415.1</td>
+<td class="fragment" data-fragment-index="16">-0.4307</td>
+</tr>
+<tr>
+<td class="fragment print-invisible" data-fragment-index="8">0.4314</td>
+<td>445.1</td>
+<td class="fragment" data-fragment-index="16">-0.1729</td>
+</tr>
+<tr>
+<td class="fragment print-invisible" data-fragment-index="9">0.5294</td>
+<td>466.1</td>
+<td class="fragment" data-fragment-index="16">0.0738</td>
+</tr>
+<tr>
+<td class="fragment print-invisible" data-fragment-index="10">0.6275</td>
+<td>557.9</td>
+<td class="fragment" data-fragment-index="16">0.3251</td>
+</tr>
+<tr>
+<td class="fragment print-invisible" data-fragment-index="11">0.7255</td>
+<td>664.2</td>
+<td class="fragment" data-fragment-index="16">0.5992</td>
+</tr>
+<tr>
+<td class="fragment print-invisible" data-fragment-index="12">0.8235</td>
+<td>729.7</td>
+<td class="fragment" data-fragment-index="16">0.9289</td>
+</tr>
+<tr>
+<td class="fragment print-invisible" data-fragment-index="13">0.9216</td>
+<td>794.2</td>
+<td class="fragment" data-fragment-index="16">1.4157</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+</div>
+</div>
+<aside class="notes">
+<p>Standard Normal was </p>
+<p>Choosing the right $\alpha$ is crucial for accurate Q-Q plots:</p>
+<ul>
+<li><strong>Small Sample Sizes ($N &lt; 10$):</strong> Use $\alpha=0.375$ as suggested by Blom to minimize bias in the tails.</li> <li><strong>Moderate Sample Sizes ($10 \leq N &lt; 50$):</strong> Use $\alpha=0.4$ to improve the fit by balancing the mid-range and tail representations.</li> <li><strong>Large Sample Sizes ($N \geq 50$):</strong> Use $\alpha = 0.5$ (median rank), which becomes increasingly reliable as the sample size grows, with minimal effect on the plot's accuracy.</li>
+</ul>
+<p>References:
+      <ol>
+<li>Blom, G. (1958). Statistical Estimates and Transformed Beta Variables. Wiley.</li>
+<li>Hyndman, R. J., &amp; Fan, Y. (1996). Sample quantiles in statistical packages. The American Statistician, 50(4), 361-365.</li>
+<li>Wilk, M. B., &amp; Gnanadesikan, R. (1968). Probability plotting methods for the analysis of data. Biometrika, 55(1), 1-17.</li>
+</ol>
+</p>
+</aside>
+</section>
+<!-- Normality -->
+<section>
+<div class="grid-wrapper">
+<div class="header">
+<h2>Viewing Normality: QQ plot</h2>
+</div>
+<div class="content">
+<div class="grid-generic" style="grid-template-columns:1fr 1.5fr;grid-auto-rows:auto;gap:1vmin;">
+<div class="no-hang" style="align-self: center;">
+<svg viewbox="0 0 447 432" width="100%">
+<use xlink:href="lib/img/qq_build_quant.svg#axes_1"></use>
+<use class="fragment" data-fragment-index="2" xlink:href="lib/img/qq_build_quant.svg#axes_2"></use>
+</svg>
+</div>
+<div class="smaller no-hang">
+<ul>
+<li class="fragment" data-fragment-index="1">The sample data are plotted against the standard normal (theoretical) quantiles.</li>
+<li class="fragment" data-fragment-index="2">The unity line represents perfect normality; sample points should cluster around this line.</li>
+<li class="fragment" data-fragment-index="3">Points on the unity line suggest that the sample distribution is similar to a normal distribution.</li>
+<li class="fragment" data-fragment-index="4">Deviation from the unity line implies potential skewness or kurtosis in the sample distribution.</li>
+<li class="fragment" data-fragment-index="5">The <span class="info">Quantile-Quantile Plot</span> provides a visual comparison between empirical data quantiles and theoretical normal quantiles.</li>
+</ul>
+<p class="fragment left-justify sided bg-info-alpha-02" data-fragment-index="6">
+            The QQ plot visualizes the sample quantiles against the theoretical quantiles from a standard normal distribution. A linear relationship suggests normality; deviations from this can inform about the distribution's skewness or tail behavior.
+          </p>
+</div>
+</div>
+</div>
+</div>
+<aside class="notes">
+<p>What about the uncertainty in the quantiles?</p>
+</aside>
+</section>
+<!-- Quantile&rArr;Normal -->
+<section>
+<div class="grid-wrapper">
+<div class="header">
+<h2>Quantile⇒Normal</h2>
+</div>
+<div class="content">
+<div class="grid-generic" style="grid-template-columns:1.25fr 1fr;grid-auto-rows:auto;gap:1vmin;">
+<div class="left-justify">
+<p>
+          The <span class="info">QQ plot</span> compares <em>sample quantiles</em> to <em>theoretical quantiles</em>, with the grey shaded area representing a <strong>95% confidence band</strong> obtained through <span class="info">simulation</span>. 
+        </p>
+<p class="fragment" data-fragment-index="2">
+          Points falling <u>within</u> this band are <span class="success">consistent with normal sampling variation</span>, while points <u>outside</u> suggest <span class="danger">significant departures from normality</span>.
+        </p>
+<p class="fragment" data-fragment-index="3">
+          This <span class="info">uncertainty visualization</span> helps distinguish between <em>random sampling fluctuations</em> and <span class="warning">true non-normal features</span> in the data's distribution.
+        </p>
+<p class="fragment framed border-danger" data-fragment-index="4">
+          While an important part of assessing normality, you should always confirm with other methods<i class="fa-solid fa-triangle-exclamation danger"></i>
+</p>
+</div>
+<div class="no-hang" style="align-self: center;">
+<svg viewbox="0 0 467 432" width="100%">
+<use class="fragment" data-fragment-index="1" xlink:href="lib/img/qq_bootstrap.svg#axes_3"></use>
+<use class="fragment" data-fragment-index="1" xlink:href="lib/img/qq_bootstrap.svg#axes_2"></use>
+<use xlink:href="lib/img/qq_bootstrap.svg#axes_1"></use>
+</svg>
+</div>
+</div>
+</div>
+</div>
+<aside class="notes">
+<p>In this case, the theoretical quantiles are the normal quantiles, but in general, they could be any distribution.</p>
+</aside>
+</section>
+<!-- Interpreting QQ Plots -->
+<section>
+<div class="grid-wrapper">
+<div class="header">
+<h2>Interpreting QQ Plots</h2>
+</div>
+<div class="content">
+<div class="grid-generic" style="grid-template-columns:1.5fr 1fr;grid-auto-rows:auto;gap:1vmin;">
+<div style="width:100%;">
+<img src="lib/img/qq_norm_skew.svg" style="width:100%"/>
+</div>
+<div class="small">
+<p class="success">
+          Deviations from the unity line have different implications:
+        </p>
+<ul class="smaller">
+<li>
+<span class="strong">Normal:</span> Points closely follow the unity line, indicating a normal distribution.
+          </li>
+<li>
+<span class="strong">Left Skew:</span> Points curve <span class="danger">below</span> 
+            at the lower end and <span class="danger">below</span> the line at the upper end, 
+            reflecting a <span class="pop">longer</span> tail on the left and 
+            <span class="warning">shorter</span> on the right.
+          </li>
+<li>
+<span class="strong">Right Skew:</span> Points curve <span class="success">above</span> 
+            the line at the lower end and <span class="success">above</span> 
+            at the upper end, indicating a <span class="pop">longer</span> 
+            tail on the right and <span class="warning">shorter</span> on the left.
+          </li>
+</ul>
+</div>
+</div>
+</div>
+</div>
+</section>
+<!-- Interpreting QQ Plots -->
+<section>
+<div class="grid-wrapper">
+<div class="header">
+<h2>Interpreting QQ Plots</h2>
+</div>
+<div class="content">
+<div class="grid-generic" style="grid-template-columns:1.5fr 1fr;grid-auto-rows:auto;gap:1vmin;">
+<div style="width:100%;">
+<img src="lib/img/qq_bimode_tails.svg" style="width:100%"/>
+</div>
+<div class="small">
+<p class="success">
+            Deviations from the unity line have different implications:
+          </p>
+<ul class="smaller">
+<li>
+<span class="strong">Bimodal:</span> Shows a distinctive 
+              "<span class="danger">S</span>" shaped curve or multiple clusters 
+              along the QQ line, indicating multiple peaks in the data distribution.
+            </li>
+<li>
+<span class="strong">Fat Tails:</span> Points diverge from the 
+              unity line at the ends, suggesting excess kurtosis and a higher 
+              likelihood of extreme values (i.e., <span class="pop">longer</span> 
+              tails at both ends).
+            </li>
+<li>
+<span class="strong">Skinny Tails:</span> Points diverge from the 
+              unity line at the ends, indicating a lower likelihood of 
+              extreme values (i.e., <span class="warning">shorter</span> 
+              tails on both sides).
+            </li>
+</ul>
+</div>
+</div>
+</div>
+</div>
+<aside class="notes">
+<p>
+      Note that bimodal crosses in the middle and then also has skinny tails here. 
+      Where the skinny tails distribution doesn't cross so much (but might have multiple peaks randomly due to construction)
+    </p>
+</aside>
+</section>
+<!-- ASSESS NORMALITY 1 -->
+<section data-auto-animate="">
+<div class="grid-wrapper">
+<div class="header">
+<h2>Assessment of NORMALITY</h2>
+</div>
+<div class="content">
+<div class="grid-generic" style="grid-template-columns:6fr 4fr;grid-auto-rows:auto;gap:1vmin;width:80%;">
+<div style="grid-column:1/2;grid-row:1/2">
+<div class="u">
+<span class="circled-bg-info">1</span>Visual inspection: <span class="info strong">QQ-plot</span>
+</div>
+<div style="font-size:80%;">
+            A Quantile-Quantile plot is a scatterplot created by plotting two sets of quantiles against one another.
+          </div>
+<div style="font-size:80%;">
+<i class="fas fa-arrow-circle-right"></i> If both sets of quantiles came from the same distribution
+            (e.g., normal distribution), we should see the points forming a line that's roughly straight.
+          </div>
+</div>
+<div style="grid-column:2/3;grid-row:1/2;">
+<img src="lib/img/qqplot.svg"/>
+</div>
+<div class="fragment" style="grid-column:1/3;grid-row:2/3;display:grid;grid-template-columns:3fr 7fr;grid-auto-rows:auto;gap:1vmin;width:80%;">
+<div>
+<p data-id="svg-words">
+              To get a sense, we need to understand the <span class="pop">cumulative density functions (CDF)</span>:
+            </p>
+</div>
+<div>
+<svg data-id="svg-box" viewbox="0 0 1008 468" width="100%">
+<use xlink:href="lib/img/cumprob.svg#figure_1"></use>
+</svg>
+</div>
+</div>
+</div>
+</div>
+</div>
+</section>
+<!-- ASSESS NORMALITY 2 -->
+<section data-auto-animate="">
+<div class="grid-wrapper">
+<div class="header">
+<h2>Assessment of NORMALITY</h2>
+</div>
+<div class="content">
+<div class="grid-generic" style="grid-template-columns:6fr 4fr;grid-auto-rows:auto;gap:1vmin;width:80%;">
+<div data-id="static-box" style="grid-column:1/2;grid-row:1/2;">
+<div class="u">
+<span class="circled-bg-info">1</span>Visual inspection: <span class="info strong">QQ-plot</span>
+</div>
+<div style="font-size:80%;">
+            A Quantile-Quantile plot is a scatterplot created by plotting two sets of quantiles against one another.
+          </div>
+<div style="font-size:80%;">
+<i class="fas fa-arrow-circle-right"></i> If both sets of quantiles came from the same distribution
+            (e.g., normal distribution), we should see the points forming a line that's roughly straight.
+          </div>
+</div>
+<div style="grid-column:2/3;grid-row:1/2;">
+<img src="lib/img/qqplot.svg"/>
+</div>
+<div class="full-width" style="grid-column:1/3;grid-row:2/3;display:grid;grid-template-columns:3fr 7fr;grid-auto-rows:auto;gap:1vmin;">
+<div>
+<p data-id="svg-words">
+              To get a sense of them, we need to understand the <span class="pop">cumulative density functions (CDF)</span> and how it relates to the Q~Q Plot:
+            </p>
+</div>
+<div>
+<svg data-id="svg-box" viewbox="0 0 720 225" width="100%">
+<use xlink:href="lib/img/qq_pdf_ecdf_norm.svg#axes_1"></use>
+<use class="fragment fade-left" xlink:href="lib/img/qq_pdf_ecdf_norm.svg#axes_2"></use>
+<use class="fragment fade-left" xlink:href="lib/img/qq_pdf_ecdf_norm.svg#axes_3"></use>
+</svg>
+</div>
+</div>
+</div>
+</div>
+</div>
+</section>
+<!-- ASSESS NORMALITY 3 -->
+<section data-auto-animate="">
+<div class="grid-wrapper">
+<div class="header">
+<h2>Assessment of NORMALITY</h2>
+</div>
+<div class="content">
+<div class="grid-generic" style="grid-template-columns:6fr 4fr;grid-auto-rows:auto;gap:1vmin;width:80%;">
+<div data-id="static-box" style="grid-column:1/2;grid-row:1/2;">
+<div class="u">
+<span class="circled-bg-info">1</span>Visual inspection: <span class="info strong">QQ-plot</span>
+</div>
+<div style="font-size:80%;">
+            A Quantile-Quantile plot is a scatterplot created by plotting two sets of quantiles against one another.
+          </div>
+<div style="font-size:80%;">
+<i class="fas fa-arrow-circle-right"></i> If both sets of quantiles came from the same distribution
+            (e.g., normal distribution), we should see the points forming a line that's roughly straight.
+          </div>
+</div>
+<div style="grid-column:2/3;grid-row:1/2;">
+<img src="lib/img/qqplot.svg"/>
+</div>
+<div class="full-width" style="grid-column:1/3;grid-row:2/3;display:grid;grid-template-columns:3fr 7fr;grid-auto-rows:auto;gap:1vmin;">
+<div>
+<p class="info" data-id="svg-words">
+              And how differences between the sample distribution and the normal distribution affect our outcome (and procedure).
+            </p>
+</div>
+<div>
+<svg data-id="svg-box" viewbox="0 0 720 225" width="100%">
+<use xlink:href="lib/img/qq_pdf_ecdf_lskew.svg#axes_1"></use>
+<use class="fragment fade-left" xlink:href="lib/img/qq_pdf_ecdf_lskew.svg#axes_2"></use>
+<use class="fragment fade-left" xlink:href="lib/img/qq_pdf_ecdf_lskew.svg#axes_3"></use>
+</svg>
+</div>
+</div>
+</div>
+</div>
+</div>
+</section>
+<!-- ASSESS NORMALITY 4 -->
+<section data-auto-animate="">
+<div class="grid-wrapper">
+<div class="header">
+<h2>Assessment of NORMALITY</h2>
+</div>
+<div class="content">
+<div class="grid-generic" style="grid-template-columns:6fr 4fr;grid-auto-rows:auto;gap:1vmin;width:80%;">
+<div data-id="static-box" style="grid-column:1/2;grid-row:1/2;">
+<div class="u">
+<span class="circled-bg-info">1</span>Visual inspection: <span class="info strong">QQ-plot</span>
+</div>
+<div style="font-size:80%;">
+            A Quantile-Quantile plot is a scatterplot created by plotting two sets of quantiles against one another.
+          </div>
+<div style="font-size:80%;">
+<i class="fas fa-arrow-circle-right"></i> If both sets of quantiles came from the same distribution
+            (e.g., normal distribution), we should see the points forming a line that's roughly straight.
+          </div>
+</div>
+<div style="grid-column:2/3;grid-row:1/2;">
+<img src="lib/img/qqplot.svg"/>
+</div>
+<div class="full-width" style="grid-column:1/3;grid-row:2/3;display:grid;grid-template-columns:3fr 7fr;grid-auto-rows:auto;gap:1vmin;">
+<div>
+<p class="warning" data-id="svg-words">
+              And how differences between the sample distribution and the normal distribution affect our outcome (and procedure).
+            </p>
+</div>
+<div>
+<svg data-id="svg-box" viewbox="0 0 720 225" width="100%">
+<use xlink:href="lib/img/qq_pdf_ecdf_rskew.svg#axes_1"></use>
+<use class="fragment fade-left" xlink:href="lib/img/qq_pdf_ecdf_rskew.svg#axes_2"></use>
+<use class="fragment fade-left" xlink:href="lib/img/qq_pdf_ecdf_rskew.svg#axes_3"></use>
+</svg>
+</div>
+</div>
+</div>
+</div>
+</div>
+</section>
+<!-- Additional Normality Tests -->
+<section>
+<div class="grid-wrapper">
+<div class="header">
+<h2>Additional Normality Tests</h2>
+</div>
+<div class="content">
+<div class="grid-generic" style="grid-template-columns:1fr;grid-auto-rows:auto;gap:1vmin;">
+<p>Beyond QQ plots, several statistical tests can assess normality:</p>
+<ul>
+<li>Shapiro-Wilk Test</li>
+<li>Kolmogorov-Smirnov Test</li>
+<li>Anderson-Darling Test</li>
+<li>Lilliefors Test</li>
+</ul>
+<p>The Shapiro-Wilk test is particularly highlighted for its sensitivity in detecting deviations from normality.</p>
+<p class="success fragment em" data-fragment-index="1">
+        We will revisit these tests in future lectures!
+      </p>
+</div>
+</div>
+</div>
+<!-- </section> -->
+</section>
+<section data-background-image="lib/img/bg_bimodal_3.png" data-background-repeat="no-repeat" data-background-size="cover" id="section-title-3">
+<div class="grid-wrapper">
+<div class="section-title-content" id="section-content-3">
+<div class="section-number">
+<span class="large-number">
+                  3
+                </span>
+</div>
+<div class="headlines">
+<h2 class="r-fit-text">
+                  The Central Limit Theorem
+                </h2>
+</div>
+</div>
+</div>
+<style>
+  #section-content-3.section-title-content {
+    background-color: rgba(240, 240, 240, 0.6) !important;
+    border-radius: 2rem !important;
+    box-shadow: 0 0 2rem 2rem rgba(240, 240, 240, 0.6) !important;
+  }
+</style>
+<aside class="notes">
+<h3>Brief History of the Central Limit Theorem</h3>
+<ul>
+<li><strong>Abraham de Moivre (1733)</strong>: Used Stirling's approximation to show that the binomial distribution approaches the normal curve for large n. This was an early form of the CLT.</li>
+<li><strong>Pierre-Simon Laplace (early 1800s)</strong>: Generalized de Moivre's result to sums of independent variables, using analytical approximation methods.</li>
+<li><strong>19th-century critics (Cauchy, Poisson)</strong>: Highlighted limitations of Laplace's informal methods and showed cases where normal approximation fails (e.g., heavy-tailed distributions).</li>
+<li><strong>Russian school (Chebyshev, Markov, Lyapunov, ~1900)</strong>: Developed rigorous conditions for convergence. Lyapunov (1901) gave a general proof using moment bounds for non-identical independent variables.</li>
+<li><strong>1920s-1930s modern foundation</strong>:
+      <ul>
+<li><strong>George Polya (1920)</strong>: Introduced the term "Central Limit Theorem."</li>
+<li><strong>Jarl Lindeberg (1922)</strong>: Formulated a more general condition (now called the Lindeberg condition).</li>
+<li><strong>Paul Levy and William Feller (~1935)</strong>: Developed necessary and sufficient conditions for the CLT using characteristic functions. Feller helped formalize the modern presentation.</li>
+</ul>
+</li>
+</ul>
+</aside>
+</section> <!-- End section title -->
+<!-- CLT - Formal Statement and Implications -->
+<section>
+<div class="grid-wrapper">
+<div class="header">
+<h3>CLT: Formal Statement and Implications</h3>
+</div>
+<div class="content">
+<div class="grid-generic" style="grid-template-columns:1fr;grid-auto-rows:auto;gap:1vmin;">
+<div class="small left-justify">
+<div class="sided border-info fragment" data-fragment-index="0">
+<p class="strong">Central Limit Theorem:</p>
+<p>Let $X_1, X_2, \dots, X_n$ be independent and identically distributed random variables with expected value $E[X] = \mu$ and variance $E[(X-E[X])^2] = \sigma^2$. For their sample mean $\bar{X}_n = \frac{1}{n}\sum_{i=1}^n X_i$, as $n \to \infty$,</p>
+<p class="center-justify">$$\frac{\bar{X}_n - \mu}{\sigma/\sqrt{n}} \Rightarrow \mathcal{N}(0,1)\class{fragment em}{\Leftarrow \text{This is the standardized Sampling Distribution}}$$</p>
+</div>
+<ul class="fragment" data-fragment-index="1">
+<li>The distribution of the sample mean $\bar{X}_{i \dots n}$ approaches normality, regardless of the original distribution.</li>
+<li>Convergence is faster if the population is symmetric or bounded and sample size is large.</li>
+<li>For moderate $n$, normal approximation is often sufficient for inference. <span class="fragment warning" data-fragment-index="2">If there is a large enough sample size, but even then, not always!</span></li>
+</ul>
+</div>
+</div>
+</div>
+</div>
+<aside class="notes">
+<p>
+      The Central Limit Theorem (CLT) states that the distribution of the sum (or average) of a large number of independent, identically distributed random variables, each with a finite mean and variance, will approximate a normal distribution, regardless of the original distribution of the variables. This convergence towards normality occurs as the sample size increases, underscoring the normal distribution's significance in probability and statistics.
+    </p>
+</aside>
+</section>
+<!-- Sampling Distribution -->
+<section>
+<div class="grid-wrapper">
+<div class="header">
+<h3>Central Limit Theorem</h3>
+</div>
+<div class="content">
+<div class="grid-generic" style="grid-template-columns:1fr 1.5fr;grid-auto-rows:1fr;gap:1vmin;">
+<div class="small left-justify">
+<p class="sided border-info small">
+            The <span class="info em">sampling distribution</span> of <span class="info">any common statistic</span> is approximately normal <span class="danger">for large samples of independent, identically distributed data</span>.
+          </p>
+<p class="fragment" data-fragment-index="1">
+            Consider a single sample (Size N) and the statistic: <span class="danger">Mean</span>.
+          </p>
+<p class="fragment question small" data-fragment-index="2">
+            How often will repeated samples from the population be close to my sample
+          </p>
+<p class="fragment" data-fragment-index="3">
+            What about as the number of samples taken gets large?
+          </p>
+<p class="fragment" data-fragment-index="5">
+            What about when the population has some other distribution?
+          </p>
+<p class="fragment" data-fragment-index="7">
+            What about other statistics?
+          </p>
+</div>
+<vizzy data-src="lib/interactive/clt-animation.html"></vizzy>
+</div>
+</div>
+</div>
+<aside class="notes">
+<p>
+      In the 18th century, a few mathematicians, abraham de moivre, and later 
+      Pierre-Simon Laplace then Carl Gauss and others, observed that if you looked 
+      at the averages of many samples, the distribution of those averages converged 
+      on the normal distribution. Even when the samples were taken from a underlying 
+      distribution which was not normally distributed.
+    </p>
+<p>
+      Adjust parameters, run simulations.
+    </p>
+<p>
+      The Central Limit Theorem (CLT) states that the distribution of the sum (or average) of a large number of independent, identically distributed random variables, each with a finite mean and variance, will approximate a normal distribution, regardless of the original distribution of the variables. This convergence towards normality occurs as the sample size increases, underscoring the normal distribution's significance in probability and statistics.
+    </p>
+</aside>
+</section>
+<!-- When the CLT Isn't Enough -->
+<section>
+<div class="grid-wrapper">
+<div class="header">
+<h3>When the CLT Isn't Enough</h3>
+</div>
+<div class="content">
+<div class="grid-generic" style="grid-template-columns:1.1fr 1fr;grid-auto-rows:auto;gap:1vmin;">
+<div class="small left-justify framed" style="height: 100%;">
+<p>
+            The CLT explains why the sample mean is approximately normal <span class="info">for large samples</span>.
+          </p>
+<p class="fragment" data-fragment-index="1">
+            But what if the sample size is small?
+          </p>
+<p class="fragment" data-fragment-index="2">
+            What if we do not know the population standard deviation $\sigma$?
+          </p>
+<p class="fragment" data-fragment-index="3">
+            What if the population is not normal?
+          </p>
+<p class="fragment em" data-fragment-index="4">
+            In these cases, the normal distribution does not give accurate probabilities for inference.
+          </p>
+</div>
+<div class="center-justify" style="height: 100%;">
+<svg version="1.1" viewbox="0 0 340 277" width="100%" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+<use class="fragment" data-fragment-index="1" xlink:href="lib/img/clt_small_sample.svg#axes_1"></use>
+<use class="fragment" data-fragment-index="5" xlink:href="lib/img/clt_small_sample.svg#axes_2"></use>
+<use class="fragment" data-fragment-index="3" xlink:href="lib/img/clt_small_sample.svg#axes_3"></use>
+</svg>
+</div>
+<div class="fragment success" data-fragment-index="5" style="grid-column: 1/3;">
+<p>
+            The <strong>Student's $t$-distribution</strong> was developed to address exactly this situation.
+          </p>
+</div>
+</div>
+</div>
+</div>
+<aside class="notes">
+<p>
+      Now that students understand why the normal distribution arises with large samples, we want to problematize the assumption that we always have large $n$ and known $\sigma$.
+    </p>
+<p>
+      The $t$-distribution gives us a way to do inference when these assumptions do not hold — particularly useful for small samples.
+    </p>
+<p>
+      This will become especially important later in the course when we study $t$-tests for comparing means.
+    </p>
+</aside>
+<!-- </section> -->
+</section>
+<section data-background-image="lib/img/bg_bimodal_1.png" id="section-title-4">
+<div class="grid-wrapper">
+<div class="section-title-content" id="section-content-4">
+<div class="section-number">
+<span class="large-number">
+                  4
+                </span>
+</div>
+<div class="headlines">
+<h2 class="r-fit-text">
+                  Student's T-Distribution
+                </h2>
+</div>
+</div>
+</div>
+<style>
+  #section-content-4.section-title-content {
+    background-color: rgba(240, 240, 240, 0.6) !important;
+    border-radius: 2rem !important;
+    box-shadow: 0 0 2rem 2rem rgba(240, 240, 240, 0.6) !important;
+  }
+</style>
+<aside class="notes">
+<h3>Brief History of Student's t-Distribution</h3>
+<ul>
+<li><strong>William Sealy Gosset (1908)</strong>: Working as a statistician at Guinness Brewery, developed the t-distribution under the pseudonym "Student" due to company policy.</li>
+<li><strong>Motivation</strong>: Needed statistical methods for small samples in quality control, as large samples were often impractical or too expensive.</li>
+<li><strong>Key Innovation</strong>: Accounted for the additional uncertainty when estimating population parameters from small samples where the population standard deviation is unknown.</li>
+</ul>
+<p>The t-distribution addresses several practical challenges in statistical inference:</p>
+<ul>
+<li>Provides more accurate probability calculations for small samples (n &lt; 30)</li>
+<li>Accounts for the extra variability introduced by estimating the population standard deviation</li>
+<li>Has heavier tails than the normal distribution, reflecting greater uncertainty</li>
+<li>Approaches the normal distribution as sample size increases</li>
+</ul>
+<p>This distribution became fundamental in statistical inference, particularly for hypothesis testing and confidence interval construction with small samples.</p>
+</aside>
+</section> <!-- End section title -->
+<!-- Slide 1: William Gosset & "Student" -->
+<section data-background-color="rgb(0,0,0)" data-background-image="lib/img/gosset_journey_2.png" data-background-opacity="0.4" data-background-size="cover">
+<div class="grid-wrapper">
+<div class="header">
+<h2 class="white">William Sealy Gosset</h2>
+</div>
+<div class="content">
+<div class="grid-generic" style="grid-template-columns:1fr 1.8fr;grid-auto-rows:auto;gap:1vmin;">
+<div class="full-width"></div>
+<div> <!-- Fragment 1: Introduction to William Gosset -->
+<p class="fragment fade-in left-justify white bigger">An influential statistician, William Sealy Gosset worked at the Guinness brewery in Dublin, Ireland. He developed the t-distribution under the pseudonym "Student."</p>
+<!-- Fragment 2: Explanation of his contributions -->
+<p class="fragment fade-in left-justify white bigger">Gosset's work was pivotal for small sample statistics, leading to the development of the Student's t-test, a fundamental tool in statistical hypothesis testing.</p>
+</div>
+</div>
+</div>
+</div>
+<aside class="notes">
+    William Gosset's contribution to statistics while working in a practical field highlights the importance of real-world data analysis.
+  </aside>
+</section>
+<!-- Slide 2: T-Distribution -->
+<section data-background-color="rgb(0,0,0)" data-background-image="lib/img/gosset_journey_2.png" data-background-opacity="0.4" data-background-size="cover">
+<div class="grid-wrapper">
+<div class="header">
+<h2 class="white">T-Distribution</h2>
+</div>
+<div class="content" data-background-image="lib/img/gosset_journey_2.png" data-background-size="cover">
+<div class="grid-generic" style="grid-template-columns:2fr 1.5fr;grid-auto-rows:auto;gap:1vmin;">
+<div class="full-width white small left-justify">
+<p>The <span class="em">t-distribution</span> is a probability distribution that arises when <span class="bg-pop-white">estimating the mean</span> of a <span class="bg-danger-white">normally distributed population</span> with a <span class="u">small sample size</span>, and the <span class="bg-info-white">population standard deviation is unknown</span>. It is similar to the normal distribution but has <span class="u">heavier tails</span>, reflecting greater variability.</p>
+<div class="fragment small no-hang" data-fragment-index="0">
+<p>The t-statistic is defined as:</p>
+            $$
+            t_{\widehat{\beta}}=\frac{\widehat{\beta}-\beta_{0}}{\mathrm{SE}(\widehat{\beta})}
+            $$
+            <p>where the t-distribution pdf is defined as:</p>
+            $$
+            t_{\mathrm{pdf}}=\textstyle\frac{\Gamma \left(\frac{\nu+1}{2}
+            \right)} {\sqrt{\nu\pi}\,\Gamma \left(\frac{\nu}{2} \right)}
+            \left(1+\frac{x^2}{\nu} \right)^{-\frac{\nu+1}{2}}\!
+            $$
+            <p>for $\nu$ degrees of freedom greater than 0 and $\in\mathbb{R}$.</p>
+</div>
+</div>
+<div class="full-width small left-justify white" style="background-color: rgba(0,0,0,0.7); box-shadow: 0 0 20px rgba(0,0,0,0.5);">
+<svg version="1.1" viewbox="0 -20 549 621" width="100%" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+<use class="fragment" data-fragment-index="1" xlink:href="lib/img/t_dist_components.svg#axes_1"></use>
+<use class="fragment" data-fragment-index="2" xlink:href="lib/img/t_dist_components.svg#axes_2"></use>
+<use class="fragment" data-fragment-index="3" xlink:href="lib/img/t_dist_components.svg#axes_3"></use>
+</svg>
+</div>
+</div>
+</div>
+</div>
+<aside class="notes">
+    William Gosset's contribution to statistics while working in a practical field highlights the importance of real-world data analysis.
+  </aside>
+</section>
+<!-- Slide 2: T-Distribution -->
+<section data-background-color="rgb(0,0,0)" data-background-image="lib/img/gosset_journey_2.png" data-background-opacity="0.4" data-background-size="cover">
+<div class="grid-wrapper">
+<div class="header">
+<h2 class="white">T-Distribution</h2>
+</div>
+<div class="content" data-background-image="lib/img/gosset_journey_2.png" data-background-size="cover">
+<div class="grid-generic" style="grid-template-columns:2fr 3fr;grid-auto-rows:auto;gap:1vmin;">
+<div class="full-width white small left-justify">
+<p>The <span class="em">t-distribution</span> is a probability distribution that arises when <span class="bg-pop-white">estimating the mean</span> of a <span class="bg-danger-white">normally distributed population</span> with a <span class="u">small sample size</span>, and the <span class="bg-info-white">population standard deviation is unknown</span>. It is similar to the normal distribution but has <span class="u">heavier tails</span>, reflecting greater variability.</p>
+<div class="small no-hang">
+<p>The t-statistic is defined as:</p>
+            $$
+            t_{\widehat{\beta}}=\frac{\widehat{\beta}-\beta_{0}}{\mathrm{SE}(\widehat{\beta})}
+            $$
+            <p>where the t-distribution pdf is defined as:</p>
+            $$
+            t_{\mathrm{pdf}}=\textstyle\frac{\Gamma \left(\frac{\nu+1}{2}
+            \right)} {\sqrt{\nu\pi}\,\Gamma \left(\frac{\nu}{2} \right)}
+            \left(1+\frac{x^2}{\nu} \right)^{-\frac{\nu+1}{2}}\!
+            $$
+            <p>for $\nu$ degrees of freedom greater than 0 and $\in\mathbb{R}$.</p>
+</div>
+</div>
+<div class="full-width small left-justify white">
+<p class="fade-in big">Key Properties:</p>
+<ul>
+<li class="emoji-chart">Shape: Symmetrical and bell-shaped, like the normal distribution.</li>
+<li class="emoji-graph fragment" data-fragment-index="1">Variability: More spread out with heavier tails, indicating a higher probability of extreme values.</li>
+<li class="emoji-calculator fragment small" data-fragment-index="2">Degrees of Freedom (df): Determines the exact shape; calculated as the sample size minus one ($n - 1$). As the degrees of freedom increase, the t-distribution approaches the standard normal distribution.</li>
+</ul>
+<p class="big fragment" data-fragment-index="3">Usage:</p>
+<ul>
+<li class="emoji-chart fragment" data-fragment-index="3">Estimating population means when the sample size is small (typically $n &lt; 30$).</li>
+<li class="emoji-graph fragment" data-fragment-index="4">The population standard deviation is unknown.</li>
+<li class="emoji-calculator fragment" data-fragment-index="5">The underlying population is assumed to be normally distributed.</li>
+<li class="emoji-calculator fragment success" data-fragment-index="6">May be used for small sample size <span class="em">Confidence Intervals</span>.</li>
+</ul>
+</div>
+</div>
+</div>
+</div>
+<aside class="notes">
+    William Gosset's contribution to statistics while working in a practical field highlights the importance of real-world data analysis.
+  </aside>
+<!-- </section> -->
+</section>
+<section>
+<!-- Wrapup -->
+<div class="grid-wrapper">
+<div class="header">
+<h2>Looking Ahead</h2>
+</div>
+<div class="content">
+<div class="grid-generic" style="grid-template-columns:1fr; grid-auto-rows:auto; gap:1vmin;">
+<div class="left-justify small framed">
+<p class="sided border-success small">
+            Today we explored how the Central Limit Theorem helps explain the emergence of the normal distribution in repeated sampling.
+          </p>
+<ul class="small">
+<li class="fragment" data-fragment-index="1">We looked at CDFs and how to assess normality using ECDF and Quantile-Quantile (QQ) plots</li>
+<li class="fragment" data-fragment-index="2">We introduced the <span class="em info">t-distribution</span> for when $\sigma$ is unknown and sample sizes are small</li>
+<li class="fragment" data-fragment-index="3">This prepares us for real-world decision-making with sample data</li>
+</ul>
+<p class="fragment em" data-fragment-index="4"><i class="arrow-right"></i> Next time, we explore how to describe sample data with numbers and pictures</p>
+</div>
+</div>
+</div>
+</div>
+</section>
+</div>
+<footer class="main-footer">
+<span>
+          Lecture 05
+        </span>
+<span style="text-align:center;">
+</span>
+<span style="text-align:right;">
+<a href="https:\\khrisgriffis.com" rel="noopener noreferrer" target="_blank">Khris Griffis ©2024</a>
+</span>
+</footer>
+</div>
+<script src="./src/reveal.js">
+</script>
+<script src="./src/plugin/notes/notes.js">
+</script>
+<script src="./src/plugin/highlight/highlight.js">
+</script>
+<script src="./src/plugin/math/math.js">
+</script>
+<script src="./src/plugin/reveal-splash/reveal-splash.js">
+</script>
+<script src="./src/plugin/vizzy-reveal/vizzy.js">
+</script>
+<script>
+      Reveal.initialize({
+              autoSlide: 0,
+              center: true,
+              controls: true,
+              controlsBackArrows: "faded",
+              controlsLayout: "bottom-right",
+              display: "block",
+              fragments: true,
+              fragmentInURL: true,
+              hash: true,
+              hideCursorTime: 5000,
+              keyboard: true,
+              mobileViewDistance: 3,
+              mouseWheel: false,
+              navigationMode: "linear",
+              overview: true,
+              pdfMaxPagesPerSlide: 1,
+              pdfSeparateFragments: false,
+              preloadIframes: null,
+              progress: false,
+              showNotes: false,
+              showSlideNumber: "print",
+              sortFragmentsOnSync: true,
+              touch: true,
+              transition: "fade",
+              transitionSpeed: "default",
+              viewDistance: 3,
+              backgroundTransition: "fade",
+              controlsTutorial: false,
+              embedded: false,
+              help: true,
+              hideInactiveCursor: true,
+              history: false,
+              loop: false,
+              previewLinks: false,
+              rtl: false,
+              shuffle: false,
+              slideNumber: false,
+              width: 1920,
+              height: 1080,
+              margin: 0.081,
+              minScale: 0.08,
+              maxScale: 1.67,
+              mathjax4: {
+                mathjax: "./src/plugin/mathjax/tex-chtml.js",
+                loader: {
+                  load: [
+                    "[tex]/html",
+                  ],
+                },
+                tex: {
+                  packages: {
+                    '[+]': [
+                      "html",
+                    ],
+                  },
+                  inlineMath: [
+                    ["$", "$"],
+                    ["\\(", "\\)"],
+                  ],
+                  displayMath: [
+                    ["$$", "$$"],
+                    ["\\[", "\\]"],
+                  ],
+                  processEscapes: true,
+                  processEnvironments: true,
+                  processRefs: true,
+                },
+                options: {
+                  skipHtmlTags: [
+                    "script",
+                    "noscript",
+                    "style",
+                    "textarea",
+                    "pre",
+                  ],
+                  enableMenu: true,
+                  menuOptions: {
+                    settings: {
+                      enrich: false,
+                      speech: false,
+                      braille: false,
+                      subtitles: false,
+                      inTabOrder: false,
+                      assistiveMml: false,
+                      showTex: true,
+                      semantics: true,
+                    },
+                    annotationTypes: {
+                      TeX: [
+                        "TeX",
+                        "LaTeX",
+                        "application/x-tex",
+                      ],
+                    },
+                  },
+                },
+                chtml: {
+                  scale: 0.8,
+                  minScale: 0.4,
+                },
+                Safe: {
+                  sizeMin: 0.4,
+                  sizeMax: 1.25,
+                },
+                output: {
+                  linebreaks: {
+                    inline: true,
+                    width: "100%",
+                    lineleading: 0.2,
+                    LinebreakVisitor: null,
+                  },
+                },
+              },
+              notes: {
+
+              },
+              highlight: {
+
+              },
+              vizzy: {
+                autoRunTransitions: true,
+                autoTransitionDelay: 100,
+                devMode: false,
+                onSlideChangedDelay: 0,
+              },
+              splash: {
+                splashImage: "lib/img/ME3040_splash.png",
+                text: "Welcome to ME3040!",
+                minimumDisplay: 2,
+              },
+            plugins: [RevealNotes, RevealHighlight, RevealMath.MathJax4, Splash, Vizzy]
+            });
+    </script>
+</body>
+</html>

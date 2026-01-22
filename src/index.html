@@ -1,0 +1,392 @@
+
+<!DOCTYPE html>
+<html lang="en-US">
+<head>
+    <meta charset="UTF-8">
+    <meta name="google" content="notranslate">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Table of Contents</title>
+    <link rel="icon" type="image/x-icon" href="lib\favicon.png">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 0;
+            padding: 0;
+            height: 100vh;
+            overflow: hidden;
+        }
+
+        .topbar {
+            background-color: #333;
+            color: white;
+            padding: 10px;
+            display: flex;
+            align-items: center;
+            height: 40px;
+        }
+
+        #menu-toggle {
+            background: none;
+            border: none;
+            color: white;
+            font-size: 1.5em;
+            cursor: pointer;
+            padding: 0 15px;
+        }
+
+        .heading {
+            margin-left: 15px;
+        }
+
+        .container {
+            display: flex;
+            height: calc(100vh - 60px);
+        }
+
+        .sidebar {
+            background-color: #f4f4f4;
+            width: 300px;
+            overflow-y: auto;
+            transition: transform 0.3s ease;
+            position: absolute;
+            top: 60px;
+            bottom: 0;
+            left: 0;
+            z-index: 100;
+            box-shadow: 2px 0 5px rgba(0,0,0,0.1);
+        }
+
+        .sidebar.closed {
+            transform: translateX(-300px);
+        }
+
+        .content {
+            flex-grow: 1;
+            height: 100%;
+        }
+
+        #presentation-frame {
+            width: 100%;
+            height: 100%;
+            border: none;
+        }
+
+        .toc-item {
+            padding: 15px;
+            border-bottom: 1px solid #ddd;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background-color: white;
+        }
+
+        .toc-item:hover {
+            background-color: #f8f8f8;
+        }
+
+        .toc-link {
+            text-decoration: none;
+            color: #333;
+            flex-grow: 1;
+            margin-right: 10px;
+        }
+
+        .external-link {
+            color: #666;
+            font-size: 1.2em;
+        }
+
+        .external-link:hover {
+            color: #000;
+        }
+    </style>
+</head>
+<body>
+    <div class="topbar">
+        <button id="menu-toggle"><i class="fas fa-bars"></i></button>
+        <h1 class="heading">Me3040: Statistics For Engineering</h1>
+    </div>
+    <div class="container">
+        <nav class="sidebar">
+            <div class="toc-list">
+                
+                    <div class="toc-item">
+                        <a href="./Lecture 01.html" class="toc-link" data-src="./Lecture 01.html">
+                            Lecture 01 - Introduction To Experimental Statistics For Engineers
+                        </a>
+                        <a href="./Lecture 01.html" class="external-link" target="_blank" title="Open in new tab">
+                            <i class="fas fa-external-link-alt"></i>
+                        </a>
+                    </div>
+                
+                    <div class="toc-item">
+                        <a href="./Lecture 02.html" class="toc-link" data-src="./Lecture 02.html">
+                            Lecture 02 - Foundations Of Probability
+                        </a>
+                        <a href="./Lecture 02.html" class="external-link" target="_blank" title="Open in new tab">
+                            <i class="fas fa-external-link-alt"></i>
+                        </a>
+                    </div>
+                
+                    <div class="toc-item">
+                        <a href="./Lecture 03.html" class="toc-link" data-src="./Lecture 03.html">
+                            Lecture 03 - Random Variables And Discrete Probability
+                        </a>
+                        <a href="./Lecture 03.html" class="external-link" target="_blank" title="Open in new tab">
+                            <i class="fas fa-external-link-alt"></i>
+                        </a>
+                    </div>
+                
+                    <div class="toc-item">
+                        <a href="./Lecture 04.html" class="toc-link" data-src="./Lecture 04.html">
+                            Lecture 04 - Continuous Probability Distributions
+                        </a>
+                        <a href="./Lecture 04.html" class="external-link" target="_blank" title="Open in new tab">
+                            <i class="fas fa-external-link-alt"></i>
+                        </a>
+                    </div>
+                
+                    <div class="toc-item">
+                        <a href="./Lecture 05.html" class="toc-link" data-src="./Lecture 05.html">
+                            Lecture 05 - Normality And The Central Limit Theorem
+                        </a>
+                        <a href="./Lecture 05.html" class="external-link" target="_blank" title="Open in new tab">
+                            <i class="fas fa-external-link-alt"></i>
+                        </a>
+                    </div>
+                
+                    <div class="toc-item">
+                        <a href="./Lecture 06.html" class="toc-link" data-src="./Lecture 06.html">
+                            Lecture 06 - Descriptive Statistics And Visualizations Part 1
+                        </a>
+                        <a href="./Lecture 06.html" class="external-link" target="_blank" title="Open in new tab">
+                            <i class="fas fa-external-link-alt"></i>
+                        </a>
+                    </div>
+                
+                    <div class="toc-item">
+                        <a href="./Lecture 07.html" class="toc-link" data-src="./Lecture 07.html">
+                            Lecture 07 - Descriptive Statistics And Visualizations Part 2
+                        </a>
+                        <a href="./Lecture 07.html" class="external-link" target="_blank" title="Open in new tab">
+                            <i class="fas fa-external-link-alt"></i>
+                        </a>
+                    </div>
+                
+                    <div class="toc-item">
+                        <a href="./Lecture 08.html" class="toc-link" data-src="./Lecture 08.html">
+                            Lecture 08 - Uncertainty And The Confidence Interval
+                        </a>
+                        <a href="./Lecture 08.html" class="external-link" target="_blank" title="Open in new tab">
+                            <i class="fas fa-external-link-alt"></i>
+                        </a>
+                    </div>
+                
+                    <div class="toc-item">
+                        <a href="./Lecture 09.html" class="toc-link" data-src="./Lecture 09.html">
+                            Lecture 09 - Uncertainty And The Confidence Interval Continued
+                        </a>
+                        <a href="./Lecture 09.html" class="external-link" target="_blank" title="Open in new tab">
+                            <i class="fas fa-external-link-alt"></i>
+                        </a>
+                    </div>
+                
+                    <div class="toc-item">
+                        <a href="./Lecture 10.html" class="toc-link" data-src="./Lecture 10.html">
+                            Lecture 10 - The Null Hypothesis And The P Value
+                        </a>
+                        <a href="./Lecture 10.html" class="external-link" target="_blank" title="Open in new tab">
+                            <i class="fas fa-external-link-alt"></i>
+                        </a>
+                    </div>
+                
+                    <div class="toc-item">
+                        <a href="./Lecture 11.html" class="toc-link" data-src="./Lecture 11.html">
+                            Lecture 11 - One-Sample Tests Proportions And Means
+                        </a>
+                        <a href="./Lecture 11.html" class="external-link" target="_blank" title="Open in new tab">
+                            <i class="fas fa-external-link-alt"></i>
+                        </a>
+                    </div>
+                
+                    <div class="toc-item">
+                        <a href="./Lecture 12.html" class="toc-link" data-src="./Lecture 12.html">
+                            Lecture 12 - Two-Sample Tests Testing For Association
+                        </a>
+                        <a href="./Lecture 12.html" class="external-link" target="_blank" title="Open in new tab">
+                            <i class="fas fa-external-link-alt"></i>
+                        </a>
+                    </div>
+                
+                    <div class="toc-item">
+                        <a href="./Lecture 13.html" class="toc-link" data-src="./Lecture 13.html">
+                            Lecture 13 - Dependent Samples Relationships In Data Part 1
+                        </a>
+                        <a href="./Lecture 13.html" class="external-link" target="_blank" title="Open in new tab">
+                            <i class="fas fa-external-link-alt"></i>
+                        </a>
+                    </div>
+                
+                    <div class="toc-item">
+                        <a href="./Lecture 14.html" class="toc-link" data-src="./Lecture 14.html">
+                            Lecture 14 - Two-Samples Effect Size And Nonparametric Tests
+                        </a>
+                        <a href="./Lecture 14.html" class="external-link" target="_blank" title="Open in new tab">
+                            <i class="fas fa-external-link-alt"></i>
+                        </a>
+                    </div>
+                
+                    <div class="toc-item">
+                        <a href="./Lecture 15.html" class="toc-link" data-src="./Lecture 15.html">
+                            Lecture 15 - Exam 2 Preparation Practice Questions
+                        </a>
+                        <a href="./Lecture 15.html" class="external-link" target="_blank" title="Open in new tab">
+                            <i class="fas fa-external-link-alt"></i>
+                        </a>
+                    </div>
+                
+                    <div class="toc-item">
+                        <a href="./Lecture 16.html" class="toc-link" data-src="./Lecture 16.html">
+                            Lecture 16 - Dependent Variability Quantitative Correlation
+                        </a>
+                        <a href="./Lecture 16.html" class="external-link" target="_blank" title="Open in new tab">
+                            <i class="fas fa-external-link-alt"></i>
+                        </a>
+                    </div>
+                
+                    <div class="toc-item">
+                        <a href="./Lecture 17.html" class="toc-link" data-src="./Lecture 17.html">
+                            Lecture 17 - Liney Data Intro To Linear Regression
+                        </a>
+                        <a href="./Lecture 17.html" class="external-link" target="_blank" title="Open in new tab">
+                            <i class="fas fa-external-link-alt"></i>
+                        </a>
+                    </div>
+                
+                    <div class="toc-item">
+                        <a href="./Lecture 18.html" class="toc-link" data-src="./Lecture 18.html">
+                            Lecture 18 - Linear Regression Inference &amp; Prediction
+                        </a>
+                        <a href="./Lecture 18.html" class="external-link" target="_blank" title="Open in new tab">
+                            <i class="fas fa-external-link-alt"></i>
+                        </a>
+                    </div>
+                
+                    <div class="toc-item">
+                        <a href="./Lecture 19.html" class="toc-link" data-src="./Lecture 19.html">
+                            Lecture 19 - Extended Linear Models Introduction To Anova
+                        </a>
+                        <a href="./Lecture 19.html" class="external-link" target="_blank" title="Open in new tab">
+                            <i class="fas fa-external-link-alt"></i>
+                        </a>
+                    </div>
+                
+                    <div class="toc-item">
+                        <a href="./Lecture 20.html" class="toc-link" data-src="./Lecture 20.html">
+                            Lecture 20 - Anova One-Way &amp; Repeated Measures
+                        </a>
+                        <a href="./Lecture 20.html" class="external-link" target="_blank" title="Open in new tab">
+                            <i class="fas fa-external-link-alt"></i>
+                        </a>
+                    </div>
+                
+                    <div class="toc-item">
+                        <a href="./Lecture 21.html" class="toc-link" data-src="./Lecture 21.html">
+                            Lecture 21 - Anova Two-Way Factorial Design
+                        </a>
+                        <a href="./Lecture 21.html" class="external-link" target="_blank" title="Open in new tab">
+                            <i class="fas fa-external-link-alt"></i>
+                        </a>
+                    </div>
+                
+                    <div class="toc-item">
+                        <a href="./Lecture 22.html" class="toc-link" data-src="./Lecture 22.html">
+                            Lecture 22 - Proportional Relationships Introduction To $\chi^2$
+                        </a>
+                        <a href="./Lecture 22.html" class="external-link" target="_blank" title="Open in new tab">
+                            <i class="fas fa-external-link-alt"></i>
+                        </a>
+                    </div>
+                
+                    <div class="toc-item">
+                        <a href="./Lecture 23.html" class="toc-link" data-src="./Lecture 23.html">
+                            Lecture 23 - Chi-Square Independence Fishers Exact And Power
+                        </a>
+                        <a href="./Lecture 23.html" class="external-link" target="_blank" title="Open in new tab">
+                            <i class="fas fa-external-link-alt"></i>
+                        </a>
+                    </div>
+                
+                    <div class="toc-item">
+                        <a href="./Lecture 24.html" class="toc-link" data-src="./Lecture 24.html">
+                            Lecture 24 - Statistical Power Rationale And Analysis
+                        </a>
+                        <a href="./Lecture 24.html" class="external-link" target="_blank" title="Open in new tab">
+                            <i class="fas fa-external-link-alt"></i>
+                        </a>
+                    </div>
+                
+                    <div class="toc-item">
+                        <a href="./Lecture 25.html" class="toc-link" data-src="./Lecture 25.html">
+                            Lecture 25 - Bayes&#39; Theorem Probability And Statistics
+                        </a>
+                        <a href="./Lecture 25.html" class="external-link" target="_blank" title="Open in new tab">
+                            <i class="fas fa-external-link-alt"></i>
+                        </a>
+                    </div>
+                
+            </div>
+        </nav>
+        <main class="content">
+            <iframe id="presentation-frame" title="Presentation Viewer"></iframe>
+        </main>
+    </div>
+
+    <script>
+        const menuToggle = document.getElementById('menu-toggle');
+        const sidebar = document.querySelector('.sidebar');
+        const iframe = document.getElementById('presentation-frame');
+        const tocLinks = document.querySelectorAll('.toc-link');
+
+        // Toggle sidebar
+        menuToggle.addEventListener('click', () => {
+            sidebar.classList.toggle('closed');
+            reloadIframe();
+        });
+
+        // Handle presentation links
+        tocLinks.forEach(link => {
+            link.addEventListener('click', (e) => {
+                e.preventDefault();
+                const src = link.getAttribute('data-src');
+                iframe.src = src;
+
+                // On mobile or narrow screens, close the sidebar after selection
+                if (window.innerWidth <= 768) {
+                    sidebar.classList.add('closed');
+                }
+            });
+        });
+
+        // Handle window resize
+        let resizeTimer;
+        window.addEventListener('resize', () => {
+            clearTimeout(resizeTimer);
+            resizeTimer = setTimeout(reloadIframe, 250);
+        });
+
+        function reloadIframe() {
+            if (iframe.src) {
+                iframe.src = iframe.src;
+            }
+        }
+
+        // Load first presentation by default
+        if (tocLinks.length > 0) {
+            const firstLink = tocLinks[0];
+            iframe.src = firstLink.getAttribute('data-src');
+        }
+    </script>
+</body>
+</html>

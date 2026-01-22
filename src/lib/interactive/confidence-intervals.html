@@ -1,0 +1,1098 @@
+<!DOCTYPE html>
+<html>
+  
+<head>
+  <title>Confidence Intervals Interactive</title>
+  <script src="js/d3.v7.9.0.js"></script>
+  <script src="js/jstat.v1.9.6.js"></script>
+  <script>
+    window.MathJax = {
+      loader: {
+        load: ["[tex]/cancel", "ui/lazy"],
+      },
+      tex: {
+        inlineMath: [
+          ["$", "$"],
+          ["\\(", "\\)"],
+        ],
+        displayMath: [["$$", "$$"]],
+        packages: { "[+]": ["cancel"] },
+        tags: "ams",
+      },
+      startup: {
+        pageReady: () => {
+          return MathJax.startup.defaultPageReady().then(() => {
+            document.querySelectorAll(".MathJax").forEach((node) => {
+              node.parentNode.classList.add("has-jax");
+            });
+          });
+        },
+      },
+      svg: {
+        fontCache: "global",
+      },
+    };
+  </script>
+  <script
+    id="MathJax-script"
+    async
+    src="js/mathjax.v3.2.2/es5/tex-svg.js"
+  ></script>
+  <style>
+    body,
+    html {
+      margin: 10px;
+      padding: 0;
+      font-family: Arial, Helvetica, sans-serif;
+    }
+    .container {
+      width: 95vw;
+      height: 95vh;
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+      margin-top: 120px;
+    }
+    #controls {
+      position: absolute;
+      top: 35px;
+      left: 5px;
+      padding: 10px;
+      background-color: white;
+      border: 1px solid #ddd;
+      border-radius: 8px;
+      z-index: 10;
+    }
+    .slider-container {
+        margin-bottom: 10px;
+    }
+    .slider-container span {
+        display: inline-block;
+        min-width: 30px;
+        text-align: right;
+    }
+    .button-container {
+        margin-top: 15px;
+    }
+    svg {
+      border: none;
+    }
+    .axis text {
+      font-size: 30px;
+    }
+    .legend text {
+      font-size: 20px;
+      line-height: 1.5;
+    }
+    .tick text {
+      font-size: 16px;
+      line-height: 1.2em;
+    }
+    .x-label, .y-label {
+      font-size: 24px;
+    }
+    
+    /* Population curve styling */
+    .population-curve {
+      fill: none;
+      stroke: #2E8B57;
+      stroke-width: 3;
+    }
+    
+    /* Sampling distribution styling */
+    .sampling-curve {
+      fill: none;
+      stroke: #4169E1;
+      stroke-width: 2;
+    }
+    
+    /* Confidence interval fill */
+    .ci-fill {
+      fill: #4169E1;
+      opacity: 0.2;
+    }
+    
+    /* Mean line styling */
+    .mean-line {
+      stroke: #FF6347;
+      stroke-width: 2;
+    }
+    
+    .mean-label {
+      font-size: 20px;
+      font-weight: bold;
+      fill: #FF6347;
+    }
+    
+    /* Bottom plot mean line */
+    .bottom-mean-line {
+      stroke: #FF6347;
+      stroke-width: 2;
+    }
+    
+    /* Labels */
+    .population-label {
+      font-size: 16px;
+      font-weight: bold;
+      fill: #2E8B57;
+    }
+    
+    .sampling-label {
+      font-size: 16px;
+      font-weight: bold;
+      fill: #4169E1;
+    }
+    
+    /* Confidence interval lines */
+    .ci-line {
+      stroke: #FF6347;
+      stroke-width: 2;
+      stroke-dasharray: 5,5;
+    }
+    
+    /* Sample points styling */
+    .sample-circle {
+      fill: #030303;
+      stroke: #030303;
+      stroke-width: 0.5;
+    }
+    
+    .sample-circle.extreme {
+      fill: #DC143C;
+      stroke: #DC143C;
+    }
+    
+    .sample-ci-line {
+      stroke: #060606;
+      stroke-width: 1.5;
+    }
+    
+    .sample-ci-line.extreme {
+      stroke: #DC143C;
+      stroke-width: 2;
+    }
+    
+    /* Confidence interval area in bottom plot */
+    .ci-area {
+      fill: #4169E1;
+      opacity: 0.1;
+    }
+    
+    /* Control panel styling */
+    #controls {
+      min-width: 200px;
+      box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+    }
+    
+    #controls h3 {
+      margin-top: 0;
+      color: #333;
+    }
+    
+    #controls label {
+      display: block;
+      margin-bottom: 5px;
+      font-weight: bold;
+      color: #555;
+    }
+    
+    #controls select, #controls input[type="range"] {
+      width: 100%;
+      margin-bottom: 5px;
+    }
+    
+    #controls button {
+      width: 100%;
+      padding: 8px;
+      background-color: #4169E1;
+      color: white;
+      border: none;
+      border-radius: 4px;
+      cursor: pointer;
+      font-size: 14px;
+    }
+    
+    #controls button:hover {
+      background-color: #3151C7;
+    }
+    
+    /* Menu toggle button */
+    #menu-toggle {
+      background-color: #4169E1;
+      color: white;
+      border: none;
+      padding: 8px 12px;
+      border-radius: 4px;
+      cursor: pointer;
+      font-size: 16px;
+    }
+    
+    #menu-toggle:hover {
+      background-color: #3151C7;
+    }
+    </style>
+  </head>
+  <body>
+    <!-- 3-bar menu to toggle sliders -->
+    <button id="menu-toggle" style="position: absolute; top: 5px; left: 5px;">☰</button>
+    <div id="controls" style="display: none;">
+      <h3>Controls</h3>
+      
+      <div class="slider-container">
+        <label>Distribution:</label>
+        <select id="distribution-select">
+          <option value="normal">Normal</option>
+          <option value="uniform">Uniform</option>
+          <option value="left-skewed">Left Skewed</option>
+          <option value="right-skewed">Right Skewed</option>
+        </select>
+      </div>
+      
+      <div class="slider-container">
+        <label>Sample Size:</label>
+        <input type="range" id="sample-size" min="5" max="100" value="30">
+        <span id="sample-size-value">30</span>
+      </div>
+      
+      <div class="slider-container">
+        <label>Confidence Level:</label>
+        <input type="range" id="confidence-level" min="0.68" max="0.999" step="0.001" value="0.95">
+        <span id="confidence-level-value">0.95</span>
+      </div>
+      
+      <div class="slider-container">
+        <label>Replicates:</label>
+        <input type="range" id="replicates" min="10" max="100" value="50">
+        <span id="replicates-value">50</span>
+      </div>
+      
+      <div class="button-container">
+        <button id="resample-btn">Resample</button>
+      </div>
+    </div>
+    <!-- Graphic -->
+    <div id="container"></div>
+    <script>
+      // Visualization JavaScript
+      const margin = { top: 20, right: 20, bottom: 80, left: 20 };
+      const containerWidth = 0.95 * window.innerWidth;
+      const containerHeight = window.innerHeight - 120;
+      const plotWidth = containerWidth - margin.left - margin.right;
+      const topPlotHeight = (containerHeight - margin.top - margin.bottom) * 0.25; // Much shorter top panel
+      const bottomPlotHeight = (containerHeight - margin.top - margin.bottom) * 0.75; // Much taller bottom panel
+      
+      // Global configuration variables
+      const X_MIN = 0;
+      const X_MAX = 100;
+      const SIGMA_RANGE = 4.25; // ±4.25 sigma for sampling distribution
+      
+      // State
+      let currentDistribution = 'normal';
+      let sampleSize = 30;
+      let confidenceLevel = 0.95;
+      let replicates = 50;
+      let sampleData = [];
+      
+      // Scales - using global x limits
+      const xScale = d3.scaleLinear()
+        .domain([X_MIN, X_MAX])
+        .range([0, plotWidth]);
+        
+      const yScale = d3.scaleLinear()
+        .domain([0, 1]) // Population PDF scaled to 0-1
+        .range([topPlotHeight, 0]);
+        
+      const yScaleBottom = d3.scaleLinear()
+        .domain([0, 100])
+        .range([0, bottomPlotHeight]);
+      
+      // Create SVG
+      const svg = d3.select('#container')
+        .append('svg')
+        .attr('width', containerWidth)
+        .attr('height', containerHeight);
+      
+      // Top plot
+      const topPlot = svg.append('g')
+        .attr('class', 'top-plot')
+        .attr('transform', `translate(${margin.left}, ${margin.top})`);
+        
+      // Bottom plot
+      const bottomPlot = svg.append('g')
+        .attr('class', 'bottom-plot')
+        .attr('transform', `translate(${margin.left}, ${margin.top + topPlotHeight + 25})`);
+      
+      // Add x-axes only (no y-axes)
+      const xAxisTop = d3.axisBottom(xScale).tickSize(0);
+      const xAxisBottom = d3.axisBottom(xScale).tickSize(0);
+      
+      topPlot.append('g')
+        .attr('class', 'x-axis')
+        .attr('transform', `translate(0, ${topPlotHeight})`)
+        .call(xAxisTop);
+        
+      bottomPlot.append('g')
+        .attr('class', 'x-axis')
+        .attr('transform', `translate(0, ${bottomPlotHeight})`)
+        .call(xAxisBottom);
+      
+      // Add axis labels
+      // topPlot.append('text')
+      //   .attr('class', 'x-label')
+      //   .attr('x', plotWidth / 2)
+      //   .attr('y', topPlotHeight + 40)
+      //   .style('text-anchor', 'middle')
+      //   .text('Value');
+        
+      bottomPlot.append('text')
+        .attr('class', 'x-label')
+        .attr('x', plotWidth / 2)
+        .attr('y', bottomPlotHeight + 40)
+        .style('text-anchor', 'middle')
+        .text('Value');
+      
+      // Distribution functions
+      function getDistributionParams(dist) {
+        switch(dist) {
+          case 'normal':
+            return { mean: 50, std: 10 };
+          case 'uniform':
+            // Central 60% of x range
+            const range = X_MAX - X_MIN;
+            const center = range / 2;
+            const halfWidth = range * 0.6 / 2;
+            return { min: center - halfWidth, max: center + halfWidth };
+          case 'left-skewed':
+            return { alpha: 5, beta: 2, min: X_MIN + 5, max: X_MAX - 5 };
+          case 'right-skewed':
+            return { alpha: 2, beta: 5, min: X_MIN + 5, max: X_MAX - 5 };
+          default:
+            return { mean: 50, std: 10 };
+        }
+      }
+      
+      function sampleFromDistribution(dist, n) {
+        const params = getDistributionParams(dist);
+        switch(dist) {
+          case 'normal':
+            return Array.from({length: n}, () => jStat.normal.sample(params.mean, params.std));
+          case 'uniform':
+            return Array.from({length: n}, () => jStat.uniform.sample(params.min, params.max));
+          case 'left-skewed':
+            return Array.from({length: n}, () => {
+              const betaSample = jStat.beta.sample(params.alpha, params.beta);
+              return params.min + betaSample * (params.max - params.min);
+            });
+          case 'right-skewed':
+            return Array.from({length: n}, () => {
+              const betaSample = jStat.beta.sample(params.alpha, params.beta);
+              return params.min + betaSample * (params.max - params.min);
+            });
+          default:
+            return Array.from({length: n}, () => jStat.normal.sample(params.mean, params.std));
+        }
+      }
+      
+      function getPopulationPDF(dist, x) {
+        const params = getDistributionParams(dist);
+        let rawPDF = 0;
+        
+        switch(dist) {
+          case 'normal':
+            rawPDF = jStat.normal.pdf(x, params.mean, params.std);
+            break;
+          case 'uniform':
+            rawPDF = (x >= params.min && x <= params.max) ? 1/(params.max - params.min) : 0;
+            break;
+          case 'left-skewed':
+            if (x >= params.min && x <= params.max) {
+              const normalizedX = (x - params.min) / (params.max - params.min);
+              rawPDF = jStat.beta.pdf(normalizedX, params.alpha, params.beta) / (params.max - params.min);
+            }
+            break;
+          case 'right-skewed':
+            if (x >= params.min && x <= params.max) {
+              const normalizedX = (x - params.min) / (params.max - params.min);
+              rawPDF = jStat.beta.pdf(normalizedX, params.alpha, params.beta) / (params.max - params.min);
+            }
+            break;
+          default:
+            rawPDF = jStat.normal.pdf(x, params.mean, params.std);
+        }
+        
+        // Scale to 0-1 range
+        const maxPDF = getMaxPDF(dist);
+        return rawPDF / maxPDF;
+      }
+      
+      function getMaxPDF(dist) {
+        const params = getDistributionParams(dist);
+        switch(dist) {
+          case 'normal':
+            return jStat.normal.pdf(params.mean, params.mean, params.std);
+          case 'uniform':
+            return 1/(params.max - params.min);
+          case 'left-skewed':
+            // Find maximum of beta distribution
+            const mode = (params.alpha - 1) / (params.alpha + params.beta - 2);
+            const normalizedMode = Math.max(0, Math.min(1, mode));
+            return jStat.beta.pdf(normalizedMode, params.alpha, params.beta) / (params.max - params.min);
+          case 'right-skewed':
+            const mode2 = (params.alpha - 1) / (params.alpha + params.beta - 2);
+            const normalizedMode2 = Math.max(0, Math.min(1, mode2));
+            return jStat.beta.pdf(normalizedMode2, params.alpha, params.beta) / (params.max - params.min);
+          default:
+            return jStat.normal.pdf(params.mean, params.mean, params.std);
+        }
+      }
+      
+      function getSamplingDistribution(dist, x, n) {
+        const params = getDistributionParams(dist);
+        let populationMean, populationStd;
+        
+        switch(dist) {
+          case 'normal':
+            populationMean = params.mean;
+            populationStd = params.std;
+            break;
+          case 'uniform':
+            populationMean = (params.min + params.max) / 2;
+            populationStd = (params.max - params.min) / Math.sqrt(12);
+            break;
+          case 'left-skewed':
+            populationMean = params.min + (params.max - params.min) * (params.alpha / (params.alpha + params.beta));
+            populationStd = (params.max - params.min) * Math.sqrt((params.alpha * params.beta) / ((params.alpha + params.beta) * (params.alpha + params.beta) * (params.alpha + params.beta + 1)));
+            break;
+          case 'right-skewed':
+            populationMean = params.min + (params.max - params.min) * (params.alpha / (params.alpha + params.beta));
+            populationStd = (params.max - params.min) * Math.sqrt((params.alpha * params.beta) / ((params.alpha + params.beta) * (params.alpha + params.beta) * (params.alpha + params.beta + 1)));
+            break;
+          default:
+            populationMean = params.mean;
+            populationStd = params.std;
+        }
+        
+        const sampleMean = populationMean;
+        const sampleStd = populationStd / Math.sqrt(n);
+        const rawPDF = jStat.normal.pdf(x, sampleMean, sampleStd);
+        
+        // Scale to match the height of the population PDF at the mean
+        const populationPDFAtMean = getPopulationPDF(dist, populationMean);
+        const maxSamplingPDF = jStat.normal.pdf(sampleMean, sampleMean, sampleStd);
+        
+        return rawPDF * populationPDFAtMean / maxSamplingPDF;
+      }
+      
+      function getPopulationMean(dist) {
+        const params = getDistributionParams(dist);
+        switch(dist) {
+          case 'normal':
+            return params.mean;
+          case 'uniform':
+            return (params.min + params.max) / 2;
+          case 'left-skewed':
+            return params.min + (params.max - params.min) * (params.alpha / (params.alpha + params.beta));
+          case 'right-skewed':
+            return params.min + (params.max - params.min) * (params.alpha / (params.alpha + params.beta));
+          default:
+            return params.mean;
+        }
+      }
+      
+      function calculateConfidenceInterval(sample, confidenceLevel) {
+        const mean = d3.mean(sample);
+        const std = d3.deviation(sample);
+        const sem = std / Math.sqrt(sample.length);
+        const z = jStat.normal.inv(1 - (1 - confidenceLevel) / 2, 0, 1);
+        return {
+          mean: mean,
+          lower: mean - z * sem,
+          upper: mean + z * sem
+        };
+      }
+      
+      function generateSampleData() {
+        sampleData = [];
+        const populationMean = getPopulationMean(currentDistribution);
+        for (let i = 0; i < replicates; i++) {
+          const sample = sampleFromDistribution(currentDistribution, sampleSize);
+          const ci = calculateConfidenceInterval(sample, confidenceLevel);
+          sampleData.push({
+            id: i,
+            mean: ci.mean,
+            lower: ci.lower,
+            upper: ci.upper,
+            extreme: ci.upper <= populationMean || ci.lower >= populationMean
+          });
+        }
+      }
+      
+      function updatePopulationCurve() {
+        const xRange = d3.range(X_MIN, X_MAX, 0.1);
+        const populationData = xRange.map(x => ({
+          x: x,
+          y: getPopulationPDF(currentDistribution, x)
+        }));
+        
+        const populationLine = d3.line()
+          .x(d => xScale(d.x))
+          .y(d => yScale(d.y))
+          .curve(d3.curveBasis);
+        
+        const populationGroup = topPlot.selectAll('.population-group').data([1]);
+        const populationGroupEnter = populationGroup.enter()
+          .append('g')
+          .attr('class', 'population-group');
+        
+        populationGroupEnter.append('path')
+          .attr('class', 'population-curve');
+        
+        populationGroup.merge(populationGroupEnter)
+          .select('.population-curve')
+          .transition()
+          .duration(800)
+          .attr('d', populationLine(populationData));
+        
+        // Add Population label
+        const popLabelGroup = topPlot.selectAll('.population-label-group').data([1]);
+        const popLabelGroupEnter = popLabelGroup.enter()
+          .append('g')
+          .attr('class', 'population-label-group');
+        
+        popLabelGroupEnter.append('text')
+          .attr('class', 'population-label');
+        
+        popLabelGroup.merge(popLabelGroupEnter)
+          .select('.population-label')
+          .transition()
+          .duration(800)
+          .attr('x', plotWidth - 10)
+          .attr('y', 20)
+          .style('text-anchor', 'end')
+          .text('Population');
+      }
+      
+      function updateSamplingDistribution() {
+        // Calculate the range for sampling distribution (±4.25 sigma)
+        const popMean = getPopulationMean(currentDistribution);
+        const distParams = getDistributionParams(currentDistribution);
+        let popStd;
+        
+        switch(currentDistribution) {
+          case 'normal':
+            popStd = distParams.std;
+            break;
+          case 'uniform':
+            popStd = (distParams.max - distParams.min) / Math.sqrt(12);
+            break;
+          case 'left-skewed':
+          case 'right-skewed':
+            popStd = (distParams.max - distParams.min) * Math.sqrt((distParams.alpha * distParams.beta) / ((distParams.alpha + distParams.beta) * (distParams.alpha + distParams.beta) * (distParams.alpha + distParams.beta + 1)));
+            break;
+          default:
+            popStd = distParams.std;
+        }
+        
+        const samplingStd = popStd / Math.sqrt(sampleSize);
+        const samplingMin = Math.max(X_MIN, popMean - SIGMA_RANGE * samplingStd);
+        const samplingMax = Math.min(X_MAX, popMean + SIGMA_RANGE * samplingStd);
+        
+        // Use static number of points for consistent updates
+        const numPoints = 200;
+        const xRange = d3.range(samplingMin, samplingMax, (samplingMax - samplingMin) / (numPoints - 1));
+        const samplingData = xRange.map(x => ({
+          x: x,
+          y: getSamplingDistribution(currentDistribution, x, sampleSize)
+        }));
+        
+        const samplingLine = d3.line()
+          .x(d => xScale(d.x))
+          .y(d => yScale(d.y))
+          .curve(d3.curveBasis);
+        
+        // Update sampling distribution curve
+        const samplingGroup = topPlot.selectAll('.sampling-group').data([1]);
+        const samplingGroupEnter = samplingGroup.enter()
+          .append('g')
+          .attr('class', 'sampling-group');
+        
+        samplingGroupEnter.append('path')
+          .attr('class', 'sampling-curve');
+        
+        samplingGroup.merge(samplingGroupEnter)
+          .select('.sampling-curve')
+          .transition()
+          .duration(500)
+          .attr('d', samplingLine(samplingData));
+        
+        // Update confidence interval fill
+        const z = jStat.normal.inv(1 - (1 - confidenceLevel) / 2, 0, 1);
+        const std = popStd / Math.sqrt(sampleSize);
+        const lower = popMean - z * std;
+        const upper = popMean + z * std;
+        
+        // Filter CI data to only include points within the sampling distribution range
+        const ciData = samplingData.filter(d => d.x >= lower && d.x <= upper);
+        if (ciData.length > 0) {
+          ciData.unshift({x: lower, y: 0});
+          ciData.push({x: upper, y: 0});
+        }
+        
+        const ciArea = d3.area()
+          .x(d => xScale(d.x))
+          .y0(topPlotHeight)
+          .y1(d => yScale(d.y))
+          .curve(d3.curveBasis);
+        
+        const ciFillGroup = topPlot.selectAll('.ci-fill-group').data([1]);
+        const ciFillGroupEnter = ciFillGroup.enter()
+          .append('g')
+          .attr('class', 'ci-fill-group');
+        
+        ciFillGroupEnter.append('path')
+          .attr('class', 'ci-fill');
+        
+        ciFillGroup.merge(ciFillGroupEnter)
+          .select('.ci-fill')
+          .transition()
+          .duration(500)
+          .attr('d', ciArea(ciData));
+        
+        // Update mean line
+        const meanGroup = topPlot.selectAll('.mean-group').data([1]);
+        const meanGroupEnter = meanGroup.enter()
+          .append('g')
+          .attr('class', 'mean-group');
+        
+        meanGroupEnter.append('line')
+          .attr('class', 'mean-line');
+        
+        meanGroupEnter.append('text')
+          .attr('class', 'mean-label')
+          .attr('text-anchor', 'middle')
+          .attr('dy', '-5px')
+          .text('μ');
+        
+        meanGroup.merge(meanGroupEnter)
+          .select('.mean-line')
+          .transition()
+          .duration(500)
+          .attr('x1', xScale(popMean))
+          .attr('x2', xScale(popMean))
+          .attr('y1', 0)
+          .attr('y2', topPlotHeight);
+        
+        meanGroup.merge(meanGroupEnter)
+          .select('.mean-label')
+          .transition()
+          .duration(500)
+          .attr('x', xScale(popMean))
+          .attr('y', 0);
+        
+        // Update confidence interval lines
+        const ciLinesGroup = topPlot.selectAll('.ci-lines').data([1]);
+        const ciLinesGroupEnter = ciLinesGroup.enter()
+          .append('g')
+          .attr('class', 'ci-lines');
+        
+        ciLinesGroupEnter.append('line')
+          .attr('class', 'ci-line ci-lower');
+        ciLinesGroupEnter.append('line')
+          .attr('class', 'ci-line ci-upper');
+        
+        ciLinesGroup.merge(ciLinesGroupEnter)
+          .select('.ci-lower')
+          .transition()
+          .duration(500)
+          .attr('x1', xScale(lower))
+          .attr('x2', xScale(lower))
+          .attr('y1', 0)
+          .attr('y2', topPlotHeight);
+        
+        ciLinesGroup.merge(ciLinesGroupEnter)
+          .select('.ci-upper')
+          .transition()
+          .duration(500)
+          .attr('x1', xScale(upper))
+          .attr('x2', xScale(upper))
+          .attr('y1', 0)
+          .attr('y2', topPlotHeight);
+        
+        // Add Sampling label
+        const samplingLabelGroup = topPlot.selectAll('.sampling-label-group').data([1]);
+        const samplingLabelGroupEnter = samplingLabelGroup.enter()
+          .append('g')
+          .attr('class', 'sampling-label-group');
+        
+        samplingLabelGroupEnter.append('text')
+          .attr('class', 'sampling-label');
+        
+        samplingLabelGroup.merge(samplingLabelGroupEnter)
+          .select('.sampling-label')
+          .transition()
+          .duration(500)
+          .attr('x', plotWidth - 10)
+          .attr('y', 40)
+          .style('text-anchor', 'end')
+          .text('Sampling');
+      }
+      
+      function updateBottomPlot() {
+        // Update y-scale domain to evenly distribute points
+        yScaleBottom.domain([0, Math.max(replicates, 10)]);
+        
+        // Update y-axis
+        bottomPlot.select('.y-axis')
+          .transition()
+          .duration(300)
+          .call(d3.axisLeft(yScaleBottom).tickSize(0));
+        
+        // Calculate dynamic radius based on number of replicates
+        // More points = smaller radius (toward 2), fewer points = larger radius (toward 10)
+        // Using square root scale for nonlinear shrinking - gets smaller quickly then slows down
+        const minRadius = 2;
+        const maxRadius = 10;
+        const radiusScale = d3.scalePow()
+          .exponent(0.4) // Square root scaling
+          .domain([10, 100]) // replicates range
+          .range([maxRadius, minRadius])
+          .clamp(true);
+        const currentRadius = radiusScale(replicates);
+        
+        // Update sample points and confidence intervals
+        const points = bottomPlot.selectAll('.sample-point')
+          .data(sampleData, d => d.id);
+        
+        const pointsEnter = points.enter()
+          .append('g')
+          .attr('class', 'sample-point');
+        
+        pointsEnter.append('circle')
+          .attr('class', 'sample-circle')
+          .attr('r', currentRadius)
+          .attr('cx', d => xScale(d.mean))
+          .attr('cy', bottomPlotHeight) // Start at bottom
+          .attr('class', d => `sample-circle ${d.extreme ? 'extreme' : ''}`);
+        
+        pointsEnter.append('line')
+          .attr('class', 'sample-ci-line')
+          .attr('x1', d => xScale(d.lower))
+          .attr('x2', d => xScale(d.upper))
+          .attr('y1', bottomPlotHeight) // Start at bottom
+          .attr('y2', bottomPlotHeight) // Start at bottom
+          .attr('class', d => `sample-ci-line ${d.extreme ? 'extreme' : ''}`);
+        
+        const pointsUpdate = points.merge(pointsEnter);
+        
+        // Animate new points from bottom to their correct position
+        pointsUpdate.select('.sample-circle')
+          .transition()
+          .duration(500)
+          .attr('cx', d => xScale(d.mean))
+          .attr('cy', (d, i) => yScaleBottom(i + 0.5)) // Use index + 0.5 for even spacing
+          .attr('r', currentRadius)
+          .attr('class', d => `sample-circle ${d.extreme ? 'extreme' : ''}`);
+        
+        pointsUpdate.select('.sample-ci-line')
+          .transition()
+          .duration(500)
+          .attr('x1', d => xScale(d.lower))
+          .attr('x2', d => xScale(d.upper))
+          .attr('y1', (d, i) => yScaleBottom(i + 0.5)) // Use index + 0.5 for even spacing
+          .attr('y2', (d, i) => yScaleBottom(i + 0.5)) // Use index + 0.5 for even spacing
+          .attr('class', d => `sample-ci-line ${d.extreme ? 'extreme' : ''}`);
+        
+        points.exit()
+          .transition()
+          .duration(200)
+          .style('opacity', 0)
+          .remove();
+        
+        // Update confidence interval fill area
+        const z = jStat.normal.inv(1 - (1 - confidenceLevel) / 2, 0, 1);
+        const populationMean = getPopulationMean(currentDistribution);
+        const params = getDistributionParams(currentDistribution);
+        let populationStd;
+        
+        switch(currentDistribution) {
+          case 'normal':
+            populationStd = params.std;
+            break;
+          case 'uniform':
+            populationStd = (params.max - params.min) / Math.sqrt(12);
+            break;
+          case 'left-skewed':
+          case 'right-skewed':
+            populationStd = (params.max - params.min) * Math.sqrt((params.alpha * params.beta) / ((params.alpha + params.beta) * (params.alpha + params.beta) * (params.alpha + params.beta + 1)));
+            break;
+          default:
+            populationStd = params.std;
+        }
+        
+        const std = populationStd / Math.sqrt(sampleSize);
+        const lower = populationMean - z * std;
+        const upper = populationMean + z * std;
+        
+        const ciAreaData = [
+          {x: lower, y: 0},
+          {x: upper, y: 0},
+          {x: upper, y: yScaleBottom.domain()[1]},
+          {x: lower, y: yScaleBottom.domain()[1]}
+        ];
+        
+        const ciArea = d3.area()
+          .x(d => xScale(d.x))
+          .y0(d => yScaleBottom(0))
+          .y1(d => yScaleBottom(d.y))
+          .curve(d3.curveLinear);
+        
+        const bottomCiAreaGroup = bottomPlot.selectAll('.ci-area-group').data([1]);
+        const bottomCiAreaGroupEnter = bottomCiAreaGroup.enter()
+          .append('g')
+          .attr('class', 'ci-area-group');
+        
+        bottomCiAreaGroupEnter.append('path')
+          .attr('class', 'ci-area');
+        
+        bottomCiAreaGroup.merge(bottomCiAreaGroupEnter)
+          .select('.ci-area')
+          .transition()
+          .duration(300)
+          .attr('d', ciArea(ciAreaData));
+        
+        // Add mu line to bottom plot
+        const bottomMeanGroup = bottomPlot.selectAll('.bottom-mean-group').data([1]);
+        const bottomMeanGroupEnter = bottomMeanGroup.enter()
+          .append('g')
+          .attr('class', 'bottom-mean-group');
+        
+        bottomMeanGroupEnter.append('line')
+          .attr('class', 'bottom-mean-line');
+        
+        bottomMeanGroup.merge(bottomMeanGroupEnter)
+          .select('.bottom-mean-line')
+          .transition()
+          .duration(300)
+          .attr('x1', xScale(populationMean))
+          .attr('x2', xScale(populationMean))
+          .attr('y1', 0)
+          .attr('y2', bottomPlotHeight);
+      }
+      
+      function updateVisualization() {
+        updatePopulationCurve();
+        updateSamplingDistribution();
+        updateBottomPlot();
+      }
+      
+      // Event listeners
+      document.getElementById('menu-toggle').addEventListener('click', function() {
+        const controls = document.getElementById('controls');
+        controls.style.display = controls.style.display === 'none' ? 'block' : 'none';
+      });
+      
+      document.getElementById('distribution-select').addEventListener('change', function() {
+        currentDistribution = this.value;
+        generateSampleData();
+        updateVisualization();
+      });
+      
+      document.getElementById('sample-size').addEventListener('input', function() {
+        sampleSize = parseInt(this.value);
+        document.getElementById('sample-size-value').textContent = sampleSize;
+        generateSampleData();
+        updateVisualization();
+      });
+      
+      document.getElementById('confidence-level').addEventListener('input', function() {
+        confidenceLevel = parseFloat(this.value);
+        document.getElementById('confidence-level-value').textContent = confidenceLevel.toFixed(3);
+        // Recalculate confidence intervals for existing samples using their existing means
+        const populationMean = getPopulationMean(currentDistribution);
+        sampleData.forEach(d => {
+          // Use the existing sample mean and recalculate CI with new confidence level
+          const z = jStat.normal.inv(1 - (1 - confidenceLevel) / 2, 0, 1);
+          // We need to estimate the standard deviation from the existing sample
+          // For now, use a reasonable estimate based on the distribution
+          const params = getDistributionParams(currentDistribution);
+          let populationStd;
+          
+          switch(currentDistribution) {
+            case 'normal':
+              populationStd = params.std;
+              break;
+            case 'uniform':
+              populationStd = (params.max - params.min) / Math.sqrt(12);
+              break;
+            case 'left-skewed':
+            case 'right-skewed':
+              populationStd = (params.max - params.min) * Math.sqrt((params.alpha * params.beta) / ((params.alpha + params.beta) * (params.alpha + params.beta) * (params.alpha + params.beta + 1)));
+              break;
+            default:
+              populationStd = params.std;
+          }
+          
+          const sem = populationStd / Math.sqrt(sampleSize);
+          d.lower = d.mean - z * sem;
+          d.upper = d.mean + z * sem;
+          d.extreme = d.upper <= populationMean || d.lower >= populationMean;
+        });
+        updateSamplingDistribution();
+        updateBottomPlot();
+      });
+      
+      document.getElementById('replicates').addEventListener('input', function() {
+        const newReplicates = parseInt(this.value);
+        const oldReplicates = replicates;
+        replicates = newReplicates;
+        document.getElementById('replicates-value').textContent = replicates;
+        
+        if (newReplicates > oldReplicates) {
+          // Add new samples
+          for (let i = oldReplicates; i < newReplicates; i++) {
+            const sample = sampleFromDistribution(currentDistribution, sampleSize);
+            const ci = calculateConfidenceInterval(sample, confidenceLevel);
+            const populationMean = getPopulationMean(currentDistribution);
+            sampleData.push({
+              id: i,
+              mean: ci.mean,
+              lower: ci.lower,
+              upper: ci.upper,
+              extreme: ci.upper <= populationMean || ci.lower >= populationMean
+            });
+          }
+        } else {
+          // Remove excess samples
+          sampleData = sampleData.slice(0, newReplicates);
+        }
+        
+        updateBottomPlot();
+      });
+      
+      document.getElementById('resample-btn').addEventListener('click', function() {
+        generateSampleData();
+        updateBottomPlot();
+      });
+      
+      // Initialize
+      generateSampleData();
+      updateVisualization();
+
+      // Function to set parameters and wait for animations
+      window.setParameters = function(params) {
+        return new Promise((resolve) => {
+          let hasChanges = false;
+          let animationDuration = 0;
+          let oldConfidenceLevel = confidenceLevel;
+          
+          // Update distribution
+          if (params.distribution && params.distribution !== currentDistribution) {
+            currentDistribution = params.distribution;
+            document.getElementById('distribution-select').value = currentDistribution;
+            hasChanges = true;
+            animationDuration = Math.max(animationDuration, 800); // Population curve duration
+          }
+          
+          // Update sample size
+          if (params.sampleSize && params.sampleSize !== sampleSize) {
+            sampleSize = params.sampleSize;
+            document.getElementById('sample-size').value = sampleSize;
+            document.getElementById('sample-size-value').textContent = sampleSize;
+            hasChanges = true;
+            animationDuration = Math.max(animationDuration, 500); // Sampling distribution duration
+          }
+          
+          // Update confidence level
+          if (params.confidenceLevel && params.confidenceLevel !== confidenceLevel) {
+            oldConfidenceLevel = confidenceLevel;
+            confidenceLevel = params.confidenceLevel;
+            document.getElementById('confidence-level').value = confidenceLevel;
+            document.getElementById('confidence-level-value').textContent = confidenceLevel.toFixed(3);
+            hasChanges = true;
+            animationDuration = Math.max(animationDuration, 500); // CI updates duration
+          }
+          
+          // Update replicates
+          if (params.replicates && params.replicates !== replicates) {
+            const newReplicates = params.replicates;
+            const oldReplicates = replicates;
+            replicates = newReplicates;
+            document.getElementById('replicates').value = replicates;
+            document.getElementById('replicates-value').textContent = replicates;
+            
+            if (newReplicates > oldReplicates) {
+              // Add new samples
+              for (let i = oldReplicates; i < newReplicates; i++) {
+                const sample = sampleFromDistribution(currentDistribution, sampleSize);
+                const ci = calculateConfidenceInterval(sample, confidenceLevel);
+                const populationMean = getPopulationMean(currentDistribution);
+                sampleData.push({
+                  id: i,
+                  mean: ci.mean,
+                  lower: ci.lower,
+                  upper: ci.upper,
+                  extreme: ci.upper <= populationMean || ci.lower >= populationMean
+                });
+              }
+            } else {
+              // Remove excess samples
+              sampleData = sampleData.slice(0, newReplicates);
+            }
+            hasChanges = true;
+            animationDuration = Math.max(animationDuration, 500); // Bottom plot animation duration
+          }
+          
+          // Trigger updates if there were changes
+          if (hasChanges) {
+            // Recalculate confidence intervals for existing samples if confidence level changed
+            if (params.confidenceLevel && params.confidenceLevel !== oldConfidenceLevel) {
+              const populationMean = getPopulationMean(currentDistribution);
+              sampleData.forEach(d => {
+                const z = jStat.normal.inv(1 - (1 - confidenceLevel) / 2, 0, 1);
+                const distParams = getDistributionParams(currentDistribution);
+                let populationStd;
+                
+                switch(currentDistribution) {
+                  case 'normal':
+                    populationStd = distParams.std;
+                    break;
+                  case 'uniform':
+                    populationStd = (distParams.max - distParams.min) / Math.sqrt(12);
+                    break;
+                  case 'left-skewed':
+                  case 'right-skewed':
+                    populationStd = (distParams.max - distParams.min) * Math.sqrt((distParams.alpha * distParams.beta) / ((distParams.alpha + distParams.beta) * (distParams.alpha + distParams.beta) * (distParams.alpha + distParams.beta + 1)));
+                    break;
+                  default:
+                    populationStd = distParams.std;
+                }
+                
+                const sem = populationStd / Math.sqrt(sampleSize);
+                d.lower = d.mean - z * sem;
+                d.upper = d.mean + z * sem;
+                d.extreme = d.upper <= populationMean || d.lower >= populationMean;
+              });
+            }
+            
+            // Generate new sample data if distribution or sample size changed
+            if (params.distribution || params.sampleSize) {
+              generateSampleData();
+            }
+            
+            // Update visualization
+            updateVisualization();
+            
+            // Wait for animations to complete
+            setTimeout(() => {
+              resolve();
+            }, animationDuration + 100); // Add small buffer
+          } else {
+            // No changes, resolve immediately
+            resolve();
+          }
+        });
+      };
+      
+    </script>
+  </body>
+</html>

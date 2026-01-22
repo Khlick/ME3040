@@ -1,0 +1,1769 @@
+<!DOCTYPE html>
+
+<html lang="en-US">
+<head>
+<meta charset="utf-8"/>
+<meta content="notranslate" name="google"/>
+<meta content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" name="viewport"/>
+<title>
+      Lecture 16 - Dependent Variability Quantitative Correlation
+    </title>
+<link href="lib\favicon.png" rel="icon" type="image/x-icon"/>
+<link href="./src/css/reset.css" rel="stylesheet"/>
+<link href="./src/css/reveal.css" rel="stylesheet"/>
+<link href="./src/css/revealpack.css" rel="stylesheet"/>
+<link href="./src/theme/drG.css" id="theme" rel="stylesheet"/>
+<!-- highlight.js theme -->
+<link href="./src/theme/magula.css" id="highlight-theme" rel="stylesheet"/>
+<!-- Custom CSS -->
+<!-- Custom Scripts -->
+<!-- Print PDF and Show logic -->
+<script>
+      const params = window.location.search.replace('?', '').split('+');
+            const hasPrintPDF = params.includes('print-pdf');
+            const hasShow = params.includes('show');
+
+            const link = document.createElement('link');
+            link.rel = 'stylesheet';
+            link.type = 'text/css';
+            link.href = hasPrintPDF ? './src/css/print/pdf.css' : './src/css/print/paper.css';
+            document.head.appendChild(link);
+
+            if (hasPrintPDF && hasShow) {
+                const style = document.createElement('style');
+                style.innerHTML = `
+                    html.print-pdf .reveal .slides .pdf-page section .print-invisible,
+                    html.reveal-print .reveal .slides .pdf-page section .print-invisible {
+                        visibility: visible !important;
+                        display: block !important;
+                    }
+                `;
+                document.head.appendChild(style);
+            }
+    </script>
+<!-- Deck CSS Injections -->
+<!-- Deck Script Injections -->
+<!-- Deck Raw Injections -->
+</head>
+<body>
+<div class="reveal">
+<div class="slides">
+<section data-background-image="lib/img/correlated-signals_bg.png" id="deck-title-slide">
+<div class="title-slide background">
+<div class="headline">
+<h2 class="r-fit-text">
+                Lecture 16 - Dependent Variability
+              </h2>
+<h3>
+                Quantitative Correlation
+              </h3>
+</div>
+<div class="sub-header">
+<p class="by">
+                Khris Griffis, Ph.D.
+              </p>
+</div>
+<div class="byline">
+<p class="byinfo">
+                CSULA: ME3040
+              </p>
+</div>
+</div>
+</section>
+<section>
+<div class="grid-wrapper">
+<div class="header">
+<h2>Today's Objectives</h2>
+</div>
+<div class="content">
+<div class="grid-generic full-width left-justify small" style="grid-template-columns: 1fr; grid-auto-rows: 1fr; row-gap: 5vmin">
+<div></div>
+<div class="border-bottom fragment" data-fragment-index="0">
+<p>
+<i class="crystal-ball"></i> Recap major concepts and definitions from the course so far.
+        </p>
+</div>
+<div class="border-bottom fragment" data-fragment-index="1">
+<p>
+<i class="target"></i> Create and interpret <span class="warning">scatterplots</span> to visualize relationships between two quantitative variables, identifying direction, form, strength, and unusual observations
+        </p>
+</div>
+<div class="border-bottom fragment" data-fragment-index="2">
+<p>
+<i class="target"></i> Calculate and interpret <span class="warning">Pearson's correlation coefficient</span> ($r$) to measure the strength and direction of linear associations between quantitative variables
+        </p>
+</div>
+<div class="border-bottom fragment" data-fragment-index="3">
+<p>
+<i class="target"></i> Understand correlation <span class="warning">assumptions and limitations</span>: bivariate normality, linearity, homoscedasticity, and the distinction between correlation and causation
+        </p>
+</div>
+<div class="border-bottom fragment" data-fragment-index="4">
+<p>
+<i class="target"></i> Perform <span class="warning">hypothesis tests</span> for correlation significance and apply <span class="warning">Spearman's rank correlation</span> when data violate normality assumptions
+        </p>
+</div>
+<div></div>
+</div>
+</div>
+</div>
+<aside class="notes">
+<p>
+    This lecture introduces correlation analysis for understanding relationships between two quantitative variables. Students will learn to visualize data with scatterplots, calculate Pearson's correlation coefficient, understand the mathematical foundations of covariance and standardization, recognize key assumptions (bivariate normality, linearity, homoscedasticity), identify limitations (outlier sensitivity, causation vs. correlation), conduct hypothesis tests for significance, and apply Spearman's rank correlation for non-normal distributions. The lecture concludes by motivating the need for regression modeling to make predictions.
+  </p>
+</aside>
+<!-- </section> -->
+</section>
+<section data-background-image="lib/img/statistics_5.png" id="section-title-1">
+<div class="grid-wrapper">
+<div class="section-title-content" id="section-content-1">
+<div class="section-number">
+<span class="large-number">
+                  1
+                </span>
+</div>
+<div class="headlines">
+<h2 class="r-fit-text">
+                  Experimental Methods
+                </h2>
+<h3>
+                  The Engineering Method
+                </h3>
+</div>
+</div>
+</div>
+<style>
+  #section-content-1.section-title-content {
+    background-color: rgba(240, 240, 240, 0.6) !important;
+    border-radius: 2rem !important;
+    box-shadow: 0 0 2rem 2rem rgba(240, 240, 240, 0.6) !important;
+  }
+</style>
+<aside class="notes">
+<p style="font-size:150%;">
+    At the beginning of the semester, I said, "success or failure is not a destination". 
+    We learn by moving forward from either 
+  </p>
+</aside>
+</section> <!-- End section title -->
+<!-- 6 steps summary -->
+<section>
+<div class="grid-wrapper">
+<div class="header">
+<h2 class="r-fit-text">6 Stages Of A Statistical Investigation</h2>
+</div>
+<div class="content">
+<svg style="margin-top: 0; margin-bottom: 0;" viewbox="0 0 381.6 244.75" width="75%">
+<use xlink:href="lib/img/summary-lec1.svg#investigation"></use>
+<use class="fragment" xlink:href="lib/img/summary-lec1.svg#population"></use>
+<use class="fragment" xlink:href="lib/img/summary-lec1.svg#datasample"></use>
+<use class="fragment" xlink:href="lib/img/summary-lec1.svg#variables"></use>
+<use class="fragment" xlink:href="lib/img/summary-lec1.svg#type1"></use>
+<use class="fragment" xlink:href="lib/img/summary-lec1.svg#type2"></use>
+</svg>
+</div>
+</div>
+</section>
+<!-- Goal of Statistics -->
+<section>
+<div class="grid-wrapper">
+<div class="header">
+<h2>Statistical Purpose</h2>
+</div>
+<div class="content">
+<div class="grid-generic" style="grid-template-columns:1fr;grid-template-rows:auto 1fr;gap:5px;justify-items:center;">
+<div>
+<p>
+<i class="arrowr"></i> To answer a question about a population (of data).
+          </p>
+<div class="bordered rounded border-dashed fragment" data-fragment-index="1">
+<p class="small" style="text-align:justify;text-justify:inter-word;">
+              In a perfect world, we would have access to the full 
+              <span class="info">population</span> so we would be able to answer the question 
+              based on data collected on all the <span class="u">observational units</span> 
+              of the population. We would know the value of the 
+              <span class="info">true parameter</span> we are interested in.
+            </p>
+</div>
+<p class="fragment">
+            But usually we just have <span class="danger">one sample</span>.
+          </p>
+</div>
+<div class="grid-generic" style="grid-template-columns:1fr 2fr;grid-auto-rows:auto;gap:1vmin;">
+<div>
+<p class="fragment left-justify" data-fragment-index="2">
+              Statistics is about using a <span class="danger">sample</span>, or many samples,
+            </p>
+<p class="fragment left-justify" data-fragment-index="3">
+              to make <span class="warning">inferences</span> about the <span class="info">population</span> parameters.
+            </p>
+</div>
+<div style="justify-content:center;">
+<svg class="graphic" style="height:55vh;" viewbox="0 0 864 432">
+<use class="fragment" data-fragment-index="1" xlink:href="lib/img/inferences.svg#figure_1"></use>
+<use class="fragment" data-fragment-index="2" xlink:href="lib/img/inferences.svg#figure_2"></use>
+<use class="fragment" data-fragment-index="2" xlink:href="lib/img/inferences.svg#figure_3"></use>
+<use class="fragment" data-fragment-index="3" xlink:href="lib/img/inferences.svg#figure_4"></use>
+</svg>
+</div>
+</div>
+</div>
+</div>
+</div>
+<aside class="notes">
+<p>
+    Refine our view of what the population is, it's more like the theoretical data space comprising
+    all the possible values for any given measurement.
+  </p>
+</aside>
+</section>
+<!-- Statistical Inference -->
+<section>
+<div class="grid-wrapper">
+<div class="header">
+<h2>Statistical Inference</h2>
+</div>
+<div class="content">
+<div class="grid-generic" style="grid-template-columns:3.5fr 6.5fr;grid-template-rows:1fr 1fr;gap:5px;">
+<div style="grid-row: 1/2;grid-column:1/2">
+<p>
+            There are 4 main inferences that
+            we can draw from data:
+          </p>
+<ul>
+<li>Significance</li>
+<li>Estimation</li>
+<li>Generalization</li>
+<li>Causation</li>
+</ul>
+</div>
+<div style="grid-row: 1/2;grid-column:2/3">
+<img src="lib/img/inferences.svg" width="100%"/>
+</div>
+<div style="grid-row: 2/3;grid-column:1/3">
+<p class="sided-no-bg left-justify">
+            Statistics is all about <span class="warning">gaining knowledge</span> (drawing conclusions) about 
+            <span class="info">population data</span> by only using
+            a <span class="u-danger">subset of this population</span> (<span class="danger">sample</span>).
+          </p>
+<p class="fragment" data-fragment-index="1">
+<i class="fas fa-arrow-circle-right warning"></i> This process is called <span class="u-warning">drawing inferences</span>.
+          </p>
+</div>
+</div>
+</div>
+</div>
+</section>
+<section>
+<style>
+  .tables-wrapper {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 5vmin;
+    margin-top: 2vmin;
+  }
+  .table {
+      background-color: #f7f7f7;
+      border-radius: 12px;
+      padding: 1vmin;
+      box-shadow: inset 0 0 4px rgba(0, 0, 0, 0.1);
+      width: 100%;
+  }
+  .table h4 {
+    text-align: center;
+    margin-top: 0;
+  }
+  .table ul {
+      list-style-type: none;
+      padding: 0;
+      margin: 0;
+  }
+  .table ul li {
+      margin: 0.5vmin auto;
+      padding: 0.5vmin;
+      background-color: #e0e0e0;
+      border-radius: 4px;
+      width: 98%;
+  }
+</style>
+<div class="grid-wrapper">
+<div class="header">
+<h2>Types of Hypotheses</h2>
+</div>
+<div class="content" style="display: grid; grid-auto-rows: auto; gap: 1vmin;">
+<p class="left-justify fragment sided border-pop" data-fragment-index="1" style="padding: 1vmin; border-radius: 4px; margin: 0;">
+        A <span class="pop">scientific hypothesis</span> is a specific statement 
+        proposed as an 
+        <span class="pop" style="text-decoration: underline;">explanation for a 
+        <span class="pop">phenomenon</span></span>, 
+        regardless of truth.
+    </p>
+<p class="left-justify fragment big sided border-warning" data-fragment-index="2" style="padding: 1vmin; border-radius: 4px; margin: 0;">
+        A <span class="orange">statistical hypothesis</span> is a specific 
+        statement about a 
+        <span class="u-orange" style="text-decoration: underline;">characteristic or parameter of the 
+        <span class="orange">data</span></span>: <span class="em fragment" data-fragment-index="3">"What is your Null and Alternate hypothesis?".</span>
+</p>
+<div class="tables-wrapper fragment" data-fragment-index="4">
+<div class="table">
+<h4>Scientific</h4>
+<ul class="smaller">
+<li class="fragment" data-fragment-index="4">Can a specific drug cure a disease?<br/> </li>
+<li class="fragment" data-fragment-index="6">Do plants grow faster with more sunlight?<br/> </li>
+<li class="fragment" data-fragment-index="8">Does a specific lubricant reduce wear on machine components?</li>
+</ul>
+</div>
+<div class="table">
+<h4>Statistical</h4>
+<ul class="smallest">
+<!-- Drug Cure Hypothesis Example -->
+<li class="fragment" data-fragment-index="5">
+<strong>$H_0$:</strong> No difference in recovery rates.<br/>
+<strong>$H_1$:</strong> Recovery rate with the drug is higher.
+          </li>
+<!-- Sunlight and Plant Growth Hypothesis Example -->
+<li class="fragment" data-fragment-index="7">
+<strong>$H_0$:</strong> No difference in arborization area between light exposure groups.<br/>
+<strong>$H_1$:</strong> More light exposure yields plants with more branches and leaves.
+          </li>
+<!-- Lubricant and Wear Hypothesis Example -->
+<li class="fragment" data-fragment-index="9">
+<strong>$H_0$:</strong> No difference in number of stress cycles.<br/>
+<strong>$H_1$:</strong> New lubricant increases stress cycle limit.
+          </li>
+</ul>
+</div>
+</div>
+</div>
+</div>
+<aside class="notes">
+<ul>
+<li>General: An assumption that may or may not be true.</li>
+<li>
+      Scientific: A <em>specific proposal</em> as an explanation for some
+      phenomenon.
+    </li>
+<li>
+      Statistical: A <em>specific statement</em> about some aspect of the DATA.
+    </li>
+</ul>
+<p>
+    These are clear distinctions. We need to be careful that we don't confuse
+    them.
+  </p>
+</aside>
+</section>
+<section>
+<div class="grid-wrapper">
+<div class="header">
+<h2>Descriptive Statistics &amp; Visualization</h2>
+</div>
+<div class="content">
+<div class="grid-generic" style="grid-template-columns:1fr;grid-auto-rows:auto;gap:1vmin;">
+<p class="fragment em" data-fragment-index="0">Key to understanding and summarizing data in experiments.</p>
+<p class="fragment framed box-width" data-fragment-index="1">Use: Assess central tendency, spread, and shape of data.</p>
+<div class="fragment framed bg-warning-alpha-02" data-fragment-index="2">
+<p class="fragment" data-fragment-index="2">Methods:</p>
+<ul class="fragment left-justify" data-fragment-index="2">
+<li>Histograms and boxplots</li>
+<li>Quantiles &amp; QQ Plots for normality</li>
+</ul>
+</div>
+<p class="fragment framed pop" data-fragment-index="3">Focus: Clear visual insights before making inferences.</p>
+</div>
+</div>
+</div>
+</section>
+<section>
+<div class="grid-wrapper">
+<div class="header">
+<h2>Uncertainty — Standard Error &amp; Confidence Intervals</h2>
+</div>
+<div class="content">
+<div class="grid-generic" style="grid-template-columns:1fr;grid-auto-rows:auto;gap:1vmin;">
+<p class="fragment quoted" data-fragment-index="0">
+<strong>Standard Error (SE):</strong> Estimates how much a sample statistic (such as the mean) would vary if you took repeated samples from the same population.
+        </p>
+<p class="fragment quoted" data-fragment-index="1">
+<strong>Confidence Interval (CI):</strong> Gives a range of plausible values for a population parameter, calculated from the data; a 95% CI means that if we repeated the sampling process many times, 95% of CIs would contain the true parameter value.
+        </p>
+<p class="fragment" data-fragment-index="2">
+          In engineering, the 95% confidence level is conventional, balancing certainty with statistical rigor.
+        </p>
+<p class="fragment" data-fragment-index="3">
+          Understanding SE and CI is essential for interpreting the reliability and uncertainty in experimental results.
+        </p>
+</div>
+</div>
+</div>
+</section>
+<section>
+<div class="grid-wrapper">
+<div class="header">
+<h2>Hypothesis Testing</h2>
+</div>
+<div class="content">
+<div class="grid-generic" style="grid-template-columns:1fr;grid-auto-rows:auto;gap:1vmin;">
+<div class="fragment framed border-info bg-info-alpha-01" data-fragment-index="1">
+<p>Null Hypothesis (\(H_0\)): Assumes no effect/difference.</p>
+<p>Alternative Hypothesis (\(H_A\)): Suggests significant effect/difference.</p>
+</div>
+<div class="fragment framed border-danger bg-warning-alpha-01" data-fragment-index="2">
+<p class="danger">P-values: Probability of obtaining results under \(H_0\).</p>
+<p>Two-tailed vs One-tailed tests: Choosing the right test.</p>
+</div>
+<div class="fragment bg-muted rounded" data-fragment-index="3" style="margin-top: 1vmin;">
+<p style="margin-bottom:0.5em;">
+<strong>Interpreting p-values:</strong> The p-value helps us determine whether the observed data are inconsistent with the null hypothesis. 
+          </p>
+<ul style="margin-top:0;">
+<li>If <b>$p &lt; \alpha$</b> (commonly $0.05$): There is sufficient evidence to <span class="danger">reject</span> the null hypothesis in favor of the alternative.</li>
+<li>If <b>$p \geq \alpha$</b>: We <span class="warning">fail to reject</span> the null hypothesis (but this does not "prove" it true).</li>
+</ul>
+<p style="margin-top:0.5em;">
+<span class="em small">Key Point:</span> <span class="smaller">Statistical significance does not mean practical significance. Always consider real-world impact.</span>
+</p>
+</div>
+</div>
+</div>
+</div>
+</section>
+<section>
+<div class="grid-wrapper">
+<div class="header">
+<h2>
+<span style="display:inline-block;transform:rotate(-8deg);font-size:1.1em;"><i class="chart-line pop"></i></span>
+        T-Tests: The Swiss Army Knife!
+      </h2>
+</div>
+<div class="content">
+<div class="grid-generic smaller" style="grid-template-columns:1fr;grid-auto-rows:auto;gap:1vmin;">
+<div class="rounded border-muted bg-muted-alpha-02">
+<p class="fragment info" data-fragment-index="0">
+<strong>One-Sample T-Test:</strong> Wondering if your sample is "special"? This test checks if your sample mean significantly differs from a known population value (e.g., "Did my new alloy really hit that target strength?").
+          </p>
+<p class="fragment info" data-fragment-index="1">
+<strong>Two-Sample T-Test:</strong> The classic face-off! Compares means from <b>two independent groups</b>. Perfect for questions like, "Is Steel A stronger than Steel B?"
+          </p>
+<p class="fragment info" data-fragment-index="2">
+<strong>Paired T-Test:</strong> The ultimate before-and-after detective! Use it to analyze matched or repeated measurements (think: "Did performance actually improve <em>after</em> the upgrade?").
+          </p>
+</div>
+<p class="fragment bg-info-alpha-01 border-info rounded left-justify small" data-fragment-index="3" style="padding:0.5em;">
+<i class="lightbulb warning"></i>
+<span class="pop">
+            Engineering Example:
+          </span>
+          T-tests show up everywhere! Whether it's comparing the strength of bolts from two suppliers, checking the <em>effectiveness</em> of a new biomaterial, or evaluating sensor accuracy <em>before and after</em> calibration, knowing <b>which</b> T-test to use helps engineers make strong (and statistically sound) claims.
+        </p>
+</div>
+</div>
+</div>
+</section>
+<section>
+<div class="grid-wrapper">
+<div class="header">
+<h2>
+<span style="display:inline-block;transform:rotate(-8deg);font-size:1.1em;"><i class="chart-bar warning"></i></span>
+<span style="display:inline-block;transform:rotate(-6deg);font-size:1.1em;"><i class="users warning"></i></span>
+        Picking the Right Tool!
+      </h2>
+</div>
+<div class="content">
+<div class="grid-generic smaller" style="grid-template-columns:1fr;grid-auto-rows:auto;gap:1vmin;">
+<div class="rounded border-warning bg-warning-light-alpha-01">
+<p class="fragment" data-fragment-index="0">
+<strong>Welch's T-Test:</strong> Think of it as the "heavy-duty" t-test. It is made for real-life cases when classic assumptions do not hold.
+          </p>
+<p class="fragment" data-fragment-index="1">
+<strong>When to use:</strong> Use it when your two groups have <b>different variances</b> (spread) or <b>different sample sizes</b>. Classic t-tests can fail here, but Welch's works well.
+          </p>
+<p class="fragment" data-fragment-index="2">
+<strong>Non-parametric (Rank-Based) Methods:</strong> When data are not normal, sample sizes are small, or outliers are present, <b>Mann-Whitney U</b> (independent groups) and <b>Wilcoxon Signed Rank</b> (paired data) are robust, distribution-free alternatives. They compare median ranks instead of means.
+          </p>
+<p class="fragment" data-fragment-index="3">
+<strong>Bootstrap/Monte Carlo Statistics:</strong> Need flexibility? Bootstrapping (Monte Carlo simulation) resamples your data thousands of times to build the <b>null distribution</b>. No normality or equal variance assumptions are needed. This provides accurate confidence intervals and $p$-values even in tricky scenarios.
+          </p>
+<p class="fragment left-justify border-info rounded bg-info-alpha-01" data-fragment-index="4">
+<i class="lightbulb"></i>
+<span class="strong">Engineering Example:</span>
+            Stress-testing two alloys with very different strength variances? Use Welch's t-test. 
+            Have odd or skewed data distributions? Use a bootstrap test or the Mann-Whitney U for two groups, or the signed rank test for paired samples. 
+            Modern computers make all these calculations practical, adding major robustness to your analysis toolbox.
+          </p>
+</div>
+</div>
+</div>
+</div>
+</section>
+<section>
+<div class="grid-wrapper">
+<div class="header">
+<h3>Statistical Work In Engineering</h3>
+</div>
+<div class="content">
+<div class="grid-generic just-justify smaller framed border-success" style="grid-template-columns:1fr;grid-auto-rows:auto;gap:1vmin;">
+<p class="fragment" data-fragment-index="0">
+          Statistical tests and their corresponding confidence intervals provide a rigorous framework for making data-driven decisions in engineering contexts.
+        </p>
+<p class="fragment" data-fragment-index="1">
+          Whether comparing material strengths, verifying new measurement tools, or evaluating the effectiveness of a process change, the correct test helps guard against misleading conclusions.
+        </p>
+<ul class="fragment" data-fragment-index="2">
+<li>Tests such as Welch's t-test, bootstrap methods, and rank-based approaches let us handle diverse data situations—non-normality, unequal variance, or small sample sizes.</li>
+<li>Confidence intervals give us a range of plausible values for effect size or difference, not just a yes/no answer, helping us assess the magnitude and practical importance of results.</li>
+</ul>
+<p class="fragment" data-fragment-index="3">
+<span class="success">Context matters:</span> Understanding the nature of your data and the assumptions of each test (such as normality, independence, and equal variance) ensures your statistical conclusions are applicable to real-world engineering problems.
+        </p>
+<p class="fragment" data-fragment-index="4">
+          Ultimately, robust statistical reasoning empowers engineers to justify decisions whether it's qualifying a new supplier, improving human performance metrics, or validating biomedical devices with greater confidence and clarity.
+        </p>
+</div>
+</div>
+</div>
+<!-- </section> -->
+</section>
+<section data-background-image="lib/img/wtf_data_2.png" id="section-title-2">
+<div class="grid-wrapper">
+<div class="section-title-content" id="section-content-2">
+<div class="section-number">
+<span class="large-number">
+                  2
+                </span>
+</div>
+<div class="headlines">
+<h2 class="r-fit-text">
+                  Visualizing Relationships
+                </h2>
+<h3>
+                  Intuition Is Key
+                </h3>
+</div>
+</div>
+</div>
+<style>
+  #section-content-2.section-title-content {
+    background-color: rgba(210,200,255,0.7) !important;
+    border-radius: 2rem !important;
+    box-shadow: 0 0 2rem 2rem rgba(210,200,255,0.7) !important;
+  }
+</style>
+<aside class="notes">
+<p>
+    Your Genuine Intelligence!
+  </p>
+<p>
+    When we talk about visualizing relationships in data, what we are doing is visually
+    inspecting data for obvious patterns, or obvious lack of patterns, and we do this 
+    simply with the scatterplot.
+  </p>
+</aside>
+</section>
+<!-- Scatter plot AUTO ANIMATE -->
+<section data-auto-animate="">
+<div class="grid-wrapper">
+<div class="header">
+<h2>The Scatterplot Shows Relationships</h2>
+</div>
+<div class="content">
+<div class="grid-generic" style="grid-template-columns:1fr;grid-auto-rows:auto;width:90%;">
+<p class="em">
+          There are 4 majors characteristics to consider when describing
+          a scatterplot:
+        </p>
+<div class="grid-generic" style="grid-template-columns:4.5fr 5.5fr;grid-auto-rows:auto;gap:1vmin;align-items:center;">
+<ul style="justify-self:start;">
+<li><span class="info">Direction</span> (positive/negative)</li>
+</ul>
+<div style="justify-self:end;">
+<img src="lib/img/scatterplot.svg" width="100%"/>
+</div>
+</div>
+<div>
+<p>
+<i class="fas fa-arrow-circle-right danger"></i>
+            A <span class="danger">positive association</span> means that values of one variable tend to be higher when values of the other variable are higher
+          </p>
+<p>
+<i class="fas fa-arrow-circle-right danger"></i>
+            A <span class="danger">negative association</span> means that values of one variable tend to be lower when values of the other variable are higher
+          </p>
+<p style="font-size:80%;">
+<i class="fas fa-arrow-circle-right danger"></i>
+            Two variables are <span class="danger">not associated</span> if knowing the value of one variable does not give you any information about the value of the other variable
+          </p>
+</div>
+</div>
+</div>
+</div>
+<aside class="notes">
+<p>note here</p>
+</aside>
+</section>
+<section data-auto-animate="">
+<div class="grid-wrapper">
+<div class="header">
+<h2>The Scatterplot Shows Relationships</h2>
+</div>
+<div class="content">
+<div class="grid-generic" style="grid-template-columns:1fr;grid-auto-rows:auto;width:90%;">
+<p class="em">
+          There are 4 majors characteristics to consider when describing
+          a scatterplot:
+        </p>
+<div class="grid-generic" style="grid-template-columns:4.5fr 5.5fr;grid-auto-rows:auto;gap:1vmin;align-items:center;">
+<ul style="justify-self:start;">
+<li><span class="info">Direction</span> (positive/negative)</li>
+<li><span class="info">Form</span> (linear or not)</li>
+</ul>
+<div style="justify-self:end;">
+<img src="lib/img/scatterplot.svg" width="100%"/>
+</div>
+</div>
+<div>
+<p>
+<i class="fas fa-arrow-circle-right danger"></i> 
+            An association is considered <span class="danger">linear</span> if the 
+            overall shape of the data point clouds can be describe as a line.
+          </p>
+<p>
+<i class="fas fa-arrow-circle-right danger"></i> 
+            An association is considered <span class="danger">non-linear</span> if there are obvious non-linearity in the
+            overall shape of the data points.
+          </p>
+</div>
+</div>
+</div>
+</div>
+</section>
+<section data-auto-animate="">
+<div class="grid-wrapper">
+<div class="header">
+<h2>The Scatterplot Shows Relationships</h2>
+</div>
+<div class="content">
+<div class="grid-generic" style="grid-template-columns:1fr;grid-auto-rows:auto;width:90%;">
+<p class="em">
+          There are 4 majors characteristics to consider when describing
+          a scatterplot:
+        </p>
+<div class="grid-generic" style="grid-template-columns:4.5fr 5.5fr;grid-auto-rows:auto;gap:1vmin;align-items:center;">
+<ul style="justify-self:start;">
+<li><span class="info">Direction</span> (positive/negative)</li>
+<li><span class="info">Form</span> (linear or not)</li>
+<li><span class="info">Strength</span> (strong-moderate-weak, we will let correlation help us decide)</li>
+</ul>
+<div style="justify-self:end;">
+<img src="lib/img/scatterplot.svg" width="100%"/>
+</div>
+</div>
+<div>
+<p>
+<i class="fa fa-arrow-circle-right danger"></i> 
+            The <span class="danger">strength</span> of an association is reflected by how close the data points are to each other while describing the overall linear shape. 
+            More local variability in both x and y means less strength.
+          </p>
+</div>
+</div>
+</div>
+</div>
+</section>
+<section data-auto-animate="">
+<div class="grid-wrapper">
+<div class="header">
+<h2>The Scatterplot Shows Relationships</h2>
+</div>
+<div class="content">
+<div class="grid-generic" style="grid-template-columns:1fr;grid-auto-rows:auto;width:90%;">
+<p class="em">
+          There are 4 majors characteristics to consider when describing
+          a scatterplot:
+        </p>
+<div class="grid-generic" style="grid-template-columns:4.5fr 5.5fr;grid-auto-rows:auto;gap:1vmin;align-items:center;">
+<ul style="justify-self:start;">
+<li><span class="info">Direction</span> (positive/negative)</li>
+<li><span class="info">Form</span> (linear or not)</li>
+<li><span class="info">Strength</span> (strong-moderate-weak, we will let correlation help us decide)</li>
+<li><span class="info">Unusual observations</span></li>
+</ul>
+<div style="justify-self:end;">
+<img src="lib/img/scatterplot.svg" width="100%"/>
+</div>
+</div>
+<div>
+<p>
+<i class="fa fa-arrow-circle-right danger"></i>
+<span class="danger">Unusual observations</span> 
+            (<span class="orange">outliers</span>) refer to data points for which one 
+            of the variable is much lower or much greater than the same variable for 
+            the other data points. This data point will appear to be out of place 
+            compared to the other ones.
+          </p>
+</div>
+</div>
+</div>
+</div>
+</section>
+<!-- END AUTO ANIMATE -->
+<!-- Scatterplot 1 -->
+<section>
+<div class="grid-wrapper">
+<div class="header">
+<h2>A Note About The Scatterplot</h2>
+</div>
+<div class="content">
+<div class="grid-generic" style="grid-template-columns:4fr 6fr;grid-auto-rows:auto;gap:5px;">
+<div style="grid-column:1/2;grid-row:1/2;">
+<p>
+            A scatterplot is the graph of the <span class="danger">
+            relationship between two quantitative variables</span>.
+          </p>
+<p class="fragment" data-fragment-index="1">
+<span class="em u">If there are explanatory and response variables:</span>
+<br/>
+<i class="fas fa-arrow-circle-right danger"></i>
+            Explanatory variable on the x axis
+            <br/>
+<i class="fas fa-arrow-circle-right danger"></i>
+            Response variable on the y axis
+          </p>
+<p class="fragment" data-fragment-index="2">
+            The <span class="info">paired data</span> for each case 
+            are plotted as a <span class="info">single point</span> on
+            the scatterplot.
+          </p>
+</div>
+<div style="grid-column:2/3;grid-row:1/2;">
+<p>
+            Houses for sale in Santa Monica. <br/>
+            Zillow search (05/11/2017)
+          </p>
+<svg viewbox="0 0 432 288" width="100%">
+<use xlink:href="lib/img/scatter-scatterplot.svg#axes_1"></use>
+<use class="fragment" data-fragment-index="2" xlink:href="lib/img/scatter-scatterplot.svg#axes_2"></use>
+</svg>
+</div>
+<div style="grid-column:1/3;grid-row:2/3;">
+<p class="fragment">
+            The numerical scales (and units) are independant,
+            one for each variable.
+          </p>
+</div>
+</div>
+</div>
+</div>
+</section>
+<!-- Scatterplot 2 -->
+<section>
+<div class="grid-wrapper">
+<div class="header">
+<h2>A Note About The Scatterplot</h2>
+</div>
+<div class="content">
+<div class="grid-generic" style="grid-template-columns:4fr 6fr;grid-auto-rows:auto;gap:5px;">
+<div style="grid-column:1/2;grid-row:1/2;">
+<p>
+<span class="u em">Note:</span> <br/>
+            A scatterplot can have <span class="pop">more than 2 dimensions</span>,
+            it allows you to build complex visualizations:
+            <br/>
+<i class="fas fa-arrow-circle-right pop"></i>
+            Size encoding
+            <br/>
+<i class="fas fa-arrow-circle-right pop"></i>
+            Color encoding
+            <br/>
+<i class="fas fa-arrow-circle-right pop"></i>
+            Symbol encoding
+          </p>
+<p class="small">
+<span class="u em">Ex:</span> <br/>
+            - Point size: Population
+            <br/>
+            - Color: Number of larcenies
+          </p>
+</div>
+<div style="grid-column:2/3;grid-row:1/2;">
+<p>
+            (US data, 2005)
+          </p>
+<svg viewbox="0 0 468 288" width="100%">
+<use xlink:href="lib/img/scatter-bubble-chart.svg#axes_1"></use>
+<use xlink:href="lib/img/scatter-bubble-chart.svg#axes_2"></use>
+<use xlink:href="lib/img/scatter-bubble-chart.svg#axes_3"></use>
+</svg>
+</div>
+<div style="grid-column:1/3;grid-row:2/3;">
+<p class="small">
+<i class="fa fa-arrow-circle-right"></i>
+            In this case, multiple relationships between the
+            different variables can be visually appreciated at the same time.
+          </p>
+</div>
+</div>
+</div>
+</div>
+<aside class="notes">
+<p>
+      Think about this: If you were to take this data and put it into a spreadsheet, 
+      how many columns of data would you have? 5: burglaries, murders, larcenies, census, and state.
+    </p>
+</aside>
+</section>
+<!-- Scatterplot 3 -->
+<section>
+<div class="grid-wrapper">
+<div class="header">
+<h2>A Note About The Scatterplot</h2>
+</div>
+<div class="content">
+<div class="grid-generic" style="grid-template-columns:4fr 6fr;grid-auto-rows:auto;gap:5px;">
+<div style="grid-column:1/2;grid-row:1/2;">
+<p>
+<span class="u em">Note:</span> <br/>
+<span class="warning">Multiple datasets</span> can be displayed
+            on the same scatterplot.
+            <br/>
+<i class="fa fa-arrow-circle-right warning"></i>
+            The different datasets can be differentiated by 
+            color/symbol encoding
+            <br/>
+<i class="fa fa-arrow-circle-right warning"></i>
+            All the datasets must have the same variables 
+            (displayed on the same scales)
+          </p>
+<p class="small">
+            Visual comparisons can be made.
+          </p>
+</div>
+<div style="grid-column:2/3;grid-row:1/2;">
+<p>
+            (Teacher salary sample, $n$=100)
+          </p>
+<svg viewbox="0 0 432 288" width="100%">
+<use xlink:href="lib/img/scatter-multiple-datasets.svg#axes_1"></use>
+<use class="fragment" xlink:href="lib/img/scatter-multiple-datasets.svg#axes_2"></use>
+</svg>
+</div>
+</div>
+</div>
+</div>
+<!-- </section> -->
+</section>
+<section data-background-image="lib/img/correlation-bg-4.webp" id="section-title-3">
+<div class="grid-wrapper">
+<div class="section-title-content" id="section-content-3">
+<div class="section-number">
+<span class="large-number">
+                  3
+                </span>
+</div>
+<div class="headlines">
+<h2 class="r-fit-text">
+                  Correlation
+                </h2>
+<h3>
+                  Identifying 'liney' Relationships
+                </h3>
+</div>
+</div>
+</div>
+<style>
+  #section-content-3.section-title-content {
+    background-color: rgba(210,200,255,0.7) !important;
+    border-radius: 2rem !important;
+    box-shadow: 0 0 2rem 2rem rgba(210,200,255,0.7) !important;
+  }
+</style>
+<aside class="notes">
+<p>
+    To start, we will look at how variance between quantitative variables is related.
+    Later, we'll start building models.
+  </p>
+</aside>
+</section>
+<!-- Correlation Lead-in -->
+<section>
+<div class="grid-wrapper">
+<div class="header">
+<h2>So Far...</h2>
+</div>
+<div class="content">
+<div class="grid-generic" style="grid-template-columns:1fr;grid-auto-rows:auto;gap:2vmin;">
+<p class="smaller left-justify framed">
+          So far, we have dealt with <span class="info">Categorical &amp; Quantitative</span> 
+          variables, whether it was for making inferences from <span class="warning">one sample</span> 
+          or <span class="warning">comparing 2 groups</span>. When 
+          comparing two groups the <span class="pop">explanatory</span> variable 
+          has thus far been <span class="u">categorical</span>.
+        </p>
+<div class="grid-generic" style="grid-template-columns:1fr;grid-auto-rows:auto;column-gap:0;row-gap:1vmin;">
+<!-- Header Row -->
+<div class="grid-generic border-bottom bg-muted" style="grid-template-columns:1fr 1fr 1fr;grid-template-rows:1fr;gap:10px;align-items:center;">
+<div><strong>Sample Groups</strong></div>
+<div><strong>Variables Per Group</strong></div>
+<div><strong>Variable Types</strong></div>
+</div>
+<!-- Row 1: One Sample, One Variable -->
+<div class="grid-generic border-bottom" style="grid-template-columns:1fr 1fr 1fr;grid-template-rows:auto;gap:5px;align-items:center;">
+<div>One Sample</div>
+<div>One Variable</div>
+<div>
+<p>
+                Categorical ($\hat{p}$)<br/>
+                Quantitative ($\bar{x}$)
+              </p>
+</div>
+</div>
+<!-- Row 2: Two Samples, Two Variables -->
+<div class="grid-generic border-bottom" style="grid-template-columns:1fr 1fr 1fr;grid-template-rows:auto;gap:5px;align-items:center;">
+<div>
+              Two samples <br/>
+<span class="fragment info" data-fragment-index="1">(paired design?)</span>
+</div>
+<div>
+              Two variables <br/>
+<span class="em fragment" data-fragment-index="2">(Association?)</span>
+</div>
+<div class="grid-generic" style="grid-template-columns:auto 1fr;grid-auto-rows:1fr;">
+<div style="font-size:80%;">Explanatory:</div><div><p class="small">Categorical<br/><span class="fragment danger" data-fragment-index="3">Quantitative</span></p></div>
+<div style="font-size:80%;">Response:</div><div><p class="small">Categorical ($\hat{p}_1-\hat{p}_2$)<br/>Quantitative ($\bar{x}_1-\bar{x}_2$)</p></div>
+</div>
+</div>
+<p class="fragment" data-fragment-index="3">
+<i class="fas fa-arrow-circle-right danger"></i> Now let's explore the 
+            <span class="danger">relationship between two quantitative variables</span>, 
+            where both the explanatory and response variables are quantitative.
+          </p>
+</div>
+</div>
+</div>
+</div>
+</section>
+<!-- Correlation Introduction -->
+<section>
+<style>
+      #cor-left {
+        width:100%;
+        align-self:start;
+        justify-self:end;
+      }
+      #cor-left > p {
+        width:100%;
+        padding:0;
+        margin-top: 5px;
+        margin-bottom: 5px;
+        text-align:justify;
+        text-justify: inter-word;
+      }
+    </style>
+<div class="grid-wrapper">
+<div class="header">
+<h2>Correlation</h2>
+</div>
+<div class="content">
+<div class="grid-generic" style="grid-template-columns:1fr 1fr;grid-auto-rows:auto;gap:5px;">
+<div id="cor-left">
+<p>Previously, we measured the association of two samples (variables) by 
+              asking if the two samples were the same (or came from the same underlying 
+              distribution).
+            </p>
+<p class="fragment" data-fragment-index="1">
+              With 2 quantitative variables, we can measure the <span class="info">degree of association</span>
+              between them.
+            </p>
+<p class="fragment" data-fragment-index="2">
+              We call this <span class="fragment highlight-success" data-fragment-index="3">correlation</span>,
+              and we can give it a value between $-1$ and $1$ that quantifies its 
+              <span class="em warning">strength</span>.
+            </p>
+<p class="fragment framed" data-fragment-index="4">
+              The <span class="pop">closer to $\phantom{}\pm1$</span>, the 
+              <span class="em">stronger</span> the <span class="warning">linear</span> 
+              association.
+            </p>
+</div>
+<div class="full-width" style="align-self:center;justify-self:center;">
+<svg viewbox="0 0 720 720" width="100%">
+<use class="fragment" data-fragment-index="4" xlink:href="lib/img/correlation-margin-hist.svg#axes_2"></use>
+<use class="fragment" data-fragment-index="1" xlink:href="lib/img/correlation-margin-hist.svg#axes_3"></use>
+<use class="fragment" data-fragment-index="1" xlink:href="lib/img/correlation-margin-hist.svg#axes_4"></use>
+<use class="fragment" data-fragment-index="2" xlink:href="lib/img/correlation-margin-hist.svg#axes_1"></use>
+</svg>
+</div>
+</div>
+</div>
+</div>
+</section>
+<!-- Correlation Definition -->
+<section>
+<div class="grid-wrapper">
+<div class="header">
+<h2>Correlation</h2>
+</div>
+<div class="content">
+<div class="grid-generic" style="grid-template-columns:1fr;grid-template-rows:auto;gap:5px;">
+<p class="quoted">
+          In statistics, <span class="danger">dependence (or association)</span> is any statistical <span class="danger">relationship</span>, whether causal or not, between two (random) variables.
+          <br/>
+<i class="fas fa-arrow-circle-right pop"></i>
+          When the association is <span class="pop">linear</span>, we often refer to such an  association as <span class="pop">correlation</span>.
+        </p>
+<p class="down-3 u em">
+          Statistic of interest:
+        </p>
+<p>
+          The numerical statistic to measure the <span class="danger">strength</span> and <span class="danger">direction</span> of <span class="u-danger">linear</span> association between two <span class="u-danger">quantitative</span> variables is
+          the <span class="danger">correlation coefficient</span>.
+        </p>
+<p>
+          sample correlation coefficient: $r$ <br/>
+          population correlation coefficient: $\rho$ ("rho")
+        </p>
+</div>
+</div>
+</div>
+</section>
+<!-- What does it mean to be correlated? -->
+<section>
+<div class="grid-wrapper">
+<div class="header">
+<h2>What does it mean to be correlated?</h2>
+</div>
+<div class="content">
+<div class="grid-generic" style="grid-template-columns:2.5fr 1fr;grid-auto-rows:auto;gap:1vmin;">
+<div style="width:100%;">
+<img class="graphic" src="lib/img/correlation_sbp_age_1.png" style="width:100%;"/>
+</div>
+<div class="smaller left-justify" style="width:100%;">
+<p class="fragment" data-fragment-index="1">A <span class="s-quote info">Positive Correlation</span> is a <span class="s-quote">positive linear relationship</span> means that as one variable increases, the other variable also increases.</p>
+<p class="fragment" data-fragment-index="2">A <span class="s-quote pop">Negative Correlation</span> is a <span class="s-quote">negative linear relationship</span> means that as one variable increases, the other variable decreases.</p>
+<p class="fragment" data-fragment-index="3"><span class="s-quote danger">No Correlation</span> is a <span class="s-quote">non-linear relationship</span> means that as one variable increases, the other variable does not have a consistent pattern of increase or decrease.</p>
+</div>
+</div>
+</div>
+</div>
+<aside class="notes">
+<p>Note the language here. We are not stating there is no relationship, just that no increaasing or decreasing relationship is apparent.</p>
+</aside>
+</section>
+<!-- Correlation Formula -->
+<section>
+<div class="grid-wrapper">
+<div class="header">
+<h2>Correlation</h2>
+</div>
+<div class="content">
+<div class="grid-generic" style="grid-template-columns:1fr 1fr;grid-auto-rows:auto;grid-auto-flow:row;gap:5px;">
+<p class="no-margin-top small">
+        The <span class="danger">Pearson correlation coefficient</span> formula:
+      </p>
+<p>
+        $r=\frac{\sum_{n=1}^{n}(x_i-\bar{x})(y_i-\bar{y})}{\sqrt{\sum_{n=1}^{n}(x_i-\bar{x})^2}\sqrt{\sum_{n=1}^{n}(y_i-\bar{y})^2}}$
+      </p>
+<div style="align-items:center;align-self:center;">
+<div class="framed border-danger" style="display:grid;align-items:center;">
+<p class="u em">
+            This correlation formula can be expressed as:
+          </p>
+<p class="small">
+            $r=\frac{1}{n-1}\sum_{n=1}^{n} \class{warning}{(\frac{x_i-\bar{x}}{s_x})}\class{success}{(\frac{y_i-\bar{y}}{s_y})}$
+          </p>
+</div>
+<p>
+          with
+          <span class="smaller">$s_x=\sqrt{\frac{\sum_{n=1}^{n}(x_i-\bar{x})^2}{n-1}}$</span>
+          (and similar for $y$)
+        </p>
+</div>
+<div style="align-self:center;">
+<svg viewbox="0 0 432 288" width="100%">
+<use class="fragment" data-fragment-index="0" xlink:href="lib/img/correlation-intuition.svg#axes_2"></use>
+<use class="fragment" data-fragment-index="1" xlink:href="lib/img/correlation-intuition.svg#axes_3"></use>
+<use class="fragment" data-fragment-index="2" xlink:href="lib/img/correlation-intuition.svg#axes_4"></use>
+<use xlink:href="lib/img/correlation-intuition.svg#axes_1"></use>
+</svg>
+</div>
+<div class="fragment" style="grid-column:1/3;">
+<p>
+<i class="fas fa-arrow-circle-right danger" style="font-size:80%;"></i>
+          Essentially, the correlation calculation involves converting all values for both variables to z-scores,
+          and can be considered as the <span class="em danger">mean of the products of the standard scores</span>.
+        </p>
+</div>
+</div>
+</div>
+</div>
+<aside class="notes">
+<p>Fragment 0: Draw x bar and y bar in gray dashed lines.</p>
+<p>Fragments 1-2: Show x - xbar then y - ybar in orange, green.</p>
+</aside>
+</section>
+<!-- Overview of correlation properties -->
+<section>
+<div class="grid-wrapper">
+<div class="header">
+<h2>Properties Of $\rho$ (r)</h2>
+</div>
+<div class="content">
+<div class="grid-generic" style="grid-template-columns:2.5fr 7.5fr;grid-template-rows:auto repeat(3,1fr);grid-auto-flow:row;gap:5px;">
+<p class="u" style="justify-self:start;text-align:left;grid-column:1/3;">The correlation coefficiant</p>
+<p style="justify-self:start;text-align:left;">
+          Reflects the linear <span class="danger">strength</span>
+          and <span class="danger">direction</span> of a linear relationship
+        </p>
+<div class="fragment">
+<svg viewbox="0 0 404 60" width="100%">
+<use xlink:href="lib/img/correlation_examples.svg#coeftop"></use>
+</svg>
+</div>
+<p class="fragment" style="justify-self:start;text-align:left;">
+          Does not reflect the slope of the relationship
+        </p>
+<div class="fragment">
+<svg viewbox="0 65 404 60" width="100%">
+<use xlink:href="lib/img/correlation_examples.svg#coefmiddle"></use>
+</svg>
+</div>
+<p class="fragment" style="justify-self:start;text-align:left;">
+          Does not reflect many aspects of nonlinear relationships
+        </p>
+<div class="fragment">
+<svg viewbox="0 120 404 64" width="100%">
+<use xlink:href="lib/img/correlation_examples.svg#coefbottom"></use>
+</svg>
+</div>
+</div>
+</div>
+</div>
+</section>
+<!-- Shared Variance -->
+<section>
+<div class="grid-wrapper">
+<div class="header">
+<h2>Shared Variance</h2>
+</div>
+<div class="content">
+<div class="grid-generic box-width" style="grid-template-columns:1fr;grid-auto-rows:auto;gap:1vmin;">
+<div class="full-width rounded border-muted">
+<vizzy data-src="lib/interactive/correlation-shared-variance.html" style="height: 80vh;width:100%;"></vizzy>
+</div>
+</div>
+</div>
+</div>
+<aside class="notes">
+<p>The variance vectors show the geometric relationship between X and Y variability. The angle between vectors equals arccos(r), revealing that correlation measures how aligned the variance directions are in multidimensional space.</p>
+<p>The magnitude of the variance vectors equals the standard deviation of the variables, and the product of the vectors equals the covariance between X and Y.</p>
+<p>The vectors can be interpreted geometrically as the dot product of unit vectors divided by their magnitudes, essentially the cosine of the angle between them.</p>
+</aside>
+</section>
+<!-- Correlation Formula -->
+<section>
+<div class="grid-wrapper">
+<div class="header">
+<h2>Correlation</h2>
+</div>
+<div class="content">
+<div class="grid-generic" style="grid-template-columns:1fr 1fr;grid-auto-rows:auto;grid-auto-flow:row;gap:5px;">
+<p class="no-margin-top small">
+        The <span class="danger">Pearson correlation coefficient</span> formula:
+      </p>
+<p>
+        $r=\frac{\sum_{n=1}^{n}(x_i-\bar{x})(y_i-\bar{y})}{\sqrt{\sum_{n=1}^{n}(x_i-\bar{x})^2}\sqrt{\sum_{n=1}^{n}(y_i-\bar{y})^2}}$
+      </p>
+<div style="align-items:center;align-self:center;">
+<div class="framed border-danger" style="display:grid;align-items:center;">
+<p class="em fragment smaller" data-fragment-index="1">
+            $r$ is the standardized covariance between samples $X$ and $Y$.
+          </p>
+<p class="fragment" data-fragment-index="2">
+<span class="info">$s_x^2 = \frac{\sum (x_i - \bar{x})^2}{n-1}$</span>
+<span class="fragment" data-fragment-index="3">$\phantom{}\rightarrow\frac{1}{n-1}\sum_{i=1}^{n}(x_i - \bar{x})(x_i - \bar{x})$</span>
+<span class="fragment" data-fragment-index="4"> $=s_{xx}$</span>
+</p>
+<p class="fragment" data-fragment-index="5">
+            Substitute one $X$ for $Y$ to get covariance:
+          </p>
+<p class="fragment" data-fragment-index="5">
+            $s_{xy} =\frac{1}{n-1}\sum\phantom{}$
+            <span class="orange fragment" data-fragment-index="6">$\left( x_i - \bar{x}\right)$</span>
+<span class="success fragment" data-fragment-index="7">$\left( y_i - \bar{y}\right)$</span>
+</p>
+<p class="fragment" data-fragment-index="8">
+            Standardize $s_{xy}$, to put it on the scale of $\phantom{}\pm 1$ by 
+            the product of the samples <span class="em">standard deviation</span>.
+          </p>
+<p class="fragment" data-fragment-index="8">
+            $r=\sum \frac{s_{xy}}{s_xs_y}$
+          </p>
+</div>
+</div>
+<div style="align-self:center;">
+<svg viewbox="0 0 432 288" width="100%">
+<use xlink:href="lib/img/correlation-intuition.svg#axes_2"></use>
+<use class="fragment" data-fragment-index="6" xlink:href="lib/img/correlation-intuition.svg#axes_3"></use>
+<use class="fragment" data-fragment-index="7" xlink:href="lib/img/correlation-intuition.svg#axes_4"></use>
+<use xlink:href="lib/img/correlation-intuition.svg#axes_1"></use>
+</svg>
+</div>
+<div style="grid-column:1/3;">
+<p>
+<i class="fas fa-arrow-circle-right danger" style="font-size:80%;"></i>
+          Essentially, the correlation calculation involves converting all values for both variables to z-scores,
+          and can be considered as the <span class="em danger">mean of the products of the standard scores</span>.
+        </p>
+</div>
+</div>
+</div>
+</div>
+<aside class="notes">
+<p>r is the standardized covariance... but what is covariance?</p>
+<p>
+      Recall variance formula... it can be rewritten as the self product of the 
+      difference between each point and the mean of the sample. We give it the symbols s sub XX.
+    </p>
+<p>
+      If we have a variable Y, the same size as X, in this form of the equation 
+      for variance, we can substitute one of the X distances for a Y distance.
+    </p>
+<p>
+      That is, we calculate Xi from X_bar, and Yi from Y_bar. Notice something about this product?
+      What about the sign of this product? It can be negative or positive, when? Indicate a point and sign.
+    </p>
+<p>
+      All of the (n-1) quantities cancel out.
+    </p>
+</aside>
+</section>
+<!-- Assumptions -->
+<section>
+<div class="grid-wrapper">
+<div class="header">
+<h2>Correlation: Key Assumptions</h2>
+</div>
+<div class="content">
+<div class="grid-generic" style="grid-template-columns:1fr;grid-auto-rows:auto;gap:1.5vmin;">
+<div class="left-justify smallest">
+<p>
+<strong>Pearson's correlation coefficient ($r$)</strong> is a widely used measure of linear association between two quantitative variables, but its validity rests upon several important statistical assumptions:
+          </p>
+<ul>
+<li>
+<strong>Bivariate Normality:</strong> Both variables should be (approximately) <span class="info">normally distributed</span> and their combination should form a <b>bivariate normal distribution</b>. <br/>
+<span class="small">(Elliptical scatter plot, no strong skew or outliers.)</span>
+</li>
+<li>
+<strong>Linearity:</strong> The relationship between the variables should be <span class="info">linear</span>. Pearson's $r$ <em>only measures the strength of a linear association</em>.
+            </li>
+<li>
+<strong>Homoscedasticity:</strong> The <em>spread of residuals</em> (scatter around the best-fit line) should be <span class="info">roughly constant</span> across values of both variables. <br/>
+<span class="small">If the "cloud" of points fans out or narrows, this assumption may be violated.</span>
+</li>
+<li>
+<strong>Level of Measurement:</strong> Both variables should be <span class="info">quantitative</span>, measured at least at the interval level. 
+            </li>
+<li>
+<strong>Independence:</strong> Each pair of $(x_i, y_i)$ measurements should be sampled <span class="info">independently</span> from other pairs.
+            </li>
+</ul>
+<p class="fragment warning" data-fragment-index="1">
+<i class="fas fa-exclamation-circle danger"></i>
+<strong>Deviations from these assumptions can lead to misleading or invalid $r$ values:</strong>
+</p>
+<ul class="fragment" data-fragment-index="2">
+<li>If the relationship is <span class="danger">nonlinear</span>, $r$ may be near zero even if a strong connection exists.</li>
+<li>Severe <span class="danger">outliers</span> or <span class="danger">skewness</span> can distort $r$ dramatically.</li>
+<li>If data are <span class="danger">ranked, ordinal, or non-normal</span>, consider using <b>Spearman's rank correlation</b> instead.</li>
+</ul>
+</div>
+</div>
+</div>
+</div>
+<aside class="notes">
+<p><strong>Discussion:</strong> Demonstrate with an example how a non-linear or outlier-heavy relationship can produce a misleading $r$ value. Mention that graphical inspection of data (scatterplot) is essential before interpreting $r$.</p>
+</aside>
+</section>
+<!-- Assumptions -->
+<section>
+<div class="grid-wrapper">
+<div class="header">
+<h2>Assumptions</h2>
+</div>
+<div class="content">
+<div class="grid-generic" style="grid-template-columns:1fr;grid-auto-rows:auto;gap:1vmin;">
+<div class="smaller" style="width:100%;height:80vh;">
+<vizzy data-src="lib/interactive/bivariate-gaussian.html"></vizzy>
+</div>
+</div>
+</div>
+</div>
+<aside class="notes">
+<p>What can we do if the data are not normal?</p>
+</aside>
+</section>
+<!-- Spearman's (Ranked) Correlation -->
+<section>
+<div class="grid-wrapper">
+<div class="header">
+<h2>Spearman's (Ranked) Correlation</h2>
+</div>
+<div class="content">
+<div class="grid-generic" style="grid-template-columns:2.75fr 1fr;grid-auto-rows:auto;gap:1vmin;">
+<div class="smaller left-justify">
+<p class="small">Spearman's correlation is used when assessing the strength and direction of a monotonic relationship between two variables. It is particularly useful when:</p>
+<ul>
+<li><strong>Monotonic Relationship:</strong> Spearman's correlation measures monotonic associations, meaning that as one variable increases, the other consistently increases or decreases.</li>
+<li><strong>Ordinal or Ranked Data:</strong> Suitable for ordinal data where numerical values represent a meaningful order but not necessarily equal intervals.</li>
+<li><strong>Less Sensitive to Outliers:</strong> Since it is based on ranks rather than raw values, extreme values have a reduced impact.</li>
+<li><strong>Non-Normal Distributions:</strong> Unlike Pearson's, Spearman's does not assume data follows a normal distribution.</li>
+<li><strong>Handles Nonlinear Associations:</strong> Can detect relationships where Pearson's correlation may fail due to curvature in data trends.</li>
+</ul>
+<p class="fragment info" data-fragment-index="1">
+          Rank each variable, then calculate Pearson's $r$ on the ranks.
+        </p>
+<p class="fragment info small" data-fragment-index="2">
+          For each value in a variable, its rank represents its position when all values are sorted in ascending order. In cases where multiple values are identical (ties), each is assigned the average of their potential ranks.
+        </p>
+</div>
+<div>
+<img alt="Spearman's Example" class="graphic full-width" src="lib/img/spearman-example.png"/>
+</div>
+</div>
+</div>
+</div>
+<!-- </section> -->
+</section>
+<section data-background-image="lib/img/correlation-bg-2.webp" id="section-title-4">
+<div class="grid-wrapper">
+<div class="section-title-content" id="section-content-4">
+<div class="section-number">
+<span class="large-number">
+                  4
+                </span>
+</div>
+<div class="headlines">
+<h2 class="r-fit-text">
+                  Correlation
+                </h2>
+<h3>
+                  Guidelines, Limitations, And Cautions
+                </h3>
+</div>
+</div>
+</div>
+<style>
+  #section-content-4.section-title-content {
+    background-color: rgba(210,200,255,0.7) !important;
+    border-radius: 2rem !important;
+    box-shadow: 0 0 2rem 2rem rgba(210,200,255,0.7) !important;
+  }
+</style>
+</section>
+<!-- Correlation Guidelines -->
+<section>
+<div class="grid-wrapper">
+<div class="header">
+<h2>Guidelines For Interpreting $r$</h2>
+</div>
+<div class="content">
+<div class="grid-generic" style="grid-template-columns:1fr;grid-auto-rows:auto;gap:5px;">
+<p>
+          The commonly accepted ranges for interpreting the correlation coefficient are as follow:
+        </p>
+<div>
+<table style="text-align:center;font-size:80%;">
+<col width="25%"/>
+<col width="15%"/>
+<col width="60%"/>
+<tbody>
+<tr class="bg-muted">
+<td>Correlation<br/>(absolute value)</td>
+<td>Strength of association</td>
+<td>What this means</td>
+</tr>
+<tr class="bg-danger-light">
+<td>0.7 to 1.0</td>
+<td>Strong</td>
+<td>
+                    The points will appear to be nearly<br/>a straight line
+                  </td>
+</tr>
+<tr class="bg-warning-light">
+<td>0.3 to 0.7</td>
+<td>Moderate</td>
+<td>
+                    When looking at the graph the increasing/decreasing pattern will be clear, but it won't be nearly a line
+                  </td>
+</tr>
+<tr class="bg-info-light">
+<td>0.1 to 0.3</td>
+<td>Weak</td>
+<td>
+                    With some effort you will be able to see a slightly increasing/decreasing pattern
+                  </td>
+</tr>
+<tr class="bg-success-light">
+<td>0 to 0.1</td>
+<td>None</td>
+<td>
+                    No discernible increasing/decreasing pattern
+                  </td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+</div>
+</div>
+</section>
+<!-- Cars Association L11:9 -->
+<section>
+<div class="grid-wrapper">
+<div class="header">
+<h2>Can You Guess The Association?</h2>
+</div>
+<div class="content">
+<div class="grid-generic" style="grid-template-columns:3.5fr 6.5fr;grid-template-rows:1fr;gap:1vmin;width:90%;">
+<div style="align-self:center;">
+<p class="fragment pop" data-fragment-index="1">
+          Correlation coefficient ($r$)
+        </p>
+</div>
+<div>
+<svg viewbox="0 0 720 576" width="100%">
+<use xlink:href="lib/img/correlation-car.svg#axes_1"></use>
+<use xlink:href="lib/img/correlation-car.svg#axes_2"></use>
+<use xlink:href="lib/img/correlation-car.svg#axes_3"></use>
+<use xlink:href="lib/img/correlation-car.svg#axes_4"></use>
+<use class="fragment" data-fragment-index="1" xlink:href="lib/img/correlation-car.svg#axes_9"></use>
+<use class="fragment" data-fragment-index="1" xlink:href="lib/img/correlation-car.svg#axes_10"></use>
+<use class="fragment" data-fragment-index="1" xlink:href="lib/img/correlation-car.svg#axes_11"></use>
+<use class="fragment" data-fragment-index="1" xlink:href="lib/img/correlation-car.svg#axes_12"></use>
+</svg>
+</div>
+</div>
+</div>
+</div>
+</section>
+<!-- Correlation Cautions 1 -->
+<section>
+<div class="grid-wrapper">
+<div class="header">
+<h2><i class="fas fa-exclamation-triangle danger"></i>Cautions and Limitation<i class="fas fa-exclamation-triangle danger"></i></h2>
+</div>
+<div class="content">
+<div class="grid-generic" style="grid-template-columns:1fr;grid-auto-rows:auto;gap:5px;">
+<p>
+        A strong positive or negative correlation does not (necessarily) imply a <span class="danger">cause and effect relationship</span> between the two variables.
+      </p>
+<img src="lib/img/correlation-caution1.svg" width="50%"/>
+</div>
+</div>
+</div>
+</section>
+<!-- Correlation Cautions 2 -->
+<section>
+<div class="grid-wrapper">
+<div class="header">
+<h2><i class="fas fa-exclamation-triangle danger"></i>Cautions and Limitation<i class="fas fa-exclamation-triangle danger"></i></h2>
+</div>
+<div class="content">
+<div class="grid-generic" style="grid-template-columns:1fr;grid-auto-rows:auto;gap:5px;">
+<p>
+          A correlation near zero does not (necessarily) mean that the two variables are not associated, since the correlation measures only the strength of a linear relationship.
+        </p>
+<img src="lib/img/correlation-caution2.svg" width="50%"/>
+</div>
+</div>
+</div>
+</section>
+<!-- Correlation Cautions 3 -->
+<section>
+<div class="grid-wrapper">
+<div class="header">
+<h2><i class="fas fa-exclamation-triangle danger"></i>Cautions and Limitation<i class="fas fa-exclamation-triangle danger"></i></h2>
+</div>
+<div class="content">
+<div class="grid-generic" style="grid-template-columns:1fr;grid-auto-rows:auto;gap:5px;">
+<p>
+          Correlation can be heavily influenced by outliers. Always plot your data!
+        </p>
+<img src="lib/img/correlation-caution3.svg" width="100%"/>
+</div>
+</div>
+</div>
+</section>
+<!-- Correlation Cautions 4 -->
+<section>
+<div class="grid-wrapper">
+<div class="header">
+<h2><i class="fas fa-exclamation-triangle danger"></i>Cautions and Limitation<i class="fas fa-exclamation-triangle danger"></i></h2>
+</div>
+<div class="content">
+<div class="grid-generic" style="grid-template-columns:1fr;grid-auto-rows:auto;gap:5px;">
+<p>
+          Pearson correlation doesn't give reliable results if the variables are not normally distributed.
+        </p>
+<p style="font-size:80%;">
+          We can use the ranks of each of the variables to transform the data into an appropriate-looking space and then use Pearson's correlation on those ranks (<span class="danger">Spearman's Correlation</span>)
+        </p>
+<div class="grid-generic" style="grid-template-columns:1fr auto 1fr;grid-template-rows:1fr;gap:5px;">
+<div>
+<p class="full-width">Pearson's correlation</p>
+<img src="lib/img/correlation-pearson-vs-spearman-1.svg"/>
+</div>
+<p style="align-self:center;">
+            Rank <br/>
+<i class="fas fa-arrow-right"></i>
+</p>
+<div>
+<p class="full-width">Spearman's correlation</p>
+<img src="lib/img/correlation-pearson-vs-spearman-2.svg"/>
+</div>
+</div>
+</div>
+</div>
+</div>
+</section>
+<!-- Heteroscedasticity -->
+<section>
+<style>
+</style>
+<div class="grid-wrapper">
+<div class="header">
+<h2>Homoscedasticity/Heteroscedasticity</h2>
+</div>
+<div class="content">
+<div class="grid-generic" style="grid-template-columns:1fr 1fr;grid-template-rows:1fr auto;gap:2vmin;">
+<div class="border-right" style="grid-column:1/2;grid-row:1/2;padding-right:1vmin;">
+<div class="bg-info-light full-width">
+        Homoscedasticity
+      </div>
+<p style="font-size:80%;text-align:justify;text-justify:inter-word;">
+        A dataset is <span class="info-dark">homoscedastic</span> if the <span class="strong">variance</span> at any given portion is the same as all others, i.e. constant.
+      </p>
+<img class="wull-width" src="lib/img/dataset-distribution-homoscedastic.png"/>
+</div>
+<div style="grid-column:2/3;grid-row:1/2;">
+<div class="bg-warning-light full-width">
+        Heteroscedasticity
+      </div>
+<p style="font-size:80%;text-align:justify;text-justify:inter-word;">
+        A dataset is <span class="orange">heteroscedastic</span> if the <span class="strong">variance</span> at any given portion is different from all others, i.e. variable.
+      </p>
+<img class="wull-width" src="lib/img/dataset-distribution-heteroscedastic.png"/>
+</div>
+<div style="grid-column:1/3;grid-row:2/3">
+<p>
+<i class="fas fa-arrow-circle-right"></i> Because correlation gives an 
+        information about the strength of an association (how close are the data 
+        point to the imaginary line), if the dataset is heteroscedastic then correlation 
+        won't give you a very representative result.
+      </p>
+</div>
+</div>
+</div>
+</div>
+</section>
+<!-- Correlation: Limitations -->
+<section>
+<div class="grid-wrapper">
+<div class="header">
+<h2>Correlation: Limitations</h2>
+</div>
+<div class="content">
+<div class="grid-generic" style="grid-template-columns:3fr 2.1fr;grid-auto-rows:auto;gap:2vmin;">
+<div class="small left-justify">
+<p class="strong danger">Assumptions</p>
+<ul>
+<li class="emoji-chart fragment" data-fragment-index="1">Both variables must be continuous (interval/ratio)</li>
+<li class="emoji-chart fragment" data-fragment-index="1">Linear relationship between variables</li>
+<li class="emoji-chart fragment" data-fragment-index="1">Variables should be normally distributed</li>
+<li class="emoji-chart fragment" data-fragment-index="1">Equal spread of data points (homoscedasticity)</li>
+<li class="emoji-chart fragment" data-fragment-index="1">Independent observations</li>
+</ul>
+<p class="strong warning fragment" data-fragment-index="2">Limitations</p>
+<ul>
+<li class="emoji-warning fragment" data-fragment-index="2">Sensitive to outliers</li>
+<li class="emoji-warning fragment" data-fragment-index="2">Only detects linear relationships</li>
+<li class="emoji-warning fragment" data-fragment-index="2">Does not imply causation</li>
+<li class="emoji-warning fragment" data-fragment-index="2">Assumes consistent spread</li>
+<li class="emoji-warning fragment" data-fragment-index="2">Affected by measurement errors</li>
+<li class="emoji-warning fragment" data-fragment-index="2">Not suitable for categorical data</li>
+</ul>
+</div>
+<div>
+<svg version="1.1" viewbox="0 0 425 380" width="100%" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+<use xlink:href="lib/img/mi_linear_2.svg#axes_1"></use>
+<use xlink:href="lib/img/mi_linear_2.svg#axes_2"></use>
+<use class="fragment" data-fragment-index="3" xlink:href="lib/img/mi_linear_2.svg#axes_3"></use>
+<use class="fragment" data-fragment-index="3" xlink:href="lib/img/mi_linear_2.svg#axes_4"></use>
+</svg>
+</div>
+</div>
+</div>
+</div>
+<!-- </section> -->
+</section>
+</div>
+<footer class="main-footer">
+<span>
+          Lecture 16
+        </span>
+<span style="text-align:center;">
+</span>
+<span style="text-align:right;">
+<a href="https:\\khrisgriffis.com" rel="noopener noreferrer" target="_blank">Khris Griffis ©2025</a>
+</span>
+</footer>
+</div>
+<script src="./src/reveal.js">
+</script>
+<script src="./src/plugin/notes/notes.js">
+</script>
+<script src="./src/plugin/highlight/highlight.js">
+</script>
+<script src="./src/plugin/math/math.js">
+</script>
+<script src="./src/plugin/reveal-splash/reveal-splash.js">
+</script>
+<script src="./src/plugin/vizzy-reveal/vizzy.js">
+</script>
+<script>
+      Reveal.initialize({
+              autoSlide: 0,
+              center: true,
+              controls: true,
+              controlsBackArrows: "faded",
+              controlsLayout: "bottom-right",
+              display: "block",
+              fragments: true,
+              fragmentInURL: true,
+              hash: true,
+              hideCursorTime: 5000,
+              keyboard: true,
+              mobileViewDistance: 3,
+              mouseWheel: false,
+              navigationMode: "linear",
+              overview: true,
+              pdfMaxPagesPerSlide: 1,
+              pdfSeparateFragments: false,
+              preloadIframes: null,
+              progress: false,
+              showNotes: false,
+              showSlideNumber: "print",
+              sortFragmentsOnSync: true,
+              touch: true,
+              transition: "fade",
+              transitionSpeed: "default",
+              viewDistance: 3,
+              backgroundTransition: "fade",
+              controlsTutorial: false,
+              embedded: false,
+              help: true,
+              hideInactiveCursor: true,
+              history: false,
+              loop: false,
+              previewLinks: false,
+              rtl: false,
+              shuffle: false,
+              slideNumber: false,
+              width: 1920,
+              height: 1080,
+              margin: 0.081,
+              minScale: 0.08,
+              maxScale: 1.67,
+              mathjax4: {
+                mathjax: "./src/plugin/mathjax/tex-chtml.js",
+                loader: {
+                  load: [
+                    "[tex]/html",
+                  ],
+                },
+                tex: {
+                  packages: {
+                    '[+]': [
+                      "html",
+                    ],
+                  },
+                  inlineMath: [
+                    ["$", "$"],
+                    ["\\(", "\\)"],
+                  ],
+                  displayMath: [
+                    ["$$", "$$"],
+                    ["\\[", "\\]"],
+                  ],
+                  processEscapes: true,
+                  processEnvironments: true,
+                  processRefs: true,
+                },
+                options: {
+                  skipHtmlTags: [
+                    "script",
+                    "noscript",
+                    "style",
+                    "textarea",
+                    "pre",
+                  ],
+                  enableMenu: true,
+                  menuOptions: {
+                    settings: {
+                      enrich: false,
+                      speech: false,
+                      braille: false,
+                      subtitles: false,
+                      inTabOrder: false,
+                      assistiveMml: false,
+                      showTex: true,
+                      semantics: true,
+                    },
+                    annotationTypes: {
+                      TeX: [
+                        "TeX",
+                        "LaTeX",
+                        "application/x-tex",
+                      ],
+                    },
+                  },
+                },
+                chtml: {
+                  scale: 0.8,
+                  minScale: 0.4,
+                },
+                Safe: {
+                  sizeMin: 0.4,
+                  sizeMax: 1.25,
+                },
+                output: {
+                  linebreaks: {
+                    inline: true,
+                    width: "100%",
+                    lineleading: 0.2,
+                    LinebreakVisitor: null,
+                  },
+                },
+              },
+              notes: {
+
+              },
+              highlight: {
+
+              },
+              vizzy: {
+                autoRunTransitions: true,
+                autoTransitionDelay: 100,
+                devMode: false,
+                onSlideChangedDelay: 0,
+              },
+              splash: {
+                splashImage: "lib/img/ME3040_splash.png",
+                text: "Welcome to ME3040!",
+                minimumDisplay: 2,
+              },
+            plugins: [RevealNotes, RevealHighlight, RevealMath.MathJax4, Splash, Vizzy]
+            });
+    </script>
+</body>
+</html>

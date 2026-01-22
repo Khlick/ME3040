@@ -1,0 +1,914 @@
+<!DOCTYPE html>
+
+<html lang="en-US">
+<head>
+<meta charset="utf-8"/>
+<meta content="notranslate" name="google"/>
+<meta content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" name="viewport"/>
+<title>
+      Lecture 15 - Exam 2 Preparation Practice Questions
+    </title>
+<link href="lib\favicon.png" rel="icon" type="image/x-icon"/>
+<link href="./src/css/reset.css" rel="stylesheet"/>
+<link href="./src/css/reveal.css" rel="stylesheet"/>
+<link href="./src/css/revealpack.css" rel="stylesheet"/>
+<link href="./src/theme/drG.css" id="theme" rel="stylesheet"/>
+<!-- highlight.js theme -->
+<link href="./src/theme/magula.css" id="highlight-theme" rel="stylesheet"/>
+<!-- Custom CSS -->
+<!-- Custom Scripts -->
+<!-- Print PDF and Show logic -->
+<script>
+      const params = window.location.search.replace('?', '').split('+');
+            const hasPrintPDF = params.includes('print-pdf');
+            const hasShow = params.includes('show');
+
+            const link = document.createElement('link');
+            link.rel = 'stylesheet';
+            link.type = 'text/css';
+            link.href = hasPrintPDF ? './src/css/print/pdf.css' : './src/css/print/paper.css';
+            document.head.appendChild(link);
+
+            if (hasPrintPDF && hasShow) {
+                const style = document.createElement('style');
+                style.innerHTML = `
+                    html.print-pdf .reveal .slides .pdf-page section .print-invisible,
+                    html.reveal-print .reveal .slides .pdf-page section .print-invisible {
+                        visibility: visible !important;
+                        display: block !important;
+                    }
+                `;
+                document.head.appendChild(style);
+            }
+    </script>
+<!-- Deck CSS Injections -->
+<!-- Deck Script Injections -->
+<!-- Deck Raw Injections -->
+</head>
+<body>
+<div class="reveal">
+<div class="slides">
+<section data-background-image="lib/img/bg-mice-examine-dark-04.webp" id="deck-title-slide">
+<div class="title-slide background">
+<div class="headline">
+<h2 class="r-fit-text">
+                Lecture 15 - Exam 2 Preparation
+              </h2>
+<h3>
+                Practice Questions
+              </h3>
+</div>
+<div class="sub-header">
+<p class="by">
+                Khris Griffis, Ph.D.
+              </p>
+</div>
+<div class="byline">
+<p class="byinfo">
+                CSULA: ME3040
+              </p>
+</div>
+</div>
+</section>
+<section>
+<!-- Slide: Title / Overview -->
+<div class="grid-wrapper">
+<div class="header">
+<h2>Statistical Test Examples: Data, Manual Formulas &amp; MATLAB Setup</h2>
+</div>
+<div class="content">
+<div class="grid-generic" style="grid-template-columns:1fr;gap:2vmin;">
+<p>We will walk through six engineering-context datasets, show the manual formulas, and provide MATLAB data definitions (no test calls). You'll derive the test statistic, p-value, or CI by hand, then implement with MATLAB later.</p>
+<ul>
+<li>One-sample mean (t-test)</li>
+<li>One-sample proportion (z-test)</li>
+<li>Two-sample independent means (pooled or Welch)</li>
+<li>Paired samples (difference)</li>
+<li>Bootstrap vs parametric mean CI</li>
+<li>Median difference effect size via bootstrap</li>
+</ul>
+</div>
+</div>
+</div>
+</section>
+<section>
+<!-- Slide 1: One-Sample Mean Test -->
+<!-- Q1 — Setup, Background, Prompt (MATLAB: data + definitions only) -->
+<!-- <section> -->
+<div class="grid-wrapper">
+<div class="header">
+<h2>Example 1 - Tensile Strength vs Target (One-Sample Mean t-Test)</h2>
+</div>
+<div class="content">
+<div class="grid-generic" style="grid-template-columns:1fr;grid-auto-rows:auto;gap:1.25vmin;">
+<div>
+<p class="strong">Context</p>
+<p>
+            A batch of alloy specimens was tested for tensile strength (MPa).
+            The design target is <span class="math">$\mu_0 = 550\ \text{MPa}$</span>.
+          </p>
+</div>
+<div class="framed smaller">
+<p class="strong">Hypotheses</p>
+<p class="math">
+            $$
+              H_0:\ \mu=\mu_0=550 \quad\text{vs}\quad H_A:\ \mu\neq 550.
+            $$
+          </p>
+</div>
+<div>
+<p class="strong">Prompt</p>
+<p>
+            Compute <span class="math">$\bar x, s, \mathrm{SE}, t, \nu, p$</span> and the
+            <span class="math">$95\%$</span> CI. State your decision on
+            <span class="math">$H_0$</span> and interpret in MPa.
+          </p>
+</div>
+<!-- MATLAB data & definitions only -->
+<div class="space-h-sm smaller">
+<pre class="lang-matlab"><code data-trim="">
+% Tensile strength dataset (MPa) and target mean
+tensileStrength_MPa = [560,545,558,570,552,548,555,562,549,553,557,551]';
+mu0 = 550;
+          </code></pre>
+</div>
+</div>
+</div>
+</div>
+</section>
+<!-- Q1 — By-Hand Calculations (numbers filled in, as revealing steps/fragments) -->
+<section>
+<div class="grid-wrapper">
+<div class="header">
+<h2>Example 1 - By-Hand Calculations &amp; Result</h2>
+</div>
+<div class="content">
+<div class="grid-generic" style="grid-template-columns:1fr;grid-auto-rows:auto;gap:1.25vmin;">
+<div>
+<p class="strong">One-Sample Mean <span class="math">(t-test)</span></p>
+<p class="math">
+            $$
+              H_0:\ \mu=550
+            $$
+          </p>
+<ol class="small">
+<li class="fragment"><span class="strong">Sample size:</span> $n = 12$</li>
+<li class="fragment">
+<span class="strong">Sample mean:</span> 
+              $\displaystyle \bar x = \frac{1}{n}\sum x_i = 555.000$
+            </li>
+<li class="fragment">
+<span class="strong">Sample std dev:</span>
+              $\displaystyle s = \sqrt{\frac{1}{n-1} \sum (x_i-\bar x)^2} = 6.915$
+            </li>
+<li class="fragment">
+<span class="strong">Standard error:</span>
+              $\displaystyle
+                \mathrm{SE} = \frac{s}{\sqrt n} = \frac{6.915}{\sqrt{12}} = 1.996
+              $
+            </li>
+<li class="fragment">
+<span class="strong">t-statistic:</span>
+              $\displaystyle
+                t = \frac{\bar x - \mu_0}{\mathrm{SE}} = \frac{555.000 - 550}{1.996} = 2.505
+              $
+            </li>
+<li class="fragment">
+<span class="strong">Degrees of freedom:</span> $\nu = n-1 = 11$
+            </li>
+<li class="fragment">
+<span class="strong">p-value:</span>
+              $\displaystyle
+                 p = 2\!\left(1-F_t(|t|;\nu)\right) = 2\!\left(1-F_t(2.505;\,11)\right) = 0.0293
+              $
+            </li>
+<li class="fragment">
+<span class="strong">95% CI:</span>
+              $\displaystyle
+                \bar x \pm t_{0.975,\nu}\mathrm{SE}
+                = 555.000 \pm 2.201 \times 1.996
+                = [550.606,\ 559.394]
+              $
+            </li>
+</ol>
+</div>
+</div>
+</div>
+</div>
+</section>
+<!-- Example 2: Defect Rate vs 10% — Setup, Background, Prompt -->
+<section>
+<div class="grid-wrapper">
+<div class="header">
+<h2>Example 2 – Defect Rate vs 10% (One-Sample Proportion z-Test)</h2>
+</div>
+<div class="content">
+<div class="grid-generic" style="grid-template-columns:1fr;grid-auto-rows:auto;gap:1.25vmin;">
+<div>
+<p class="strong">Context</p>
+<p>
+            Among <span class="math">$n$</span> inspected turbine blade coatings,
+            <span class="math">$x$</span> defects were found.
+            The acceptable defect rate is <span class="math">$p_0 = 0.10$</span>.
+          </p>
+</div>
+<div class="framed smaller">
+<p class="strong">Hypotheses</p>
+<p class="math">
+            $$
+              H_0:\ p=p_0=0.10 \quad\text{vs}\quad H_A:\ p\neq0.10
+            $$
+          </p>
+</div>
+<div>
+<p class="strong">Prompt</p>
+<p>
+            Compute <span class="math">$\hat p, \mathrm{SE}, z, p$</span> and a 
+            <span class="math">$95\%$</span> CI for <span class="math">$p$</span>.  
+            Conclude whether the defect rate differs from 10%.
+          </p>
+</div>
+<!-- MATLAB data and definitions only -->
+<div class="space-h-sm smaller">
+<pre class="lang-matlab"><code data-trim="">
+% Defect rate data
+n_blades = 60;     % total inspected blades
+x_defects = 9;     % number of observed defects
+p0 = 0.10;         % hypothesized defect proportion
+          </code></pre>
+</div>
+</div>
+</div>
+</div>
+</section>
+<!-- Example 2: Defect Rate vs 10% — By-Hand Calculations -->
+<section>
+<div class="grid-wrapper">
+<div class="header">
+<h2>Example 2 – By-Hand Calculations &amp; Result</h2>
+</div>
+<div class="content">
+<div class="grid-generic" style="grid-template-columns:1fr 1fr;grid-auto-rows:auto;gap:1.5vmin;">
+<div class="smallest">
+<!-- Step 1: State the test and hypotheses -->
+<div class="fragment" data-fragment-index="0">
+<p class="strong">One-Sample Proportion (z-test)</p>
+<p class="math" style="margin-bottom:0;">$H_0:\ p = 0.10$</p>
+</div>
+<!-- Step 2: Plug in data, compute sample proportion -->
+<div class="fragment" data-fragment-index="1">
+<p><span class="strong">Step 1: Sample Proportion</span></p>
+<p class="math">
+              $n = 60,\quad x = 9$<br/>
+              $\hat{p} = \dfrac{x}{n} = \dfrac{9}{60} = 0.150$
+            </p>
+</div>
+<!-- Step 3: Compute SE under null -->
+<div class="fragment" data-fragment-index="2">
+<p><span class="strong">Step 2: Standard Error (Null)</span></p>
+<p class="math">
+              $\mathrm{SE} = \sqrt{\dfrac{p_0(1 - p_0)}{n}} = \sqrt{\dfrac{0.10 \times 0.90}{60}} = 0.0387$
+            </p>
+</div>
+</div>
+<div class="smallest">
+<!-- Step 4: z statistic -->
+<div class="fragment" data-fragment-index="3">
+<p><span class="strong">Step 3: Test Statistic</span></p>
+<p class="math">
+              $z = \dfrac{\hat{p} - p_0}{\mathrm{SE}} = \dfrac{0.150 - 0.10}{0.0387} = 1.291$
+            </p>
+</div>
+<!-- Step 5: p-value -->
+<div class="fragment" data-fragment-index="4">
+<p><span class="strong">Step 4: p-value (two-tailed)</span></p>
+<p class="math">
+              $p = 2 \left[1-\Phi(|z|)\right] = 2\left[1-\Phi(1.291)\right] = 0.1967$
+            </p>
+</div>
+<!-- Step 6: Confidence interval -->
+<div class="fragment" data-fragment-index="5">
+<p><span class="strong">Step 5: 95% Confidence Interval for <span class="math">$p$</span></span></p>
+<p class="math" style="margin-bottom:0;">
+              $95\%~\mathrm{CI}:\quad \hat{p} \pm z_{0.975}\, \mathrm{SE}$
+            </p>
+<p class="math" style="margin-bottom:0;">
+              $= 0.150 \pm 1.960 \times 0.0387$
+            </p>
+<p class="math" style="margin-bottom:0;">
+              $=[0.074,\ 0.226]$
+            </p>
+</div>
+<!-- Step 7: Interpretation and conclusion -->
+<div class="fragment" data-fragment-index="6">
+<p class="strong">Interpretation</p>
+<p>
+              Since <span class="math">$p = 0.197 &gt; 0.05$</span>, we fail to reject <span class="math">$H_0$</span>.<br/>
+              The observed defect rate of 15% is <em>not</em> significantly different from the acceptable 10%.
+            </p>
+</div>
+</div>
+</div>
+</div>
+</div>
+</section>
+<!-- Example 3: Vibration Amplitude (A vs B) — Setup, Background, Prompt -->
+<section>
+<div class="grid-wrapper">
+<div class="header">
+<h2>Example 3 – Vibration Amplitude (Design A vs B)</h2>
+</div>
+<div class="content">
+<div class="grid-generic" style="grid-template-columns:1fr;grid-auto-rows:auto;gap:1.25vmin;">
+<div>
+<p class="strong">Context</p>
+<p>
+            Compare mean vibration amplitude (mm) for two rotor designs, A and B (independent samples).
+          </p>
+</div>
+<div class="framed smaller">
+<p class="strong">Hypotheses</p>
+<p class="math">
+            $$
+              H_0:\ \mu_A-\mu_B=0 \quad\text{vs}\quad H_A:\ \mu_A-\mu_B\neq 0.
+            $$
+          </p>
+</div>
+<div class="framed smallest">
+<p class="strong">Formulas (reference)</p>
+<p class="math">
+            $$
+              s_p^2=\frac{(n_A-1)s_A^2+(n_B-1)s_B^2}{n_A+n_B-2},\quad
+              \mathrm{SE}_p=\sqrt{s_p^2\!\left(\frac{1}{n_A}+\frac{1}{n_B}\right)}
+            $$
+            $$
+              t=\frac{\bar x_A-\bar x_B}{\mathrm{SE}},\quad 
+              \nu=\begin{cases}
+                n_A+n_B-2 &amp; \text{(pooled)}\\[2pt]
+                \text{Welch–Satterthwaite} &amp; \text{(Welch)}
+              \end{cases}
+            $$
+          </p>
+</div>
+<div>
+<p class="strong">Prompt</p>
+<p>
+            Report both paths (pooled and Welch): compute 
+            <span class="math">$t,\nu,p$</span> and the 
+            <span class="math">$95\%$</span> CI; state which path is appropriate and conclude.
+          </p>
+</div>
+<!-- MATLAB data definitions only -->
+<div class="space-h-sm smaller">
+<pre class="lang-matlab"><code data-trim="">
+% Vibration amplitude data (mm): Design A vs Design B
+vibA_mm = [1.52, 1.55, 1.47, 1.60, 1.50, 1.53, 1.49, 1.57, 1.51, 1.54]';
+vibB_mm = [1.48, 1.50, 1.45, 1.55, 1.52, 1.49, 1.46, 1.51, 1.50, 1.47]';
+          </code></pre>
+</div>
+</div>
+</div>
+</div>
+</section>
+<!-- Example 3: Vibration Amplitude (A vs B) — By-Hand Calculations & Result (Slides 1 & 2) -->
+<!-- Slide 1: Stats + Pooled -->
+<section>
+<div class="grid-wrapper">
+<div class="header">
+<h2>Example 3 – By-Hand Calculations &amp; Result</h2>
+</div>
+<div class="content">
+<div class="grid-generic smaller" style="grid-template-columns:1fr 1fr;grid-auto-rows:auto;gap:1.25vmin;">
+<!-- Step 1: Summary statistics -->
+<div class="fragment" data-fragment-index="1">
+<p class="strong">Step 1: Summary statistics</p>
+<p class="math">
+            $$
+              \bar x_A = 1.528,\quad \bar x_B = 1.493
+            $$
+            $$
+              s_A^2 = 0.00151,\quad s_B^2 = 0.00089
+            $$
+          </p>
+</div>
+<!-- Step 2: Equal-variance (pooled) path -->
+<div class="fragment" data-fragment-index="2">
+<p class="strong">Step 2: Equal-variance (pooled) path</p>
+<ul>
+<li>
+<span class="math">
+                $s_p^2 = \frac{(n_A-1)s_A^2 + (n_B-1)s_B^2}{n_A + n_B - 2}
+                = 0.00120$
+              </span>
+</li>
+<li>
+<span class="math">
+                $\mathrm{SE}_p = \sqrt{
+                  s_p^2\left( \frac{1}{n_A} + \frac{1}{n_B} \right)
+                } = 0.01548$
+              </span>
+</li>
+<li>
+<span class="math">
+                $t = \frac{\bar x_A - \bar x_B}{\mathrm{SE}_p}
+                  = 2.261,\quad \nu = 18$
+              </span>
+</li>
+<li>
+<span class="math">
+                $p = 2\left[1 - F_t(|t|; \nu)\right] = 0.0364$
+              </span>
+</li>
+<li>
+<span class="math">
+                $95\%~\mathrm{CI} : (\bar x_A - \bar x_B)
+                  \pm t_{0.975,\,\nu} \mathrm{SE}_p
+                  = \left[ 0.002,\, 0.068 \right]$
+              </span>
+</li>
+</ul>
+</div>
+</div>
+</div>
+</div>
+</section>
+<!-- Slide 2: Welch + Interpretation -->
+<section>
+<div class="grid-wrapper">
+<div class="header">
+<h2>Example 3 – By-Hand Calculations &amp; Result</h2>
+</div>
+<div class="content">
+<div class="grid-generic smaller" style="grid-template-columns:1fr 1fr;grid-auto-rows:auto;gap:1.25vmin;">
+<!-- Step 3: Welch (unequal-variance) path -->
+<div class="fragment" data-fragment-index="3">
+<p class="strong">Step 3: Welch (unequal-variance) path</p>
+<ul>
+<li>
+<span class="math">
+                $\mathrm{SE}_\mathrm{Welch}
+                = \sqrt{\frac{s_A^2}{n_A} + \frac{s_B^2}{n_B}}
+                = 0.01548$
+              </span>
+</li>
+<li>
+<span class="math">
+                $t = \frac{\bar x_A - \bar x_B}{\mathrm{SE}_\mathrm{Welch}}
+                = 2.261,\quad \nu \approx 16.88$
+              </span>
+</li>
+<li>
+<span class="math">
+                $p = 2\left[1 - F_t(|t|; \nu)\right] = 0.0373$
+              </span>
+</li>
+<li>
+<span class="math">
+                $95\%~\mathrm{CI} : (\bar x_A - \bar x_B)
+                  \pm t_{0.975,\,\nu} \mathrm{SE}_\mathrm{Welch}
+                  = \left[ 0.002,\, 0.068 \right]$
+              </span>
+</li>
+</ul>
+</div>
+<!-- Step 4: Interpretation -->
+<div class="fragment" data-fragment-index="4">
+<p class="strong">Interpretation</p>
+<p>
+            Both methods give nearly identical results, since the two sample variances are similar.
+            <br/>
+<strong>Conclusion:</strong>
+<span class="math">$p \approx 0.036 &lt; 0.05$</span>,
+            so there is a statistically significant difference:
+            <br/>
+<span class="em">Design A exhibits a higher mean vibration amplitude than Design B (by ~0.035 mm).</span>
+</p>
+</div>
+</div>
+</div>
+</div>
+</section>
+<!-- Example 4: Fatigue Life Gain — Setup, Background, Prompt -->
+<section>
+<div class="grid-wrapper">
+<div class="header">
+<h2>Example 4 – Fatigue Life Gain (Paired Samples)</h2>
+</div>
+<div class="content">
+<div class="grid-generic" style="grid-template-columns:1fr;grid-auto-rows:auto;gap:1.25vmin;">
+<div>
+<p class="strong">Context</p>
+<p>
+            The same <span class="math">$n$</span> specimens are tested before and after a surface treatment
+            (dependent pairs). Analyze the improvement 
+            <span class="math">$d_i=\text{After}_i-\text{Before}_i$</span>.
+          </p>
+</div>
+<div class="framed smaller">
+<p class="strong">Hypotheses</p>
+<p class="math">
+            $$
+              H_0:\ \mu_d=0 \quad\text{vs}\quad H_A:\ \mu_d\neq 0
+            $$
+          </p>
+</div>
+<div>
+<p class="strong">Prompt</p>
+<p>
+            Compute <span class="math">$\bar d, s_d, \mathrm{SE}_d, t, \nu, p$</span> 
+            and the <span class="math">$95\%$</span> CI for the mean gain. 
+            Interpret in fatigue life cycles.
+          </p>
+</div>
+<!-- MATLAB data definitions only -->
+<div class="space-h-sm smaller">
+<pre class="lang-matlab"><code data-trim="">
+% Fatigue life data (cycles × 10^6)
+life_before = [1.20, 1.18, 1.25, 1.22, 1.24, 1.19, 1.23, 1.21]' * 1e6;
+life_after  = [1.28, 1.26, 1.30, 1.27, 1.29, 1.25, 1.28, 1.26]' * 1e6;
+          </code></pre>
+</div>
+</div>
+</div>
+</div>
+</section>
+<!-- Example 4: Fatigue Life Gain — By-Hand Calculations & Result -->
+<section>
+<div class="grid-wrapper">
+<div class="header">
+<h2>Example 4 – By-Hand Calculations &amp; Result</h2>
+</div>
+<div class="content">
+<div class="grid-generic" style="grid-template-columns:1fr 1fr;grid-auto-rows:auto;gap:1.5vmin;">
+<div class="smaller">
+<div class="math fragment" data-fragment-index="1">
+            $$
+            \textbf{Paired Samples (After – Before)}
+            $$
+            $$
+            n=8,\quad 
+            \bar d=\frac{1}{n}\sum d_i=58{,}750,\quad 
+            s_d=\sqrt{\frac{1}{n-1}\sum(d_i-\bar d)^2}=13{,}562
+            $$
+          </div>
+<div class="math fragment" data-fragment-index="2">
+            $$
+            \mathrm{SE}_d=\frac{s_d}{\sqrt n}
+            =\frac{13{,}562}{\sqrt{8}}=4{,}795
+            $$
+          </div>
+<div class="math fragment" data-fragment-index="3">
+            $$
+            t=\frac{\bar d}{\mathrm{SE}_d}
+            =\frac{58{,}750}{4{,}795}=12.253,\quad 
+            \nu=n-1=7
+            $$
+          </div>
+</div>
+<div class="smaller">
+<div class="math fragment" data-fragment-index="4">
+            $$
+            p=2\!\left(1-F_t(|t|;\nu)\right)
+            =2\!\left(1-F_t(12.253;\,7)\right)\approx 0.0000
+            $$
+          </div>
+<div class="math fragment" data-fragment-index="5">
+            $$
+            95\%\,\mathrm{CI}:\ 
+            \bar d \pm t_{0.975,\nu}\mathrm{SE}_d
+            =58{,}750 \pm 2.365\cdot4{,}795
+            =\left[47{,}412,\,70{,}088\right]
+            $$
+          </div>
+<div class="fragment" data-fragment-index="6">
+<p class="strong">Interpretation</p>
+<p>
+              The mean increase in fatigue life after treatment is 
+              <span class="math">$58{,}750\ \text{cycles}$</span> (95% CI ≈ 47 k–70 k cycles).  
+              With <span class="math">$p&lt;0.001$</span>, the treatment significantly improves specimen life.
+            </p>
+</div>
+</div>
+</div>
+</div>
+</div>
+</section>
+<!-- Example 5: Bootstrap vs Parametric CI for the Mean — Setup, Background, Prompt -->
+<section>
+<div class="grid-wrapper">
+<div class="header">
+<h2>Example 5 – Bootstrap vs Parametric CI</h2>
+</div>
+<div class="content">
+<div class="grid-generic smaller" style="grid-template-columns:1fr;grid-auto-rows:auto;gap:1.25vmin;">
+<div>
+<p class="strong">Context</p>
+<p>
+            Using the tensile strength data from Example 1, compare the parametric 
+            <span class="math">\(t\)</span>-based CI for <span class="math">\(\mu\)</span> with a bootstrap percentile CI.
+          </p>
+</div>
+<div class="framed smaller">
+<p class="strong">Parametric CI (recall)</p>
+<p class="math">
+            \[
+              95\%~\mathrm{CI}:\ 
+              \bar x \pm t_{(1-\alpha/2,\ \nu)}\,\frac{s}{\sqrt{n}},
+              \qquad \nu=n-1.
+            \]
+          </p>
+</div>
+<div class="framed smallest">
+<p class="strong">Bootstrap (percentile) CI procedure</p>
+<ol>
+<li>Resample with replacement \(B\) times; compute \(\bar x^{*(b)}\) for \(b=1,\dots,B\).</li>
+<li>Let \(\mathrm{CI}_{\text{boot}}=[q_{2.5},\,q_{97.5}]\) be the empirical percentiles of \(\{\bar x^{*(b)}\}\).</li>
+</ol>
+</div>
+<div>
+<p class="strong">Prompt</p>
+<p>
+            Compute the parametric <span class="math">\(95\%\)</span> CI and the bootstrap percentile 
+            <span class="math">\(95\%\)</span> CI (use \(B=5000\)). 
+            Compare the intervals and discuss assumptions.
+          </p>
+</div>
+<!-- MATLAB data & definitions only -->
+<div class="space-h-sm smaller">
+<pre class="lang-matlab"><code data-trim="">
+% Tensile strength data (MPa) reused from Example 1
+tensileStrength_MPa = [560,545,558,570,552,548,555,562,549,553,557,551]';
+
+% Bootstrap settings
+B = 5000;   % number of bootstrap replications
+          </code></pre>
+</div>
+</div>
+</div>
+</div>
+</section>
+<!-- Example 5: Bootstrap vs Parametric CI for the Mean — By-Hand Calculations & Result -->
+<section>
+<div class="grid-wrapper">
+<div class="header">
+<h2>Example 5 – By-Hand Calculations &amp; Result</h2>
+</div>
+<div class="content">
+<div class="grid-generic" style="grid-template-columns:1fr;grid-auto-rows:auto;gap:1.5vmin;">
+<div class="math fragment" data-fragment-index="1">
+          \[
+            \textbf{Bootstrap vs Parametric CI for the Mean}
+          \]
+        </div>
+<div class="math fragment" data-fragment-index="2">
+          \[
+            \text{Parametric }95\%\ \mathrm{CI}:\ 
+            \bar x \pm t_{0.975,\nu}\mathrm{SE}
+            = \left[550.606,\,559.394\right]
+          \]
+        </div>
+<div class="math fragment" data-fragment-index="3">
+          \[
+            \text{Bootstrap }95\%\ \mathrm{CI}:\ 
+            \text{percentile}
+            = \left[551.500,\,558.917\right],\quad B=5000
+          \]
+        </div>
+<div class="fragment" data-fragment-index="4">
+<p class="strong">Interpretation</p>
+<p>
+            The bootstrap percentile CI is slightly narrower and centered similarly to the parametric 
+            <span class="math">\(t\)</span>-based CI, suggesting approximate normality is reasonable here. 
+            Discuss: parametric CI relies on the \(t\)-assumption (normal sampling distribution of \(\bar{x}\)), 
+            while the bootstrap CI relies on the empirical resampling distribution of the mean.
+          </p>
+</div>
+</div>
+</div>
+</div>
+</section>
+<!-- Slide 6: Median Difference Effect Size (Bootstrap) -->
+<section>
+<div class="grid-wrapper">
+<div class="header"><h2>Problem 6: Bootstrap for Median Diff</h2></div>
+<div class="content">
+<div class="grid-generic" style="grid-template-columns:1fr 1fr;gap:3vmin;">
+<div>
+<p><strong>Scenario:</strong> Compare median response times (ms) of two treatments. The data is skewed — parametric tests assume normality. Bootstrap to the rescue!</p>
+<div class="space-h-sm small">
+<pre class="lang-matlab"><code data-trim="">response_A = [12.5, 13.1, 14.3, 11.9, ...
+              12.8, 13.5, 12.2, 14.0]';
+response_B = [11.8, 12.2, 13.0, 11.5, ...
+              12.0, 12.6, 11.9, 12.5]';
+nBoot = 5000;
+            </code></pre>
+</div>
+<p class="fragment"><em>Bootstrap for median difference:</em></p>
+<ol class="small">
+<li class="fragment">Observed effect: $\Delta_{\mathrm{obs}} = \tilde m_A - \tilde m_B$</li>
+<li class="fragment">Resample each group independently $B$ times</li>
+<li class="fragment">For each bootstrap iteration $b$: compute $\tilde m_A^*$ and $\tilde m_B^*$</li>
+<li class="fragment">Bootstrap difference: $\Delta^*_b = \tilde m_A^* - \tilde m_B^*$</li>
+<li class="fragment">95% CI = [2.5th, 97.5th percentile] of $\{\Delta^*_b\}$</li>
+<li class="fragment">If CI excludes 0, the medians differ significantly</li>
+</ol>
+</div>
+<div class="fragment">
+<p><strong>In MATLAB:</strong></p>
+<div class="space-h-sm small">
+<pre class="lang-matlab"><code data-trim="">% Bootstrap the median difference
+bootfun = @(A, B) median(A) - median(B);
+Delta_boot = bootstrp(nBoot, bootfun, ...
+                      response_A, response_B);
+ci_median_diff = prctile(Delta_boot, [2.5 97.5]);
+
+% Observed difference
+Delta_obs = median(response_A) - median(response_B);
+            </code></pre>
+</div>
+<p class="small">No normality assumption needed — perfect for skewed data!</p>
+</div>
+</div>
+</div>
+</div>
+</section>
+<!-- Slide: Summary / Next Steps -->
+<section>
+<div class="grid-wrapper">
+<div class="header"><h2>Your Turn: Practice Problems</h2></div>
+<div class="content">
+<div class="grid-generic" style="grid-template-columns:1fr;gap:3vmin;">
+<p><strong>For each of the six problems:</strong></p>
+<ol>
+<li class="fragment">Work through the manual calculations step-by-step using the formulas provided</li>
+<li class="fragment">Copy the MATLAB data setup and run the corresponding test/bootstrap code</li>
+<li class="fragment">Compare your manual results to MATLAB's output — they should match!</li>
+<li class="fragment">If they don't match, check for rounding errors or assumption violations</li>
+</ol>
+<p class="fragment" style="margin-top: 2em;"><em>Mastering both manual calculations and MATLAB implementation is crucial for exam success and real-world data analysis.</em></p>
+</div>
+</div>
+</div>
+<!-- </section> -->
+</section>
+</div>
+<footer class="main-footer">
+<span>
+          Lecture 15
+        </span>
+<span style="text-align:center;">
+</span>
+<span style="text-align:right;">
+<a href="https:\\khrisgriffis.com" rel="noopener noreferrer" target="_blank">Khris Griffis ©2025</a>
+</span>
+</footer>
+</div>
+<script src="./src/reveal.js">
+</script>
+<script src="./src/plugin/notes/notes.js">
+</script>
+<script src="./src/plugin/highlight/highlight.js">
+</script>
+<script src="./src/plugin/math/math.js">
+</script>
+<script src="./src/plugin/reveal-splash/reveal-splash.js">
+</script>
+<script src="./src/plugin/vizzy-reveal/vizzy.js">
+</script>
+<script>
+      Reveal.initialize({
+              autoSlide: 0,
+              center: true,
+              controls: true,
+              controlsBackArrows: "faded",
+              controlsLayout: "bottom-right",
+              display: "block",
+              fragments: true,
+              fragmentInURL: true,
+              hash: true,
+              hideCursorTime: 5000,
+              keyboard: true,
+              mobileViewDistance: 3,
+              mouseWheel: false,
+              navigationMode: "linear",
+              overview: true,
+              pdfMaxPagesPerSlide: 1,
+              pdfSeparateFragments: false,
+              preloadIframes: null,
+              progress: false,
+              showNotes: false,
+              showSlideNumber: "print",
+              sortFragmentsOnSync: true,
+              touch: true,
+              transition: "fade",
+              transitionSpeed: "default",
+              viewDistance: 3,
+              backgroundTransition: "fade",
+              controlsTutorial: false,
+              embedded: false,
+              help: true,
+              hideInactiveCursor: true,
+              history: false,
+              loop: false,
+              previewLinks: false,
+              rtl: false,
+              shuffle: false,
+              slideNumber: false,
+              width: 1920,
+              height: 1080,
+              margin: 0.081,
+              minScale: 0.08,
+              maxScale: 1.67,
+              mathjax4: {
+                mathjax: "./src/plugin/mathjax/tex-chtml.js",
+                loader: {
+                  load: [
+                    "[tex]/html",
+                  ],
+                },
+                tex: {
+                  packages: {
+                    '[+]': [
+                      "html",
+                    ],
+                  },
+                  inlineMath: [
+                    ["$", "$"],
+                    ["\\(", "\\)"],
+                  ],
+                  displayMath: [
+                    ["$$", "$$"],
+                    ["\\[", "\\]"],
+                  ],
+                  processEscapes: true,
+                  processEnvironments: true,
+                  processRefs: true,
+                },
+                options: {
+                  skipHtmlTags: [
+                    "script",
+                    "noscript",
+                    "style",
+                    "textarea",
+                    "pre",
+                  ],
+                  enableMenu: true,
+                  menuOptions: {
+                    settings: {
+                      enrich: false,
+                      speech: false,
+                      braille: false,
+                      subtitles: false,
+                      inTabOrder: false,
+                      assistiveMml: false,
+                      showTex: true,
+                      semantics: true,
+                    },
+                    annotationTypes: {
+                      TeX: [
+                        "TeX",
+                        "LaTeX",
+                        "application/x-tex",
+                      ],
+                    },
+                  },
+                },
+                chtml: {
+                  scale: 0.8,
+                  minScale: 0.4,
+                },
+                Safe: {
+                  sizeMin: 0.4,
+                  sizeMax: 1.25,
+                },
+                output: {
+                  linebreaks: {
+                    inline: true,
+                    width: "100%",
+                    lineleading: 0.2,
+                    LinebreakVisitor: null,
+                  },
+                },
+              },
+              notes: {
+
+              },
+              highlight: {
+
+              },
+              vizzy: {
+                autoRunTransitions: true,
+                autoTransitionDelay: 100,
+                devMode: false,
+                onSlideChangedDelay: 0,
+              },
+              splash: {
+                splashImage: "lib/img/ME3040_splash.png",
+                text: "Welcome to ME3040!",
+                minimumDisplay: 2,
+              },
+            plugins: [RevealNotes, RevealHighlight, RevealMath.MathJax4, Splash, Vizzy]
+            });
+    </script>
+</body>
+</html>

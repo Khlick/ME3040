@@ -1,0 +1,954 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta http-equiv="X-UA-Compatible" content="IE=edge">
+<!--[if lte IE 8]><script type="text/javascript" src="excanvas-r73.js"></script><![endif]-->
+<!--[if lte IE 8]><script type="text/javascript">g_usingExCanvas = true;</script><![endif]-->
+<meta id="viewport-meta" name="viewport" content="width=800" />
+
+<!-- *[tabindex] {
+ border: solid red 1px;
+} -->
+
+<style>
+img:focus {
+  outline: 5px;
+  box-shadow: 0 0 0 3px red;
+}
+</style>
+<style>
+
+.underline {border-bottom: 1px solid #DB0000; }
+.container {
+	width: 800px;
+}
+.floating-box {
+    display: inline-block;
+    width: 370px;
+	vertical-align: top;
+}
+@media only screen and (orientation:portrait){
+   /* portrait styles here */
+   .container {
+      width:400px;
+   }
+}
+body {
+    font-family: Roboto, sans-serif;
+    font-size: 24px;
+}
+
+h1{
+	text-decoration: none; 
+	color: white;
+	font-size:1em; 
+	padding-bottom: 0px; 
+	padding-top: 0px
+}
+/* formatting links*/
+a {
+text-decoration: none;
+}
+a:link {
+color: #000099;
+/*border-bottom: 1px solid #ff0000 */
+}
+a:visited {
+color: #000099;
+border-bottom: 1px solid #b3b3b3;
+}
+a:hover {
+color: #CC0030;
+border-bottom: 1px solid #000099;
+}
+a:focus {
+color: #267347;
+border-bottom: 1px solid #000099;
+}
+
+.numericoutput {
+	font-family: monospace;
+	font-size: 20px;
+	word-spacing: 1px;
+/*	inline-size: min-content;*/
+/*	overflow: auto;
+	resize: both*/
+/*	padding: 40px 50px 0px 0px;*/
+}
+
+.ui-slider {
+	border: solid 1px;
+}
+
+.ui-slider-handle{
+	border-color: black !important;
+}
+h4{
+	margin:0px;
+	padding: 0px
+}
+
+ .tableFixHead {
+        overflow-y: auto;
+        height: 156px;
+		font-family: monospace;
+		font-size: 18px;
+		border: 1px solid #ccc;
+      }
+ .tableFixHead thead th {
+        position: sticky;
+        top: 0;
+		text-align: left;
+/*		 padding: 8px 16px;*/
+/*        border: 1px solid #ccc;*/
+		  background: #eee;
+ }
+  .tableFixHead tbody td {
+		text-align: left;
+/*		 padding: 8px 16px;*/
+/*        border: 1px solid #ccc;*/
+ }
+  .tableFixHead  table {
+        border-collapse: collapse;
+        width: 100%;
+      }
+	  .tableFixHead    td {
+/*        padding: 8px 16px;
+        border: 1px solid #ccc;*/
+      }
+
+.my-alert{
+	color: #B80000;
+	background-color: lightblue;
+	text-align: center;
+	padding-top: 5px;
+	padding-bottom: 5px;
+}
+
+.my-description{
+	color: black;
+	background-color: #D1F8D1;
+	text-align: left;
+	padding-top: 5px;
+	padding-bottom: 5px;
+	border-bottom: 2px;
+}
+
+.visually-hidden {
+  clip: rect(0 0 0 0);
+  clip-path: inset(50%);
+  height: 1px;
+  overflow: hidden;
+  position: absolute;
+  white-space: nowrap;
+  width: 1px;
+}
+
+.sr-only {
+position:absolute;
+left:-10000px;
+top:auto;
+width:1px;
+height:1px;
+overflow:hidden;
+}
+
+/* Styling for variable lists. Increase min-height so there is space to "drop" a variable on an empty list. */
+#varList, #responseVarList, #explanatoryVarList, #subsetVarList {
+  border: 1px solid #eee;
+  width: 100px;
+    min-height: 50px;
+    list-style-type: none;
+    margin: 0;
+    padding: 5px 0 0 0;
+    float: left;
+    margin-right: 10px;
+	
+}
+
+#varList li, #responseVarList li, #explanatoryVarList li, #subsetVarList li {
+    margin: 0 5px 5px 5px;
+    padding: 5px;
+    font-size: 0.8em;
+    width: 78px;
+    border: 1px solid #c5c5c5;
+    background: #f6f6f6;
+	/*width: min-content*/
+}
+
+/* Pull value for listlabel attribute to top of UL and make it a title for the list. */
+ul:before{
+    content:attr(listlabel);
+    margin-left:5px;
+}
+
+[role="tooltip"] {
+  display: none;
+}
+[role="tooltipR"] {
+  display: none;
+}
+input:hover + [role="tooltip"],  
+input:focus + [role="tooltip"] {  
+  display: block;
+}
+
+input:hover + [role="tooltipR"],  
+input:focus + [role="tooltipR"] {  
+  display: block;
+}
+.input-and-tooltip {
+  position: relative;
+}
+
+
+[role="tooltip"] {
+  position: absolute;
+  /* left/top/right/bottom values as required */
+}
+[role="tooltipR"] {
+  position: right;
+  /* left/top/right/bottom values as required */
+}
+</style>
+
+<script type="text/javascript">
+
+function setViewport() {
+    viewport = document.querySelector("meta[name=viewport]");
+    if (window.orientation == 90 || window.orientation == -90) {
+        viewport.setAttribute('content', 'width=800');
+    }
+    else {
+        viewport.setAttribute('content', 'width=450');
+    }
+};
+
+setViewport();
+
+window.onorientationchange = setViewport;
+
+// Image sources:
+// http://www.public-domain-image.com/free-images/objects/doors-and-windows/wooden-old-door/attachment/wooden-old-door
+// http://www.public-domain-image.com/free-images/fauna-animals/goats/goat-eating-in-a-forest
+// http://www.public-domain-image.com/free-images/transportation-vehicles/cars-automobile/sport-car-in-race
+
+// Holder for global vars
+var g = {};
+var g_language = 0;  //Default = English
+
+// Language related globals
+var t_title = ["Monty Hall Game", "Problema de Monty Hall"];
+var t_switch = ["Switch", "Cambiar"];
+var t_stay = ["Stay", "Mantener"];
+var t_results = ["Keep track of your results", "Seguimiento de los resultados:"];
+var t_wins = ["Wins", "Ganadas"];
+var t_losses = ["Losses", "P&eacute;rdidas"];
+ var t_graphtitle = ["Cumulative Win Proportion", "Proporci&oacute;n acumulada de juegos ganados"];
+ var t_repeat = ["Repeat", "Repetir estrategia de "];
+ var t_reset = ["Reset", "Restablecer"];
+ var t_times = ["times", "veces"];
+ var t_go = ["Go", "Ir"];
+ var t_animate = ["Animate", "Animaci&oacute;n"];
+ var t_animation = ["animation", "animaci&oacute;n"];
+ var t_stop = ["Stop", "Detener"];
+ var t_close = ["Close", "Cerrar"];
+ var t_toplay = ["To play the game, click on a door.", "Para jugar, presiona sobre una puerta."];
+ var t_after = ["After the prize is revealed, click a second door to 'stay' or 'switch'", "Luego de ver detr&aacute;s de una puerta, selecciona una segunda puerta pudiendo 'mantener' tu primera elecci&oacute;n o 'cambiar' por la otra. "];
+ var t_instructions = ["Instructions", "Instrucciones"];
+ var t_strategy = ["strategy", "puerta, por un total de "];
+ var t_playagain = ["Play again", "Repetir jugada"];
+
+function setPageLastModified() {
+var p = bc$("pageLastModified");  
+var lastModified = document.lastModified;
+
+	if (Date.parse(document.lastModified) > 0) {
+		p.innerHTML = "Page last modified " + lastModified.toLocaleString();
+	}
+	p.innerHTML  +="<br> Copyright (c) 2012-2020 Beth and Frank Chance. <br>Duplication without the written permission of Beth and Frank Chance prohibited by federal law.";
+
+};
+
+function resetGlobals() {
+	g.about = "Version 04L.\n\nSource code copyright (c) 2017 Beth and Frank Chance."
+		+ " Duplication without the written permission of Beth and Frank Chance prohibited by federal law."
+		+ " Images from http://www.public-domain-image.com.";
+g.instructions = [];		
+	g.instructions[0] = "I have hidden a car behind one of these three doors. Behind the other two doors there are goats."
+		+ " If you choose the door with the car, you win the car! If you choose a door with a goat, you get a goat."
+		+ " Click on a door to choose it. I will display one goat and allow to stay with your choice or switch doors."
+		+ " Click on your door to stay with it, or click on the other door to switch. I will then reveal the location of the car."
+		+ " Click on any door to restart the game. Should you stay with your first choice, or switch?";
+	g.instructions[1]= "Se ha escondido un autom&oacute;vil detr&aacute;s de una de estas tres puertas, dejando cabras en las otras dos. Si eliges la puerta con el autom&oacute;vil, \u00A1Lo ganas inmediatamente! Mientras que si eliges una puerta con una cabra, ganas ese premio. " 
+		+ "Haz clic en una puerta para elegirla. Luego, aparecer&aacute; una cabra y se te permitir&aacute; 'mantener' tu elecci&oacute;n o 'cambiar' de puerta. Selecciona mantener o cambiar tu elecci&oacute;n y a continuaci&oacute;n, se revelar&aacute; la ubicaci&oacute;n del autom&oacute;vil. "
+		+"Haz clic en cualquier puerta para reiniciar el juego. "
+		+ "&iquest;Deber&iacute;as quedarte con tu primera opci&oacute;n o cambiar?";
+	g.animationCount = 0;
+	g.carDoor = chooseDoor();
+	g.gameStage = 1;
+	g.doorChoice = 0;
+	g.doorSwitch = 0;
+	g.goatShownDoor = 0;
+	g.stay = {
+		count: 0,
+		winCount: 0,
+		freq: new Array()
+	};
+	g.switch = {
+		count: 0,
+		winCount: 0,
+		freq: new Array()
+	}
+	g.simCount = -1;
+	g.animateDelay = 250;
+}
+
+var g_freqPlot = {
+	canvasName: "freqPlot",			// ID of canvas html element
+	canvas: null,					// Canvas pointer. Set by plotSetup().
+	ctx: null,						// 2d context for drawing on canvasName. Set by plotSetup().
+	canvasWidth: 0, 				// Width of chart canvas (controlled by html canvas element). Set by pageSetup() so we can use it elsewhere.
+	canvasHeight: 0, 				// Height of chart canvas (controlled by html canvas element). Set by pageSetup() so we can use it elsewhere.
+	usableCanvasWidth: 0, 			// Usable width of chart canvas, after leaving space for axes. Set by pageSetup().
+	usableCanvasHeight: 0, 			// Usable width of chart canvas, after leaving space for axes. Set by pageSetup().
+	minX: 0, 						// Minimum chart X value. Set by set...MinMax() based on observations.
+	minY: 0, 						// Minimum chart Y value. Set by set...MinMax() based on observations.
+	maxX: 0,	 					// Maximum chart X value. Set by set...MinMax() based on observations.
+	maxY: 0, 						// Maximum chart Y value. Set by set...MinMax() based on observations.
+	chartToCanvasScaleX: 0, 		// Scaling factor = usableCanvasWidth / (maxX - minX).
+	chartToCanvasScaleY: 0, 		// Scaling factor = usableCanvasHeight / (maxY - minY).
+	xTitle: "", 	// The x-axis Title.
+	yTitle: "",						// The y-axis Title.
+	xTitleCanvasOffset: 30,			// Canvas offset of x-axis title relative to x-axis.
+	yTitleCanvasOffset: -30,		// Canvas offset of y-axis title relative to y-axis.
+	xLabelCount: 4,					// Desired number of x-axis labels.
+	yLabelCount: 3,					// Desired number of y-axis labels.
+	yLabelFct: stdPlotYLabelFct,	// The function called to get Y-label info.
+	xLabelDecimals: 1,				// Desired number of x-axis label decimals (e.g. 1 for 1.x, 2.x, 3.x)
+	xLabelCanvasOffset: 15,			// Canvas offset of x-axis labels relative to x-axis.
+	yLabelCanvasOffset: -10,		// Canvas offset of y-axis labels relative to y-axis.
+	xBorderWidth: 5,				// The size (pixels) between bottom edge of canvas and x-axis.
+	yBorderWidth: 5,				// The size (pixels) between left edge of canvas and y-axis.
+	y2BorderWidth: 5,				// The size (pixels) between right edge of canvas and right-most point of x-axis.
+	topBorderWidth: 5				// The size (pixels) between top edge of canvas and top of y-axis.
+};
+
+
+function bc$(id) {
+	return document.getElementById(id);
+};
+
+function show(what, which) {
+	// Hide whatever we are not choosing, display what we are choosing.
+	bc$("door" + which).style.display = (what == "door") ? "" : "none";
+	bc$("doorstay" + which).style.display = (what == "doorstay") ? "" : "none";
+	bc$("doorswitch" + which).style.display = (what == "doorswitch") ? "" : "none";
+	bc$("goat" + which).style.display = (what == "goat") ? "" : "none";
+	bc$("goatlose" + which).style.display = (what == "goatlose") ? "" : "none";
+	bc$("carwin" + which).style.display = (what == "carwin") ? "" : "none";
+	bc$("carlose" + which).style.display = (what == "carlose") ? "" : "none";
+};
+
+function handleUserDoorChoice(doorNum) {
+	// save the door they have chosen
+	g.doorChoice = doorNum;
+	// Mark it visually
+	show("doorstay", doorNum);
+
+	// Show a goat - hack, pick randomly until we choose a door that is not user's selection and not the car
+	var showDoor = chooseDoor();
+	while (showDoor == g.doorChoice || showDoor == g.carDoor) showDoor = chooseDoor();
+	show("goat", showDoor);
+	var text = "You chose door number " + g.doorChoice + ". There is a goat behind door number" + showDoor + "do you want to switch or stay?";
+	bc$("doors").setAttribute("aria-label", text);
+	if (g.simCount < 0) bc$("doors").setAttribute("aria-live", "polite");
+	// Mark remaining door as possibility for switching
+	for (var i=1; i<= 3; i++) {
+		if (i != showDoor && i != g.doorChoice) {
+			g.doorSwitch = i;
+			show("doorswitch", g.doorSwitch);
+			break;
+		}
+	}
+};
+
+function handleReveal(doorNum) {
+	var text = "You";
+	// Update right set of variables, based on whether user stuck with original choice or switched.
+	var staySwitch = (doorNum == g.doorChoice) ? g.stay : g.switch;
+	staySwitch.count++;
+	if (doorNum == g.carDoor) {
+		// won
+		text = "You won";
+		staySwitch.winCount++;
+		// Show car in chosen door
+		show("carwin", doorNum);
+		// Show goat in both non-chosen doors.
+		for (var i=1; i<= 3; i++) {
+			if (i != g.carDoor) show("goat", i);
+		}
+	} else {
+		text = "You did not find the car";
+		// lost, show goat in chosen door, and car in its door.
+		show("goatlose", doorNum);
+		show("carlose", g.carDoor);
+	}
+	bc$("doors").setAttribute("aria-label", text);
+//	bc$("1").setAttribute("aria-live", "polite");
+	if (g.simCount < 0) 
+		bc$("playagainbutton").focus();
+	
+	// Track relative frequency so far
+	staySwitch.freq[staySwitch.count] = staySwitch.winCount / staySwitch.count;
+	updateStats();
+}
+
+function doorClick(doorNum) {
+	switch(g.gameStage) {
+		case 1: 
+			handleUserDoorChoice(doorNum);
+			// Move to next stage in game
+			g.gameStage++;
+			break;
+		case 2:
+			if (doorNum != g.doorChoice && doorNum != g.doorSwitch) {
+				// User clicked on goat... could do something funny here later, but for now do nothing;
+				return;
+			}
+			handleReveal(doorNum);
+			// Move to next stage in game
+			g.gameStage++;
+			break;
+		default:
+			// If user clicks after game is done, play again
+			playAgain();
+	}
+};
+
+function updateStats() {
+	bc$("stayWins").innerHTML = g.stay.winCount + getPctText(g.stay.winCount / g.stay.count);
+	bc$("stayLosses").innerHTML = g.stay.count - g.stay.winCount + getPctText((g.stay.count - g.stay.winCount) / g.stay.count);
+	bc$("stayTotal").innerHTML = g.stay.count;
+	bc$("switchWins").innerHTML = g.switch.winCount + getPctText(g.switch.winCount / g.switch.count);
+	bc$("switchLosses").innerHTML = g.switch.count - g.switch.winCount + getPctText((g.switch.count - g.switch.winCount) / g.switch.count);
+	bc$("switchTotal").innerHTML = g.switch.count;
+	// Reset the frequency plot, redraw with new labels.
+	resetFreqPlot(g_freqPlot);
+	drawFreqPlot(g_freqPlot);
+};
+
+function getPctText(ratio) {
+	if (isNaN(ratio)) return "";
+	var pct = Math.round(ratio * 100);
+	var pctText = " (" + pct + "%)";
+	return pctText;
+};
+
+function playAgain() {
+	// Reset the focus
+//	bc$("1").setAttribute("aria-live", "off");
+	bc$("doors").setAttribute("aria-label", "pick a door");
+	if (g.simCount < 0) 
+		bc$("doors").focus();
+	// Reset to show doors
+	show("door",1);
+	show("door",2);
+	show("door",3);
+	// Choose door for car
+	g.carDoor = chooseDoor();
+	// Show no user choice yet
+	g.doorChoice = 0;
+	g.doorSwitch = 0;
+	// No goat shown yet
+	g.goatShownDoor = 0;
+	// Reset stage
+	g.gameStage = 1;
+};
+
+function chooseDoor() {
+	var door = Math.floor((Math.random() * 3) + 1);
+	if (door < 1) door = 1;
+	if (door > 3) door = 3;
+	return door;
+};
+
+function reset() {
+	resetGlobals();
+	updateStats();
+	playAgain();
+};
+
+function sim() {
+	// If simCount is not a number, replace with 10.
+	if (isNaN(bc$("simCount").value)) {
+		bc$("simCount").value = "10";
+	}
+	g.simCount = parseInt(bc$("simCount").value);
+	
+	g.animationCount++;
+	// Start simulation trials.
+	var animationCount = g.animationCount;
+	setTimeout(function(){simTrialStart(animationCount)}, 0);
+};
+
+function stopSim() {
+	// Setting simCount to -1 will stop the simulation.
+	g.simCount = -1;
+}
+
+function simDelay() {
+	if (bc$("animate").checked) {
+		return g.animateDelay;
+	} else {
+		return 0;
+	}
+}
+
+function simTrialStart(animationCount) {
+	// Check for done, or user pressed Reset, or new simulation
+	if (g.simCount < 1 || animationCount != g.animationCount) return;
+	// Initialize and display doors.
+	playAgain();
+	// Delay before choosing door.
+	setTimeout(function(){simTrialChooseDoor(animationCount)}, simDelay());	
+};
+
+function simTrialChooseDoor(animationCount) {
+	// Check for done, or user pressed Reset, or new simulation
+	if (g.simCount < 1 || animationCount != g.animationCount) return;
+	// Choose a door and handle that choice
+	handleUserDoorChoice(chooseDoor());
+	// Delay before displaying results.
+	setTimeout(function(){simTrialReveal(animationCount)}, simDelay());	
+};
+
+function simTrialReveal(animationCount) {
+	// Check for done, or user pressed Reset, or new simulation
+	if (g.simCount < 1 || animationCount != g.animationCount) return;
+	// Based on strategy, decide what user would have done
+	var doorNum = (bc$("simStrategy").value == "stay") ? g.doorChoice : g.doorSwitch;
+	// Handle the reveal
+	handleReveal(doorNum);
+	// Delay and then start again
+	g.simCount--;
+	setTimeout(function(){simTrialStart(animationCount)}, simDelay());
+};
+
+// Get url parameter value
+function gup(name) {
+  name = name.replace(/[\[]/,"\\\[").replace(/[\]]/,"\\\]");
+  var regexS = "[\\?&]"+name+"=([^&#]*)";
+  var regex = new RegExp( regexS );
+  var results = regex.exec( window.location.href );
+  if( results == null )
+    return "";
+  else
+    return results[1];
+};
+
+function textSetup() {
+    const textMap = {
+        appletTitle: t_title[g_language],
+        instructions: t_instructions[g_language],
+        toplay: t_toplay[g_language],
+        after: t_after[g_language],
+        results: t_results[g_language],
+        stayheader: t_stay[g_language],
+        switchheader: t_switch[g_language],
+        wins: t_wins[g_language],
+        losses: t_losses[g_language],
+        reset: t_reset[g_language],
+        animatelabel: t_animate[g_language] + ":",
+        stop: t_stop[g_language],
+        stopanimating: " " + t_animation[g_language],
+        go: t_go[g_language],
+        repeatlabel: t_repeat[g_language],
+        strategylabel: t_strategy[g_language],
+        timeslabel: t_times[g_language],
+        playagainbutton: t_playagain[g_language],
+        graphtitlelabel: t_graphtitle[g_language],
+        Closebutton: t_close[g_language]
+    };
+
+    for (const [id, text] of Object.entries(textMap)) {
+        const el = document.getElementById(id);
+        if (el) el.textContent = text;
+    }
+
+    // Set <option> text for select separately
+    const stayOpt = document.getElementById("stayselection");
+    if (stayOpt) stayOpt.textContent = t_stay[g_language];
+    const switchOpt = document.getElementById("switchselection");
+    if (switchOpt) switchOpt.textContent = t_switch[g_language];
+}
+
+// Language switcher event
+const langSwitcher = document.getElementById('languageSwitcher');
+if (langSwitcher) {
+  langSwitcher.value = g_language;
+  langSwitcher.addEventListener('change', function() {
+    g_language = parseInt(this.value, 10);
+    textSetup();
+  });
+}
+
+// Initialize page.
+function pageSetup() {
+	// Initialize global vars
+	resetGlobals();
+
+	//pick language
+	var lang=parseInt(gup("language"));
+	if(!isNaN(lang)) {
+		// if language specified in URL, use that.
+		g_language =lang;
+	}
+	textSetup();
+	
+	// setup plot
+	plotSetup(g_freqPlot);
+	// Update stats and draw empty plot
+	updateStats();
+	setPageLastModified();
+if (gup("hideExtras") == "1") {
+		bc$("pageTitle").style.display="none";
+		bc$("appletTitle").style.display="none";
+		bc$("about").style.display="none";
+		bc$("pageLastModified").style.display="none";
+	}
+	if(g_language == 1){
+	
+		bc$("door1").src = "MontyDoorS1.png";
+		bc$("doorstay1").src = "MontyDoorStayS.png";
+		bc$("doorswitch1").src = "MontyDoorSwitchS.png";
+		bc$("goat1").src = "MontyGoatS.png";
+		bc$("goatlose1").src = "MontyGoatLoseS.png";
+		bc$("carwin1").src = "MontyCarWinS.png";
+		bc$("carlose1").src = "MontyCarLoseS.png";
+
+		bc$("door2").src = "MontyDoorS1.png";
+		bc$("doorstay2").src = "MontyDoorStayS.png";
+		bc$("doorswitch2").src = "MontyDoorSwitchS.png";
+		bc$("goat2").src = "MontyGoatS.png";
+		bc$("goatlose2").src = "MontyGoatLoseS.png";
+		bc$("carwin2").src = "MontyCarWinS.png";
+		bc$("carlose2").src = "MontyCarLoseS.png";
+
+		bc$("door3").src = "MontyDoorS1.png";
+		bc$("doorstay3").src = "MontyDoorStayS.png";
+		bc$("doorswitch3").src = "MontyDoorSwitchS.png";
+		bc$("goat3").src = "MontyGoatS.png";
+		bc$("goatlose3").src = "MontyGoatLoseS.png";
+		bc$("carwin3").src = "MontyCarWinS.png";
+		bc$("carlose3").src = "MontyCarLoseS.png";
+	}
+};
+
+function plotSetup(plot) {
+	// Get canvas and context pointers once so we can reuse them everywhere.
+	plot.canvas = bc$(plot.canvasName);
+	plot.ctx = plot.canvas.getContext("2d");  
+	// Set chart width and height, based on html canvas definition.
+	plot.canvasWidth = plot.canvas.width;
+	plot.canvasHeight = plot.canvas.height;
+	// Set usable canvas width and height, leaving space for x border and y border and y2 border.
+	plot.usableCanvasWidth = plot.canvasWidth - plot.yBorderWidth - plot.y2BorderWidth;
+	plot.usableCanvasHeight = plot.canvasHeight - plot.topBorderWidth - plot.xBorderWidth;
+};
+
+
+function stdPlotYLabelFct(plot, y, yLabelDecimals) {
+	var yLabelText = y.toFixed(yLabelDecimals).replace(".000000000".substring(0,yLabelDecimals+1),"");
+	// Scale by plot.chartToCanvasScaleY to convert (y - plot.minY) to canvas Y.
+	// We have to subtract off plot.minY because our translated/rotated canvas has (0,0) as the left edge of the bottom y-axis label.
+	// So if y is plot.minY, then we want canvasY to be zero.
+	var canvasY = (y - plot.minY) * plot.chartToCanvasScaleY; 
+	return {
+		yLabelText: yLabelText,
+		canvasY: canvasY
+	}
+};
+
+// Clear the freq plot and redraw axes
+function resetFreqPlot(plot) {
+	// clear the entire canvas.
+	plot.ctx.clearRect(0, 0, plot.canvas.width, plot.canvas.height);
+	// Create axes etc.
+	freqPlotSetup(plot);
+};
+
+function freqPlotSetup(plot) {
+	setFreqPlotMinMax(plot);
+	setPlotScale(plot);
+	drawAxes(plot, plot.ctx);
+};
+
+function setFreqPlotMinMax(plot) {
+	plot.minX = 0;
+	plot.minY = -0.1;
+	plot.maxY = 1.1; 
+	var maxCount = (g.switch.count > g.stay.count) ? g.switch.count : g.stay.count;
+	// For this graph, we want maxX to be smallest n so that 10 * 2^n is larger than maxCount
+	// So we want smallest n so that ln(g_trial.length/10) <= n * ln(2)
+	// So we want smallest n so that ln(g_trial.length/10) / ln(2) <= n
+	if (maxCount > 0) {
+		plot.maxX = 10 * Math.pow(2, Math.ceil(Math.log(maxCount / 10) / Math.log(2)));
+	}
+	if (plot.maxX < 20) plot.maxX = 20;
+};
+
+function setPlotScale(plot) {
+	// Set scaling factors, to go from chart to canvas.
+	if (plot.maxX > plot.minX) {
+		plot.chartToCanvasScaleX = plot.usableCanvasWidth / (plot.maxX - plot.minX);
+	} else {
+		plot.chartToCanvasScaleX = 1;
+	}
+	if (plot.maxY > plot.minY) {
+		plot.chartToCanvasScaleY = plot.usableCanvasHeight / (plot.maxY - plot.minY);
+	} else {
+		plot.chartToCanvasScaleY = 1;
+	}
+};
+
+function drawAxes(plot, ctx) {
+	// Draw x-axis and y-axis
+	// Note that it is important to use beginPath() and closePath(), otherwise later changes to strokeStyle
+	// (e.g. color changes) will apply to axis lines!
+	ctx.strokeStyle = "black"; 
+	ctx.beginPath();
+	ctx.moveTo(toCanvasX(plot, plot.minX),toCanvasY(plot, plot.minY));
+	ctx.lineTo(toCanvasX(plot, plot.maxX),toCanvasY(plot, plot.minY));
+	// stroke does the work of drawing the line, without this the user will not be able to see it.
+	ctx.stroke();
+	ctx.moveTo(toCanvasX(plot, plot.minX),toCanvasY(plot, plot.minY));
+	ctx.lineTo(toCanvasX(plot, plot.minX),toCanvasY(plot, plot.maxY));
+	ctx.stroke();
+	ctx.closePath();
+};
+
+// Convert chart X values to canvas X values (add on y-axis border width).
+// Start by subtracting off minX, to make relative. Then multiply by chartToCanvasScaleX.
+// Finally, add on border width to leave space for y-axis border.
+function toCanvasX(plot, chartX) {
+	return ((chartX-plot.minX) * plot.chartToCanvasScaleX + plot.yBorderWidth);
+};
+
+// Convert chart Y values (0 is at bottom) to canvas Y values (0 is at top).
+// Leave space at bottom for x-axis border.
+// Start by subtracting off minY, to make relative. Then multiply by chartToCanvasScaleY.
+// Subtract from canvas height, and leave space for x-axis border.
+function toCanvasY(plot, chartY) {
+	return (plot.canvasHeight - (chartY-plot.minY) * plot.chartToCanvasScaleY - plot.xBorderWidth);
+};
+
+function plotFreq(plot, staySwitch, color) {
+var canvas = plot.canvas;
+var ctx = plot.ctx;
+var dotHalfWidthPixels = 1;
+
+	ctx.fillStyle = color;
+	for (var rep=1; rep <= staySwitch.count; rep++) {
+		var yValue = staySwitch.freq[rep];
+		// rect(x,y,width,height)
+		ctx.fillRect(toCanvasX(plot, rep),
+			toCanvasY(plot, yValue),
+			dotHalfWidthPixels * 2,
+			dotHalfWidthPixels * 2);
+	}
+}
+
+function drawFreqPlot(plot) {
+	// plot stay results
+	plotFreq(plot, g.stay, "blue");
+	// plot switch results
+	plotFreq(plot, g.switch, "green");
+};
+
+
+function showAlert(){
+	bc$("alert").setAttribute("role", "alert");
+	bc$("alertText").innerHTML = g.instructions[g_language];
+	bc$("alert").style.display="";
+	}
+function hideAlert(){
+	bc$("alert").setAttribute("role", "alert");
+	bc$("alert").style.display="none";
+	}
+
+</script>
+<title>Monty Hall Game</title></head>
+
+
+<body onload="pageSetup()">
+<!-- Add dynamic title -->
+<h1 id="appletTitle"></h1>
+<!-- div around all real html -->
+<div id="main">
+<!-- Optional: Language Switcher -->
+<select id="languageSwitcher" style="margin-bottom:10px">
+  <option value="0">English</option>
+  <option value="1">Español</option>
+</select>
+<div class="container">
+	<div class="floating-box">
+		<table border="0" role="presentation">
+			<tr>
+				<button onclick="showAlert();" tabindex="1" id="instructions"></button>
+				<div id="alert" style="display:none; background-color: #e6e6e6; text-align: left" role="" aria-labelledby="alertHeading" aria-describedby="alertText" >
+					<div id="alertText"> Alert message </div>
+					<input type="button" value="Close" id="Closebutton" onclick="hideAlert()" type="button" aria-label="Continue" >
+				</div>	
+				<td colspan="3" tabindex="1"> 
+					<ul>
+						<li><div id = "toplay"></div></li>
+						<li><div id = "after"></div></li>
+					</ul>
+				</td>
+			</tr>
+			<tr id = "doorchoice" ><span id="doors">
+				<td>
+					<a id="1" href="#" onclick="doorClick(this.id); return false" role="presentation">
+						<img id="door1" src="./img/MontyDoor.png" role="presentation"  aria-label="door number 1" tabindex="1" />
+						<img id="doorstay1" style="display:none;" role="presentation" src="./img/MontyDoorStay.png" tabindex="1" aria-label="pick door number 1 to stay"/>
+						<img id="doorswitch1" style="display:none;" role="presentation" src="./img/MontyDoorSwitch.png" tabindex="1" aria-label = "pick door number 1 to switch"/>
+						<img id="goat1" style="display:none;" role="presentation" src="./img/MontyGoat.png" aria-label ="Door 1 has a goat" />
+						<img id="goatlose1" style="display:none;" role="presentation" src="./img/MontyGoatLose.png" aria-label="goat"/>
+						<img id="carwin1" style="display:none;" role="presentation" src="./img/MontyCarWin.png" aria-label="car" />
+						<img id="carlose1" style="display:none;" role="presentation" src="./img/MontyCarLose.png" aria-label="car" />
+					</a>
+				</td>
+				<td>
+					<a id="2" href="#" onclick="doorClick(this.id); return false" role="presentation">
+						<img id="door2" src="./img/MontyDoor.png" role="presentation" aria-label="door number 2" tabindex="2" />
+						<img id="doorstay2" style="display:none;" src="./img/MontyDoorStay.png" role="presentation" aria-label="pick door number 2 to stay" tabindex="2" />
+						<img id="doorswitch2" style="display:none;" src="./img/MontyDoorSwitch.png" role="presentation" aria-label="pick door number 2 to switch" tabindex="2" />
+						<img id="goat2" style="display:none;" src="./img/MontyGoat.png" role="presentation" aria-label ="Door 2 has a goat"/>
+						<img id="goatlose2" style="display:none;" src="./img/MontyGoatLose.png" role="presentation" aria-label="goat"/>
+						<img id="carwin2" style="display:none;" src="./img/MontyCarWin.png" role="presentation"  aria-label="car"/>
+						<img id="carlose2" style="display:none;" src="./img/MontyCarLose.png" role="presentation" aria-label="car"/>
+					</a>
+				</td>
+				<td>
+					<a id="3" href="#" onclick="doorClick(this.id); return false" role="presentation">
+						<img id="door3" src="./img/MontyDoor.png" aria-label="door number 3" role="presentation" tabindex="3" />
+						<img id="doorstay3" style="display:none;" src="./img/MontyDoorStay.png" aria-label="pick door number 3 to stay" tabindex="3" role="presentation" />
+						<img id="doorswitch3" style="display:none;" src="./img/MontyDoorSwitch.png" aria-label="pick door number 3 to switch" tabindex="3" role="presentation"/>
+						<img id="goat3" style="display:none;" src="./img/MontyGoat.png" role="presentation" aria-label ="Door 3 has a goat"/>
+						<img id="goatlose3" style="display:none;" src="./img/MontyGoatLose.png"role="presentation" aria-label="goat" />
+						<img id="carwin3" style="display:none;" src="./img/MontyCarWin.png" role="presentation" aria-label="car"/>
+						<img id="carlose3" style="display:none;" src="./img/MontyCarLose.png" role="presentation"aria-label="car"/>
+					</a>
+				</td>
+				</span>
+			</tr>
+			<tr>
+				<td style="padding: 5px"> 		<button onclick="playAgain();" tabindex="4" id="playagainbutton"></button>
+				</td>
+		</tr>
+		</table>
+		</div>
+	<div class="floating-box">
+		<table border="0" role="presentation">
+		<tr> <td> &nbsp;
+		</td>
+		</tr>
+		<tr>
+			<td tabindex="5" id = "results">
+				
+			</td>
+		</tr>
+		<tr>
+				<td>
+					<table border="0" role="presentation" tabindex="5" aria-label = "table of results">
+						<tr>
+							<td valign="top">
+								<table style="border-collapse: separate; border-spacing: 5px;">
+									<thead>
+										<tr>
+											<th></th>
+											<th style="color:blue; " class="underline" id="stayheader"></th>
+											<th style="color:green" class="underline" id="switchheader"></th>
+										</tr>
+									</thead>
+									<tr>
+										<td id = "wins"></td>
+										<td style="color:blue" align="right" id="stayWins"></td>
+										<td style="color:green" align="right" id="switchWins"></td>
+									</tr>
+									<tr>
+										<td id = "losses"></td>
+										<td style="color:blue" align="right" id="stayLosses"></td>
+										<td style="color:green" align="right" id="switchLosses"></td>
+									</tr>
+									<tr>
+										<td>Total</td>
+										<td style="color:blue" align="right" id="stayTotal"></td>
+										<td style="color:green" align="right" id="switchTotal"></td>
+									</tr>
+								</table>
+							</td>
+							<td valign="top">
+								<table border="0" cellpadding="0">
+									<tr>
+										<td style="font-size: 75%" align="center" id = "graphtitlelabel"></td>
+									</tr>
+									<tr>
+										<td>
+											<canvas id="freqPlot" width="400" height="300" style="width:400px; height:300px;" role="img" aria-label="graph of results"></canvas>
+										</td>
+									</tr>
+								</table>
+							</td>
+						</tr>
+					</table>
+				</td>
+			</tr><tr>
+				<td>
+					<button onclick="reset();" tabindex="5" id="reset"></button>
+				</td>
+			</tr>
+			<tr>
+			
+				<td>
+					<hr role="presentation">
+				</td>
+			</tr>
+			<tr>
+				<td>
+					<table border="0" role="presentation">
+						<tr>
+							<td ><span id = "repeatlabel"></span>
+								<select id="simStrategy" tabindex="6" aria-label="Pick a strategy">
+									<option id = "stayselection" value="stay">Stay</option>
+									<option id = "switchselection" value="switch">Switch</option>
+								</select>
+								<span id = "strategylabel"></span>
+								<input value="10" id="simCount" size=5 tabindex="6" aria-label="how many times do you want to play?"> <span id="timeslabel"></span>.
+								<button onclick="sim()" tabindex="6" id="go"></button>
+							</td>
+						</tr>
+						<tr>
+							<td>
+								<span id = "animatelabel"></span><input id="animate" type="checkbox" checked tabindex="6" aria-label="Animate"/>
+							</td>
+						</tr>
+						<tr>
+							<td>
+								<button onclick="stopSim()" tabindex="6" aria-label="stop animation" id="stop"></button><span id="stopanimating"></span> 
+						</tr>
+					</table>
+				</td>
+			</tr>
+			
+		</table>
+
+	</div>
+</div>
+<div id="notes" style="background-color: #e6e6e6; color: black; font-size: 1em; height: 100%; overflow: auto;  width: 100%; border-top: solid 1px"> 
+
+</div>
+</div>
+</body>
+</html>

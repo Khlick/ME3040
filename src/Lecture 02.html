@@ -1,0 +1,1888 @@
+<!DOCTYPE html>
+
+<html lang="en-US">
+<head>
+<meta charset="utf-8"/>
+<meta content="notranslate" name="google"/>
+<meta content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" name="viewport"/>
+<title>
+      Lecture 02 - Foundations Of Probability
+    </title>
+<link href="lib\favicon.png" rel="icon" type="image/x-icon"/>
+<link href="./src/css/reset.css" rel="stylesheet"/>
+<link href="./src/css/reveal.css" rel="stylesheet"/>
+<link href="./src/css/revealpack.css" rel="stylesheet"/>
+<link href="./src/theme/drG.css" id="theme" rel="stylesheet"/>
+<!-- highlight.js theme -->
+<link href="./src/theme/magula.css" id="highlight-theme" rel="stylesheet"/>
+<!-- Custom CSS -->
+<!-- Custom Scripts -->
+<!-- Print PDF and Show logic -->
+<script>
+      const params = window.location.search.replace('?', '').split('+');
+            const hasPrintPDF = params.includes('print-pdf');
+            const hasShow = params.includes('show');
+
+            const link = document.createElement('link');
+            link.rel = 'stylesheet';
+            link.type = 'text/css';
+            link.href = hasPrintPDF ? './src/css/print/pdf.css' : './src/css/print/paper.css';
+            document.head.appendChild(link);
+
+            if (hasPrintPDF && hasShow) {
+                const style = document.createElement('style');
+                style.innerHTML = `
+                    html.print-pdf .reveal .slides .pdf-page section .print-invisible,
+                    html.reveal-print .reveal .slides .pdf-page section .print-invisible {
+                        visibility: visible !important;
+                        display: block !important;
+                    }
+                `;
+                document.head.appendChild(style);
+            }
+    </script>
+<!-- Deck CSS Injections -->
+<!-- Deck Script Injections -->
+<!-- Deck Raw Injections -->
+</head>
+<body>
+<div class="reveal">
+<div class="slides">
+<section data-background-image="lib/img/statistics_2.png" data-background-size="cover" id="deck-title-slide">
+<div class="title-slide background">
+<div class="headline">
+<h2 class="r-fit-text">
+                Lecture 02 - Foundations
+              </h2>
+<h3>
+                Of Probability
+              </h3>
+</div>
+<div class="sub-header">
+<p class="by">
+                Khris Griffis, Ph.D.
+              </p>
+</div>
+<div class="byline">
+<p class="byinfo">
+                Lecture 02
+              </p>
+<p class="byinfo">
+                CSULA: ME3040
+              </p>
+</div>
+</div>
+<aside class="notes">
+<p>
+              Welcome to a world where chance, order, and calculation converge to unlock the mysteries of the universe. Today, we embark on an exciting journey through probability, set theory, and combinatorics-the foundational pillars that underpin much of engineering and science. In this lecture, we're not just learning theories; we're exploring the language of uncertainty, the structure of logic, and the art of precise counting.
+            </p>
+<p>
+              These concepts are the keys to understanding complex systems, predicting outcomes, and solving problems that once seemed insurmountable. Whether we're designing cutting-edge technologies or unraveling the fabric of biological phenomena, these mathematical tools empower us to see the world through a lens of possibility and precision. Let's dive into this fascinating exploration and discover how the seemingly abstract becomes profoundly impactful in engineering and beyond.
+            </p>
+</aside>
+</section>
+<section>
+<div class="grid-wrapper">
+<div class="header">
+<h2>Homework 00</h2>
+</div>
+<div class="content">
+<div class="grid-generic" style="grid-template-columns:1.5fr 1fr;grid-auto-rows:auto;gap:1vmin;">
+<div>
+<p class="left-justify">
+<span class="strong">Homework 00:</span> This short assignment is a practice run to get you comfortable with how assignments and the autograder will work in this class. <br/>
+          You'll practice submitting a MATLAB Live Script and generating a PDF with the autograder. Details are in the image to the right.<br/>
+</p>
+<p class="fragment smaller framed border-info">
+          If time allows, we may complete this together in class. If you're not fully enrolled yet, email me with the subject "Homework 00" and I'll send you the files. Please follow the instructions, get the PDF, and email it directly to me at <a href="mailto:cgriff13@calstate.edu">cgriff13@calstate.edu</a>. If you're fully enrolled, please follow the instructions and submit the PDF through the Canvas assignment.
+        </p>
+</div>
+<div class="full-width">
+<img alt="Homework 00" class="framed img" src="lib/img/hw00.png" style="width:100%;"/>
+</div>
+</div>
+</div>
+</div>
+</section>
+<!-- Objectives -->
+<section>
+<!-- Lecture 2 Learning Objectives -->
+<div class="grid-wrapper">
+<div class="header">
+<h2>Learning Objectives</h2>
+</div>
+<div class="content">
+<div class="grid-generic left-justify big" style="grid-template-columns: 1fr; grid-auto-rows: 1fr; gap: 1vmin">
+<div><p></p></div>
+<div class="border-bottom fragment" data-fragment-index="0">
+<p><i class="target"></i> Define probability, sample spaces, and events in engineering contexts</p>
+</div>
+<div class="border-bottom fragment" data-fragment-index="1">
+<p><i class="target"></i> Distinguish frequentist and Bayesian approaches, and classical, empirical, and subjective probability interpretations</p>
+</div>
+<div class="border-bottom fragment" data-fragment-index="2">
+<p><i class="target"></i> Use set theory and Venn diagrams to represent unions, intersections, and complements</p>
+</div>
+<div class="border-bottom fragment" data-fragment-index="3">
+<p><i class="target"></i> Apply rules of addition and multiplication for mutually exclusive, independent, and dependent events</p>
+</div>
+<div class="border-bottom fragment" data-fragment-index="4">
+<p><i class="target"></i> Calculate conditional probabilities</p>
+</div>
+<div class="border-bottom fragment" data-fragment-index="5">
+<p><i class="target"></i> Apply the multiplication principle, permutations, and combinations to solve counting problems</p>
+</div>
+<div><p></p></div>
+</div>
+</div>
+</div>
+</section>
+<section data-background-gradient="radial-gradient(#ffeb3b, #ff9800)" id="section-title-1">
+<div class="grid-wrapper">
+<div class="section-title-content" id="section-content-1">
+<div class="section-number">
+<span class="large-number">
+                  1
+                </span>
+</div>
+<div class="headlines">
+<h2 class="r-fit-text">
+                  Last Time
+                </h2>
+</div>
+</div>
+</div>
+</section>
+<!-- 6 steps summary -->
+<section>
+<div class="grid-wrapper">
+<div class="header">
+<h2 class="r-fit-text">6 Stages Of A Statistical Investigation</h2>
+</div>
+<div class="content">
+<svg style="margin-top: 0; margin-bottom: 0;" viewbox="0 0 381.6 244.75" width="75%">
+<use xlink:href="lib/img/summary-lec1.svg#investigation"></use>
+<use class="fragment" xlink:href="lib/img/summary-lec1.svg#population"></use>
+<use class="fragment" xlink:href="lib/img/summary-lec1.svg#datasample"></use>
+<use class="fragment" xlink:href="lib/img/summary-lec1.svg#variables"></use>
+<use class="fragment" xlink:href="lib/img/summary-lec1.svg#type1"></use>
+<use class="fragment" xlink:href="lib/img/summary-lec1.svg#type2"></use>
+</svg>
+</div>
+</div>
+</section>
+<!-- Goal of Statistics -->
+<section>
+<div class="grid-wrapper">
+<div class="header">
+<h2>Statistical Purpose</h2>
+</div>
+<div class="content">
+<div class="grid-generic" style="grid-template-columns:1fr;grid-template-rows:auto 1fr;gap:5px;justify-items:center;">
+<div>
+<p>
+<i class="arrowr"></i> To answer a question about a population (of data).
+          </p>
+<div class="bordered rounded border-dashed fragment" data-fragment-index="1">
+<p class="small" style="text-align:justify;text-justify:inter-word;">
+              In a perfect world, we would have access to the full 
+              <span class="info">population</span> so we would be able to answer the question 
+              based on data collected on all the <span class="u">observational units</span> 
+              of the population. We would know the value of the 
+              <span class="info">true parameter</span> we are interested in.
+            </p>
+</div>
+<p class="fragment">
+            But usually we just have <span class="danger">one sample</span>.
+          </p>
+</div>
+<div class="grid-generic" style="grid-template-columns:1fr 2fr;grid-auto-rows:auto;gap:1vmin;">
+<div>
+<p class="fragment left-justify" data-fragment-index="2">
+              Statistics is about using a <span class="danger">sample</span>, or many samples,
+            </p>
+<p class="fragment left-justify" data-fragment-index="3">
+              to make <span class="warning">inferences</span> about the <span class="info">population</span> parameters.
+            </p>
+</div>
+<div style="justify-content:center;">
+<svg class="graphic" style="height:55vh;" viewbox="0 0 864 432">
+<use class="fragment" data-fragment-index="1" xlink:href="lib/img/inferences.svg#figure_1"></use>
+<use class="fragment" data-fragment-index="2" xlink:href="lib/img/inferences.svg#figure_2"></use>
+<use class="fragment" data-fragment-index="2" xlink:href="lib/img/inferences.svg#figure_3"></use>
+<use class="fragment" data-fragment-index="3" xlink:href="lib/img/inferences.svg#figure_4"></use>
+</svg>
+</div>
+</div>
+</div>
+</div>
+</div>
+<aside class="notes">
+<p>
+    Imagine each blue point is the peak, outdoors, daytime temperature, in Celsius, 
+    of the geographic location of this building from the holocene epoch (11,700 years ago). 
+    And I want to know what the average temperature was over the epoch.
+  </p>
+<p>
+    Obviously I can't know all those temps, The holocene started way before 
+    recorded history. So here is a sampling, over the last 100 years:
+  </p>
+<p>
+    If we look at fossils, bones, plants, and rocks, we can get an idea that temps 
+    were similar to today, once the ice age ended. With these assumptions, we calculate 
+    the average temperature of our sample and make an inference about the average 
+    temperature since the start of the holocene.
+  </p>
+<p>
+    Silly example, but you already do this in your every day life. You make predictions 
+    based on limited evidence!
+  </p>
+</aside>
+<!-- </section> -->
+</section>
+<section data-background-image="lib/img/mouse_probabilities.png" id="section-title-2">
+<div class="grid-wrapper">
+<div class="section-title-content" id="section-content-2">
+<div class="section-number">
+<span class="large-number">
+                  2
+                </span>
+</div>
+<div class="headlines">
+<h2 class="r-fit-text">
+                  Introduction To Probability
+                </h2>
+<h3>
+                  Frequentism, Bayesianism, Set Theory And Combinatorics
+                </h3>
+</div>
+</div>
+</div>
+<style>
+  #section-content-2.section-title-content {
+    background-color: rgba(240, 240, 240, 0.6) !important;
+    border-radius: 2rem !important;
+    box-shadow: 0 0 2rem 2rem rgba(240, 240, 240, 0.6) !important;
+  }
+</style>
+<aside class="notes">
+<p>This lecture will be heavy on simple calculations and full of complex ideas.</p>
+</aside>
+</section> <!-- End section title -->
+<!-- Frequentist and Bayes -->
+<section>
+<div class="grid-wrapper">
+<div class="header">
+<h2>Frequentism and Bayesian Probability</h2>
+</div>
+<div class="content">
+<div class="grid-generic" style="grid-template-columns:1fr 1fr;grid-auto-rows:1fr;gap:1vmin;">
+<div class="fragment framed" style="height:100%;">
+<h3>The Frequentist's Approach</h3>
+<p>The frequentist's perspective emphasizes the importance of repeated trials in understanding probability.</p>
+<ul>
+<li>Views probability as long-term event frequency.</li>
+<li>Based on repeated, identical trials.</li>
+</ul>
+</div>
+<div class="fragment framed" style="height:100%;">
+<h3>The Bayesian Approach</h3>
+<p>Bayesian probability focuses on subjective belief rather than objective data.</p>
+<ul>
+<li>Defines probability as a measure of belief, 0 to 1 scale.</li>
+<li>Subjective, based on opinion rather than inherent system traits.</li>
+</ul>
+</div>
+</div>
+</div>
+</div>
+<aside class="notes">
+<style>
+      .speaker-controls-notes .value p {
+        font-size: larger; /* Adjust the font size as needed */
+      }
+    </style>
+<p>2 major approaches, while they treat probabilities similarly, they differ in their interpretations.</p>
+<p>
+      Real-world: breast cancer. Prevalence (13%, death 2.6%) of women. 
+      Mammograms are good, but not great, meaning it can miss some cancers, and misdiagnose non-cancers, all of which lead to poor prognosis for the patient. 
+      So how do we decide how often and who should get tested?
+    </p>
+<p>
+      Freq.  probabilities are interpreted as the long-run frequency of events. 
+      They analyze the probability of a positive test result in terms of the 
+      relative frequencies observed in large numbers of similar patients. They use 
+      sensitivity (true pos) and specificity (true neg) of the test, along with prev. 
+      of that cancer to calculate the probability of having cancer given a + test result.
+    </p>
+<p>
+      Bayes: Probabilities are degrees of belief, subjective probability, base on prior knowledge. 
+      Bayesian would start with a prior probability of having breast cancer 
+      (based on factors like age, family history, and population prevalence). 
+      Upon receiving a test result (positive or negative), the Bayesian updates this probability, 
+      also  incorporating the sensitivity and specificity of the test. Bayesian approach 
+      is to update prior belief (probability) with additional data, in this case to produce 
+      the posterior probability of having cancer given the test.
+    </p>
+</aside>
+</section>
+<!-- Probability Types -->
+<section>
+<div class="grid-wrapper">
+<div class="header">
+<h2>Approaches</h2>
+</div>
+<div class="content">
+<div class="grid-generic" style="grid-template-columns:1fr;grid-auto-rows:auto;gap:1vmin;">
+<p class="smaller left-justify">
+          Probability theory is a fundamental part of mathematics and statistics that
+          deals with the likelihood of different outcomes in various scenarios. There are
+          three primary approaches to understanding and calculating probability:
+        </p>
+<div class="fragment" data-fragment-index="1">
+<table class="latex-style-table-row-labels">
+<thead>
+<tr class="fragment" data-fragment-index="1">
+<th>Approach</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody class="fragment" data-fragment-index="1">
+<tr class="fragment" data-fragment-index="1">
+<td>Subjective</td>
+<td class="small">
+                  Based on personal judgment and available information. It is often
+                  used in scenarios where hard data is scarce, and decisions are made
+                  based on <span class="em">beliefs</span> or <span class="info">expert knowledge</span>.
+                </td>
+</tr>
+<tr class="fragment" data-fragment-index="2">
+<td>Classical</td>
+<td class="small">
+                  Assumes that all outcomes in a sample space are <span class="info">equally likely</span>.
+                  It is best suited for situations where you can clearly define all
+                  possible outcomes, and each outcome has the same chance of occurring, i.e., symmetrical weight.
+                </td>
+</tr>
+<tr class="fragment" data-fragment-index="3">
+<td>Empirical</td>
+<td class="small">
+                  Based on <span class="info">actual data collected from experiments or observations</span>.
+                  <span class="em">Frequentist</span> probability is calculated by estimating the <span class="info">long-term frequency</span> of an event occurring if the empirical experiment were repeated many times.
+                </td>
+</tr>
+</tbody>
+</table>
+</div>
+<p class="fragment sided-bg-info" data-fragment-index="4">
+          Each approach offers a unique
+          perspective and methodology for determining the likelihood of events.
+        </p>
+</div>
+</div>
+</div>
+<aside class="notes">
+<p>
+      There are three primary approaches to understanding and calculating probability:
+    </p>
+<ul>
+<li>Subjective: a doctor might use subjective probability to estimate the likelihood of a patient's recovery based on their experience and the patient's symptoms. Useful when thinking about how to test or experiment something.</li>
+<li>Classical: An example is tossing a fair coin, where the chances of landing heads or tails are both 50%. The "equal likely" definition is circular and problematic.</li>
+<li>Empirical: It is particularly useful in situations where historical data is available, such as calculating the probability of rain based on weather records.</li>
+</ul>
+</aside>
+</section>
+<!-- What is Probability -->
+<section>
+<div class="grid-wrapper">
+<div class="header">
+<h2>What is Probability?</h2>
+</div>
+<div class="content">
+<div class="grid-generic" style="grid-template-columns:1fr;grid-auto-rows:1fr;gap:1vmin;">
+<div>
+<p class="fragment" data-fragment-index="0">
+            Probability is the measure of the likelihood that an event will occur.
+            It quantifies uncertainty and is expressed as a number between 0 and 1,
+            where <span class="fragment highlight-danger" data-fragment-index="1">0 indicates impossibility</span>
+            and <span class="fragment highlight-pop" data-fragment-index="2">1 indicates certainty</span>.
+          </p>
+<div class="grid-generic small" style="grid-template-columns:auto 1fr;grid-auto-rows:auto;gap:1vmin;align-items:center;">
+<p class="fragment" data-fragment-index="3"><span class="strong em u">Terminology</span></p>
+<p class="fragment" data-fragment-index="3"><span class="strong em u">Meaning</span></p>
+<p class="fragment" data-fragment-index="4">Sample Space ($S$):</p>
+<p class="fragment sided-bg-info" data-fragment-index="4">The set of all possible outcomes of a probabilistic experiment. For example, in a quality test of a car engine, the sample space might include outcomes like 'Pass' and 'Fail'.</p>
+<p class="fragment" data-fragment-index="5">Event:</p>
+<p class="fragment sided-bg-success" data-fragment-index="5">A subset of the sample space. An event can consist of one or more outcomes. For instance, the event 'Engine Fails' includes all outcomes where the engine fails the quality test.</p>
+<p class="fragment" data-fragment-index="6">Probability of an Event ($P(A)$):</p>
+<p class="fragment sided-bg-orange" data-fragment-index="6">The likelihood of an event occurring, which is a number between 0 and 1. If $P(A) = 1$, the event is certain to happen, and if $P(A) = 0$, the event is impossible. For example, if the probability of an engine passing the quality test is 0.95, it can be written as $P(\text{Engine Passes}) = 0.95$.</p>
+</div>
+</div>
+</div>
+</div>
+</div>
+<aside class="notes">
+<p>I keep using this term "probability", but we need to give it a formal definition.</p>
+<p><strong>If statistics is the science of studying uncertainty, probability is the quantification of it.</strong></p>
+</aside>
+</section>
+<!-- Probability Terminology Table with Fragmented Reveal -->
+<section>
+<div class="grid-wrapper">
+<div class="header">
+<h2>Key Terms</h2>
+</div>
+<div class="content">
+<table class="latex-style-table-row-labels">
+<thead>
+<tr>
+<th>Term</th>
+<th>Description</th>
+<th>Example</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Experiment</td>
+<td class="fragment" data-fragment-index="1">
+              A phenomenon, action, or procedure where the outcomes are uncertain
+            </td>
+<td class="fragment" data-fragment-index="2">
+              A single roll of a balanced six-sided die
+            </td>
+</tr>
+<tr>
+<td>Sample Space</td>
+<td class="fragment" data-fragment-index="3">
+              Set of all possible outcomes in an experiment
+            </td>
+<td class="fragment" data-fragment-index="4">
+              $S = \{$ 
+              <i class="fa-solid fa-dice-one"></i>, 
+              <i class="fa-solid fa-dice-two"></i>, 
+              <i class="fa-solid fa-dice-three"></i>, 
+              <i class="fa-solid fa-dice-four"></i>, 
+              <i class="fa-solid fa-dice-five"></i>, 
+              <i class="fa-solid fa-dice-six"></i> 
+              $\}$
+            </td>
+</tr>
+<tr>
+<td>Event</td>
+<td class="fragment" data-fragment-index="5">
+              A collection of outcomes; a subset of $S$
+            </td>
+<td class="fragment" data-fragment-index="6">
+              $A = \{$ 
+              <i class="fa-solid fa-dice-three"></i> 
+              $\}$; 
+              $B = \{$ 
+              <i class="fa-solid fa-dice-three"></i>, 
+              <i class="fa-solid fa-dice-four"></i>, 
+              <i class="fa-solid fa-dice-five"></i>, 
+              <i class="fa-solid fa-dice-six"></i> 
+              $\}$; 
+              $C = \{$ 
+              <i class="fa-solid fa-dice-one"></i>, 
+              <i class="fa-solid fa-dice-six"></i> 
+              $\}$
+            </td>
+</tr>
+<tr>
+<td>Probability</td>
+<td class="fragment small" data-fragment-index="7">
+              A number between 0 and 1 assigned to an event <span class="em">indicating the likelihood of the event</span>
+</td>
+<td class="fragment" data-fragment-index="8">
+              $P(A) = \frac{1}{6},\quad P(B) = \frac{4}{6} = \frac{2}{3},\quad P(C) = \frac{2}{6} = \frac{1}{3}$
+            </td>
+</tr>
+</tbody>
+</table>
+</div>
+<div class="foot-right">
+<p class="right-justify muted smallest">Vidakovic Table 3.1</p>
+</div>
+</div>
+<aside class="notes">
+<p>We will discuss the notion of a Set in more detail later in the lecture.</p>
+</aside>
+</section>
+<!-- Classical Probability - Examples -->
+<section>
+<div class="grid-wrapper">
+<div class="header">
+<h2>Classical Probability</h2>
+</div>
+<div class="content">
+<div class="grid-generic" style="grid-template-columns:1fr;grid-auto-rows:auto;gap:1vmin;">
+<div class="small no-hang">
+<p>
+            Probability is a measure of the likelihood that an event will occur.
+            $$
+            P(A) = \frac{\text{Number of outcomes in event}}{\text{Number of outcomes in sample space}}
+            $$
+          </p>
+</div>
+<div class="grid-generic smaller" style="grid-template-columns:1fr 1fr;grid-auto-rows:auto;gap:1vmin;">
+<div class="framed fragment no-hang" data-fragment-index="1" style="height:100%;">
+<h3 class="u">Coin Flip</h3>
+<ul class="small">
+<li>A fair coin has two equally likely outcomes: <br>Heads or Tails.</br></li>
+<li>The probability of getting Heads (H) is:
+                <p>$$ P(H) = \frac{1}{2} $$</p>
+</li>
+<li>The probability of getting Tails (T) is:
+                <p>$$ P(T) = \frac{1}{2} $$</p>
+</li>
+</ul>
+</div>
+<div class="framed fragment no-hang" data-fragment-index="2" style="height:100%;">
+<h3 class="u">Six-Sided Die</h3>
+<ul class="small">
+<li>A fair six-sided die has six outcomes: 1, 2, 3, 4, 5, 6.</li>
+<li>The probability of rolling a specific number (e.g., 4) is:
+                <p>$$ P(4) = \frac{1}{6} $$</p>
+</li>
+<li>The probability of rolling an even number (2, 4, or 6) is:
+                <p>
+                  $$\begin{aligned}
+                  P(\text{Even}) &amp;= P(2) + P(4) + P(6) \\
+                  &amp;= \frac{1}{6} + \frac{1}{6} + \frac{1}{6} = \frac{3}{6} \\
+                  &amp;= \frac{1}{2}
+                  \end{aligned}
+                  $$
+                </p>
+</li>
+</ul>
+</div>
+</div>
+</div>
+</div>
+</div>
+<aside class="notes">
+<p>
+      In the context of mechanical engineering, probability can be used to assess the reliability of systems and components.
+    </p>
+<p>Point out the Sample Space, Event, and Probability.</p>
+<p>What is the sample space of a 6-sided die?</p>
+<p>Notice here I haven't thrown the die, I'm just purely assuming each face has equal likelihood of landing face up and calculating from there.</p>
+<p>Why do we add these probabilities together? Think of the events as disjoint sets (mutually exclusive).</p>
+<p>Before we can move on to more complex probabilities we'll need for our purposes, we need to interlude to set theory.</p>
+</aside>
+<!-- </section> -->
+</section>
+<section data-background-image="lib/img/set_theory.png" id="section-title-3">
+<div class="grid-wrapper">
+<div class="section-title-content" id="section-content-3">
+<div class="section-number">
+<span class="large-number">
+                  3
+                </span>
+</div>
+<div class="headlines">
+<h2 class="r-fit-text">
+                  Set Theory
+                </h2>
+<h3>
+                  An Introduction To Belonging
+                </h3>
+</div>
+</div>
+</div>
+<style>
+  #section-content-3.section-title-content {
+    background-color: rgba(240, 240, 240, 0.6) !important;
+    border-radius: 2rem !important;
+    box-shadow: 0 0 2rem 2rem rgba(240, 240, 240, 0.6) !important;
+  }
+</style>
+<aside class="notes">
+<p>
+    Set theory is a fundamental branch of mathematics that deals with the study of sets, 
+    which are collections of distinct objects. It forms the basis for much of modern 
+    mathematical analysis and provides a framework for understanding concepts such as 
+    numbers, relations, functions, and probability. Set theory introduces notions like 
+    union, intersection, and complement of sets, as well as the idea of subsets and 
+    the universal set. It is used to formalize and clarify the structure of mathematical 
+    logic and is essential for understanding more advanced mathematical concepts. 
+    In set theory, objects within a set are called elements or members, 
+    and the study of how these sets interact and relate to each other is a key 
+    focus of the field.
+  </p>
+</aside>
+</section>
+<!-- Introduction to Sets and Conditional Probability -->
+<section>
+<div class="grid-wrapper">
+<div class="header">
+<h2>Intersection of Set Theory and Probability</h2>
+<p>
+      Set theory and probability form the mathematical backbone of analyzing and 
+      predicting outcomes in various fields, providing tools to 
+      <span class="success">quantify uncertainty</span> and make <span class="success">informed decisions</span>.
+    </p>
+</div>
+<div class="content">
+<div class="grid-generic" style="grid-template-columns:5fr 2.5fr;grid-auto-rows:1fr;gap:1vmin;">
+<div id="setTheoryProbabilityContent">
+<ul>
+<li class="emoji-star fragment">
+<span class="strong">Set Theory:</span> A fundamental branch of mathematics focused on the study of <span class="info">sets</span>, collections of distinct objects. Set theory underpins <span class="info">probability</span> by defining <span class="info">events</span> as sets and exploring relationships through operations like <span class="info">union</span>, <span class="info">intersection</span>, and <span class="info">complement</span>.
+          </li>
+<li class="emoji-star fragment">
+<span class="strong">Combinatorics:</span> In the context of probability, combinatorics involves the study of <span class="info">counting</span>, <span class="info">arrangement</span>, and <span class="info">combination</span> of elements, crucial for calculating the likelihood of various events and understanding the structure of different outcomes.
+          </li>
+</ul>
+</div>
+<div>
+<img src="lib/img/set_theory_2.png" style="width:100%;height:auto;"/>
+</div>
+</div>
+</div>
+</div>
+</section>
+<!-- Interactive Demo -->
+<section>
+<div class="grid-wrapper">
+<div class="header">
+<h2>Rules For Calculations</h2>
+</div>
+<div class="content">
+<div class="grid-generic" style="grid-template-columns:1fr;grid-auto-rows:auto;gap:1vmin;">
+<vizzy data-src="lib/interactive/vennSets.html" style="width:100%;height:80vh;"></vizzy>
+</div>
+</div>
+</div>
+<aside class="notes">
+<p>For our purposes, consider Xi (xeye) as the Sample Space, and outcomes X and Y have probabilities relative to that sample space.</p>
+<p>The Sample Space xi encompasses all outcomes and so has a total probability of 1.</p>
+<p>That is, if there are N outcomes, xi contains all N outcomes and thus has a relative frequency of N/N, or 1. Empirically.</p>
+<p>Explain <strong>COMPLIMENT RULE</strong> as we need it for p-values.</p>
+<p>Note a diagram like this will be on the quiz and likely on the midterm!</p>
+</aside>
+<!-- </section> -->
+</section>
+<section>
+<!-- Special Rules -->
+<div class="grid-wrapper">
+<div class="header">
+<h2>Rules In Detail: Special Rule of Addition</h2>
+</div>
+<div class="content">
+<div class="grid-generic full-width" style="grid-template-columns:7fr 6fr;grid-auto-rows:1fr;gap:1vmin;">
+<div class="smaller left-justify no-hang">
+<p class="quoted">
+            The probability of either of two <span class="danger">mutually exclusive</span>
+            events occurring is the sum of their individual probabilities.
+          </p>
+<p><span class="strong">Formula:</span> $P(X \cup Y) = P(X) + P(Y)$<br>
+<span class="highlight-danger fragment em" data-fragment-index="1">
+              Only for mutually exclusive events</span>.
+          </br></p>
+<p><span class="strong">Generalization:</span><br/>
+            For multiple mutually exclusive events X1, X2, ..., Xn: $P(X1 \cup \ldots \cup Xn) = P(X1) + \ldots + P(Xn)$.</p>
+
+<h4 class="fragment" data-fragment-index="2">Example:</h4>
+<p class="em fragment small" data-fragment-index="2">Consider three mutually exclusive failure scenarios of a machine part:</p>
+<ul class="fragment small" data-fragment-index="3">
+<li>Failure due to overheating (X1) with a probability of 0.1.</li>
+<li>Failure due to excessive vibration (X2) with a probability of 0.05.</li>
+<li>Failure due to material degradation by UV exposure (X3) with a probability of 0.08.</li>
+</ul>
+<p class="small fragment" data-fragment-index="4">Assuming the causes are completely independent of each other, the probability of the part failing due to any of these causes is 
+            $$\begin{aligned}P(X1 \cup X2 \cup X3) &amp;= P(X1) + P(X2) + P(X3) \\ &amp;= 0.1 + 0.05 + 0.08 \\ &amp;= 0.23
+            \end{aligned}$$</p>
+</div>
+<vizzy data-src="lib/interactive/vennSets_notrans.html" style="width:100%;height:80vh;">
+          [ 
+            {
+              activate: () =&gt; window.setRadioButton("exclusiveOr"),
+              reverse: () =&gt; window.setRadioButton("none"), 
+              index:1
+            } 
+          ]
+        </vizzy>
+</div>
+</div>
+</div>
+<aside class="notes">
+<p>This is like the single 6-sided die situation, right? But each component is weighted differently.</p>
+<p>These different weights are much more like the sum of the 2 6-sided dice faces, where each sum is weighted differently based on the number of combinations.</p>
+</aside>
+</section>
+<!-- General Rule of Addition -->
+<section>
+<div class="grid-wrapper">
+<div class="header">
+<h2>Rules In Detail: General Rule of Addition</h2>
+</div>
+<div class="content">
+<div class="grid-generic full-width" style="grid-template-columns:8fr 6fr;grid-auto-rows:1fr;gap:1vmin;">
+<div class="smaller left-justify">
+<p>The general rule of addition helps us calculate the probability of either of 
+            two events, X and Y, occurring. This rule is especially important when the 
+            events are <span class="info">not mutually exclusive</span>, meaning 
+            they can happen together. It adjusts for any overlap between the events.</p>
+<div class="fragment" data-fragment-index="1">
+<p><span class="strong">Formula:</span> $P(X \cup Y) = P(X) + P(Y) - P(X \cap Y)$</p>
+<p><span class="strong">Generalization:</span> This formula can be extended to more than two events by considering all their intersections.</p>
+</div>
+<div class="fragment" data-fragment-index="2">
+<p class="em small">Let's apply this to a practical situation in a mechanical system:</p>
+<ul class="smaller">
+<li>Event X: A component fails due to wear and tear with a probability of 0.3.</li>
+<li>Event Y: The same component fails due to a lubrication issue with a probability of 0.2.</li>
+<li>It's known that 5% of failures are caused by both wear and tear and lubrication issues.</li>
+</ul>
+</div>
+<div class="fragment" data-fragment-index="3">
+<p class="question">
+              What is overall probability of a failure due to either cause
+            </p>
+<p class="fragment" data-fragment-index="4">A. <span class="fragment highlight-danger" data-fragment-index="6">$P(X \cup Y) = P(X) + P(Y)$</span> $\phantom{}=0.3 + 0.2 = 0.50$</p>
+<p class="fragment" data-fragment-index="5">B. <span class="fragment highlight-success" data-fragment-index="6">$P(X \cup Y) = P(X) + P(Y) - P(X \cap Y)$</span> $\phantom{}=0.3 + 0.2 - 0.05 = 0.45$</p>
+</div>
+</div>
+<vizzy data-src="lib/interactive/vennSets_notrans.html" style="width:100%;height:80vh;">
+          [ 
+            {
+              activate: () =&gt; window.setRadioButton("unionXY"),
+              reverse: () =&gt; window.setRadioButton("none"),
+              index:1
+            },
+            {
+              activate: () =&gt; window.setRadioButton("exclusiveOr"),
+              reverse: () =&gt; window.setRadioButton("unionXY"),
+              index:4
+            },
+            {
+              activate: () =&gt; window.setRadioButton("unionXY"),
+              reverse: () =&gt; window.setRadioButton("exclusiveOr"),
+              index:5
+            }
+          ]
+        </vizzy>
+</div>
+</div>
+</div>
+<aside class="notes">
+<ul>
+<li>The mutually exclusive approach <strong>overestimates</strong> the probability because it double-counts the cases where both issues occur.</li>
+<li>The general approach accounts for the overlap, giving us the true probability of a failure due to either wear and tear or lubrication issues.</li>
+</ul>
+<p>Conclusion: The general rule of addition prevents overestimation by correctly accounting for the overlap between events, providing a more accurate measure of risk or probability in complex systems.</p>
+</aside>
+</section>
+<!-- Special Rule -->
+<section>
+<div class="grid-wrapper">
+<div class="header">
+<h2>Rules In Detail: Multiplication</h2>
+<div class="grid-generic" style="grid-template-columns:1fr 1fr;grid-auto-rows:auto;gap:2vmin;">
+<p class="center-justify">General</p><p class="center-justify">Special</p>
+</div>
+</div>
+<div class="content">
+<div class="grid-generic full-width" style="grid-template-columns:1fr 1fr;grid-auto-rows:1fr;gap:2vmin;">
+<div class="framed smaller left-justify fragment" data-fragment-index="1" style="height:100%;">
+<p class="small">
+              The probability that two events both occur can be written as the probability that one occurs, times the probability that the other occurs given that the first already happened.
+            </p>
+<p class="fragment highlight-pop" data-fragment-index="2"><span class="strong">Formula:</span> $P(X \cap Y) = P(X) \times P(Y|X)$, where Y is conditional on X.</p>
+<p class="em fragment" data-fragment-index="3">Consider two events in a mechanical system with a dependent relationship:</p>
+<ul class="small fragment" data-fragment-index="3">
+<li>Event X: A machine starts successfully with $P(X) = 0.85$.</li>
+<li>Event Y: The cooling system engages with $P(Y|X) = 0.9$, i.e., it starts 90% of the time <span class="em">after</span> the machine starts.</li>
+</ul>
+<p class="fragment" data-fragment-index="4">The probability of both the machine starting and the cooling system engaging is:</p>
+<p class="fragment" data-fragment-index="4">$P(X \cap Y) = P(X) \times P(Y|X) = 0.85 \times 0.9 = \class{info}{0.765}$.</p>
+</div>
+<div class="framed smaller left-justify fragment no-hang" data-fragment-index="5" style="height:100%;">
+<p>
+              If nothing about X affects Y, then the chance of Y is the same whether or not X occurred. That assumption is called <span class="em warning">independence</span>: $P(Y|X) = P(Y)$.
+            </p>
+<p class="fragment" data-fragment-index="6">By substitution, the general rule simplifies to the <span class="strong">Formula:</span> $P(X \cap Y) = P(X) \times P(Y)$.</p>
+<p class="em fragment" data-fragment-index="7">Consider two independent events in a mechanical system:</p>
+<ul class="small fragment" data-fragment-index="7">
+<li>Event X: A sensor operates nominally with $P(X) = 0.9$.</li>
+<li>Event Y: A valve operates nominally with $P(Y) = 0.8$.</li>
+</ul>
+<p class="fragment" data-fragment-index="8">The probability of both the sensor activating and the valve opening successfully is:</p>
+<p class="fragment" data-fragment-index="9">$P(X \cap Y) = P(X) \times P(Y) = 0.9 \times 0.8 = \class{info}{0.72}$.</p>
+</div>
+</div>
+</div>
+</div>
+<aside class="notes">
+<p>
+        The key idea is: the probability that two events both occur is always the probability of one happening, times the probability that the second happens given the first. You get both by “first X, then Y.” This is always true—it's just keeping track of cases.
+      </p>
+<p>
+        If knowing that X happened doesn't change Y's chance—that is, if X and Y are independent—then it simplifies so you just multiply P(X) and P(Y). That's where the multiplication rule comes from.
+      </p>
+<p>
+        Intuitively, if you imagine running lots of trials: first, a fraction land in X; then, if X and Y are independent, a fraction of those also land in Y. So the overlap is a fraction of a fraction—hence, multiplication.
+      </p>
+<p>
+        If X and Y are not independent, you can't just multiply—the general expression always involves “given X.” This perspective shows how multiplication is about independence, and makes clear why information matters for combining probabilities.
+      </p>
+</aside>
+</section>
+<!-- Special Rules -->
+<section>
+<div class="grid-wrapper">
+<div class="header">
+<h2>Rules In Detail: Union</h2>
+</div>
+<div class="content">
+<div class="grid-generic full-width" style="grid-template-columns:7fr 6fr;grid-auto-rows:1fr;gap:1vmin;">
+<div class="smaller left-justify">
+<p class="quoted">
+            The union of two events $A$ and $B$ ($A \cup B$) represents the event that
+            <span class="em">either</span> event or both events occur.
+          </p>
+<p class="fragment" data-fragment-index="0">
+<span class="em">For <span class="strong">General</span> events:</span>
+            $P(X \cup Y) = P(X) + P(Y) - P(\class{info}{A \cap B})$.
+          </p>
+<p class="fragment" data-fragment-index="1">
+<span class="danger em">
+              For mutually exclusive events:
+            </span> $P(X \cup Y) = P(X) + P(Y)$.
+          </p>
+<h4 class="fragment" data-fragment-index="2">Example:</h4>
+<p class="em fragment small" data-fragment-index="2">Consider rolling a single 6-sided die twice:</p>
+<ul class="fragment small" data-fragment-index="3">
+<li>Let $A$ be the event the <span class="em">first</span> roll shows a 2</li>
+<li>Let $B$ be the event the <span class="em">second</span> roll shows a 5</li>
+</ul>
+<p class="small fragment" data-fragment-index="4">
+            Since the one die cannot show both a 2 and 5 <span class="em info">simultaneously</span>,
+            $A$ and $B$ are <span class="em">mutually exclusive</span>: $P(A\cup B) = P(A) + P(B) = \frac{1}{6}+\frac{1}{6} = \frac{1}{3}$.
+          </p>
+<p class="em fragment small" data-fragment-index="5">Consider rolling two 6-sided dice:</p>
+<ul class="fragment small" data-fragment-index="6">
+<li>Let $A$ be the event the <span class="em">sum</span> of the roll is 7</li>
+<li>Let $B$ be the event <span class="em">at least one</span> face shows a 4</li>
+</ul>
+<p class="small fragment" data-fragment-index="7">
+            This is more complex, $P(A)$ is the union of all possible ways the 2 dice 
+            can add up to 7, while $P(B)$ is the <span class="em">marginal probability</span> 
+            of one die showing a 4.
+          </p>
+</div>
+<vizzy data-src="lib/interactive/vennSets_notrans.html" style="width:100%;">
+          [ 
+            {
+              activate: () =&gt; window.setRadioButton("unionXY"),
+              reverse: () =&gt; window.setRadioButton("none"), 
+              index:0
+            },
+            {
+              activate: () =&gt; window.setRadioButton("exclusiveOr"),
+              reverse: () =&gt; window.setRadioButton("none"), 
+              index:1
+            }
+          ]
+        </vizzy>
+</div>
+</div>
+</div>
+<aside class="notes">
+<p>The union comprises all possible outcomes that belong to either event.</p>
+<p>Non-mutually exclusive events may occur simultaneously!</p>
+<p>These rules will help us conduct our experiment and decides how to analyze our chosen metric.</p>
+</aside>
+</section>
+<section>
+<div class="grid-wrapper">
+<div class="header">
+<h2>Rules In Detail: Intersection</h2>
+</div>
+<div class="content">
+<div class="grid-generic full-width" style="grid-template-columns:7fr 6fr;grid-auto-rows:1fr;gap:1vmin;">
+<div class="smaller left-justify">
+<p class="quoted">
+            The intersection of two events $A$ and $B$ ($A \cap B$) represents the probability that
+            <span class="em">both</span> events occur simultaneously.
+          </p>
+<p class="fragment" data-fragment-index="0">
+<span class="em">For <span class="strong">Independent</span> events:</span>
+            $P(A \cap B) = P(A) \times P(B)$.
+          </p>
+<p class="fragment" data-fragment-index="1">
+<span class="danger em">
+              For dependent events:
+            </span> $P(A \cap B) = P(A) \times P(B \mid A)$.
+          </p>
+<h4 class="fragment" data-fragment-index="3">Example:</h4>
+<p class="em fragment small" data-fragment-index="3">Consider rolling two 6-sided dice:</p>
+<ul class="fragment small" data-fragment-index="3">
+<li>Let $A$ be the event that the <span class="em">first</span> die shows a 4</li>
+<li>Let $B$ be the event that the <span class="em">second</span> die shows a 6</li>
+</ul>
+<p class="small fragment" data-fragment-index="4">
+            Since the outcome of one die does not affect the other, $A$ and $B$ are <span class="em">independent</span>:
+            $P(A \cap B) = P(A) \times P(B) = \frac{1}{6} \times \frac{1}{6} = \frac{1}{36}$.
+          </p>
+<p class="em fragment small" data-fragment-index="5">Consider drawing cards without replacement:</p>
+<ul class="fragment small" data-fragment-index="5">
+<li>Let $A$ be the event of drawing a King on the <span class="em">first</span> draw</li>
+<li>Let $B$ be the event of drawing a Queen on the <span class="em">second</span> draw</li>
+</ul>
+<p class="small fragment" data-fragment-index="6">
+            These events are <span class="em">dependent</span>, as drawing a King affects the probability of drawing a Queen next:
+            $P(A \cap B) = P(A) \times P(B \mid A) = \frac{4}{52} \times \frac{4}{51}$.
+          </p>
+</div>
+<vizzy data-src="lib/interactive/vennSets_notrans.html" style="width:100%;">
+          [ 
+            {
+              activate: () =&gt; window.setRadioButton("intersectionXY"),
+              reverse: () =&gt; window.setRadioButton("none"), 
+              index:2
+            }
+          ]
+        </vizzy>
+<div class="fragment framed border-info small left-justify" data-fragment-index="7" style="grid-column: 1/3;">
+<p>
+            When events are dependent, the intersection is directly tied to conditional probability:
+            $P(B \mid A) = \frac{P(A \cap B)}{P(A)}$.
+          </p>
+</div>
+</div>
+</div>
+</div>
+<aside class="notes">
+<p>The intersection is the probability that both events happen at the same time.</p>
+<p>For independent events, simply multiply the probabilities.</p>
+<p>For dependent events, you need to use conditional probability.</p>
+</aside>
+<!-- </section> -->
+</section>
+<section>
+<!-- Marginal Probability -->
+<div class="grid-wrapper">
+<div class="header">
+<h2>Marginal Probabilities</h2>
+</div>
+<div class="content">
+<div class="grid-generic" style="grid-template-columns:2fr 1fr;grid-auto-rows:auto;gap:1vmin;">
+<div style="height:100%">
+<p class="fragment quoted bg-info-alpha-02" data-fragment-index="1">
+            Marginal probability is the probability of a single event occurring, 
+            regardless of all other outcomes.
+          </p>
+<p class="fragment small left-justify" data-fragment-index="2">
+            For example, in the context of rolling two dice, the marginal probability 
+            of a die throw can be found by summing the joint probabilities for one of a single die's face.
+          </p>
+<p class="fragment question no-hang smaller" data-fragment-index="3">
+            How do we calculate all Marginal Probabilities for 2 dice
+          </p>
+<p class="fragment small success" data-fragment-index="4">
+            We can use the table of joint probabilities to calculate the marginal probabilities.
+          </p>
+<p class="fragment sided border-info left-justify" data-fragment-index="9">
+            The sum of the marginals is equal to <span class="success">1</span>! 
+          </p>
+</div>
+<!-- end LEFT -->
+<div class="fragment" data-fragment-index="3" style="width: 100%;height:100%;">
+<table class="full-grid-table square-grid-8x8" style="border-collapse: collapse;">
+<tr>
+<th>$\cap$</th>
+<th><i class="fa-solid fa-dice-one big"></i></th>
+<th><i class="fa-solid fa-dice-two big"></i></th>
+<th><i class="fa-solid fa-dice-three big"></i></th>
+<th><i class="fa-solid fa-dice-four big"></i></th>
+<th><i class="fa-solid fa-dice-five big"></i></th>
+<th><i class="fa-solid fa-dice-six big"></i></th>
+<th class="fragment" data-fragment-index="6">$\sum$</th>
+</tr>
+<tr>
+<th><i class="fa-solid fa-dice-one big"></i></th>
+<td class="fragment smaller" data-fragment-index="4">$\frac{1}{6}\times\frac{1}{6}$</td>
+<td class="fragment" data-fragment-index="5">1/36</td>
+<td class="fragment" data-fragment-index="5">1/36</td>
+<td class="fragment" data-fragment-index="5">1/36</td>
+<td class="fragment" data-fragment-index="5">1/36</td>
+<td class="fragment" data-fragment-index="5">1/36</td>
+<td class="fragment" data-fragment-index="6">6/36</td>
+</tr>
+<tr>
+<th><i class="fa-solid fa-dice-two big"></i></th>
+<td class="fragment" data-fragment-index="7">1/36</td>
+<td class="fragment" data-fragment-index="8">1/36</td>
+<td class="fragment" data-fragment-index="8">1/36</td>
+<td class="fragment" data-fragment-index="8">1/36</td>
+<td class="fragment" data-fragment-index="8">1/36</td>
+<td class="fragment" data-fragment-index="8">1/36</td>
+<td class="fragment" data-fragment-index="8">6/36</td>
+</tr>
+<tr>
+<th><i class="fa-solid fa-dice-three big"></i></th>
+<td class="fragment" data-fragment-index="7">1/36</td>
+<td class="fragment" data-fragment-index="8">1/36</td>
+<td class="fragment" data-fragment-index="8">1/36</td>
+<td class="fragment" data-fragment-index="8">1/36</td>
+<td class="fragment" data-fragment-index="8">1/36</td>
+<td class="fragment" data-fragment-index="8">1/36</td>
+<td class="fragment" data-fragment-index="8">6/36</td>
+</tr>
+<tr>
+<th><i class="fa-solid fa-dice-four big"></i></th>
+<td class="fragment" data-fragment-index="7">1/36</td>
+<td class="fragment" data-fragment-index="8">1/36</td>
+<td class="fragment" data-fragment-index="8">1/36</td>
+<td class="fragment" data-fragment-index="8">1/36</td>
+<td class="fragment" data-fragment-index="8">1/36</td>
+<td class="fragment" data-fragment-index="8">1/36</td>
+<td class="fragment" data-fragment-index="8">6/36</td>
+</tr>
+<tr>
+<th><i class="fa-solid fa-dice-five big"></i></th>
+<td class="fragment" data-fragment-index="7">1/36</td>
+<td class="fragment" data-fragment-index="8">1/36</td>
+<td class="fragment" data-fragment-index="8">1/36</td>
+<td class="fragment" data-fragment-index="8">1/36</td>
+<td class="fragment" data-fragment-index="8">1/36</td>
+<td class="fragment" data-fragment-index="8">1/36</td>
+<td class="fragment" data-fragment-index="8">6/36</td>
+</tr>
+<tr>
+<th><i class="fa-solid fa-dice-six big"></i></th>
+<td class="fragment" data-fragment-index="7">1/36</td>
+<td class="fragment" data-fragment-index="8">1/36</td>
+<td class="fragment" data-fragment-index="8">1/36</td>
+<td class="fragment" data-fragment-index="8">1/36</td>
+<td class="fragment" data-fragment-index="8">1/36</td>
+<td class="fragment" data-fragment-index="8">1/36</td>
+<td class="fragment" data-fragment-index="8">6/36</td>
+</tr>
+<tr>
+<th class="fragment" data-fragment-index="7">$\sum$</th>
+<td class="fragment" data-fragment-index="7">6/36</td>
+<td class="fragment" data-fragment-index="8">6/36</td>
+<td class="fragment" data-fragment-index="8">6/36</td>
+<td class="fragment" data-fragment-index="8">6/36</td>
+<td class="fragment" data-fragment-index="8">6/36</td>
+<td class="fragment" data-fragment-index="8">6/36</td>
+<td class="fragment info" data-fragment-index="9">36/36</td>
+</tr>
+</table>
+</div> <!-- RIGHT -->
+</div>
+</div>
+<aside class="notes">
+<p>
+      Up until now, we've been focused on joint probability - figuring out how likely it is that a whole system works.
+      But what if we care about one part, regardless of what happens to the rest?
+    </p>
+<p>
+      I want students to start shifting from "AND-ing" and "OR-ing" events logically, to thinking about <em>how events influence each other</em> - or don't.
+    </p>
+<p>
+      Explain you have 2 dice, and to start with joint probability of first die getting 1 and second die. The marginal probability of the first die having a 1 is the sum of all the scenarios where the first die is 1 (first row of table).
+    </p>
+<p>
+      Here, the values in the table represent the joint probabilities of rolling each pair of dice outcomes, which is 1/36 for each cell, since each outcome is equally likely. The row and column sums represent the marginal probabilities for each die.
+    </p>
+<p>
+      Note how the sum of the marginal probabilities equals 1, confirming that they cover all possible outcomes.
+    </p>
+</aside>
+</div></section>
+<!-- Compound Events & Marginal Probabilities -->
+<section>
+<div class="grid-wrapper">
+<div class="header">
+<h2>Compound Events</h2>
+</div>
+<div class="content">
+<div class="grid-generic" style="grid-template-columns:2.15fr 1fr;grid-auto-rows:auto;gap:1vmin;">
+<div class="em small framed border-accent" style="grid-column:1/3;">
+<p>You roll two fair dice. What is the probability of the following events ($P(A\cap B)$)?</p>
+<p><span class="strong">A:</span> At least one die shows a 4</p>
+<p><span class="strong">B:</span> The sum of both dice is 7</p>
+</div>
+<!-- LEFT COLUMN -->
+<div class="small no-hang left-justify" style="height:100%;">
+<div class="smaller no-hang">
+<p class="strong fragment" data-fragment-index="1" style="margin-bottom:0.3em;">
+              Compute the marginals:
+            </p>
+<p class="fragment" data-fragment-index="2" style="margin-top:0;margin-bottom:0.75em;">
+<span class="strong">$P(B)$:</span>
+<span>The sum of both dice is equal to 7.</span>
+<br/>
+<span class="fragment" data-fragment-index="2" style="display:inline;">
+                (1,6)    (2,5)    (3,4)    (4,3)    (5,2)    (6,1) 
+                $P(B) = \frac{6}{36} = \frac{1}{6}$
+              </span>
+</p>
+<p class="fragment" data-fragment-index="3" style="margin-top:0;margin-bottom:0.75em;">
+<span class="strong">$P(A)$:</span>
+<span>At least one die is a 4.</span>
+<br/>
+<span class="fragment" data-fragment-index="3">
+                $P(A) = P(D_1 = 4 \cup D_2 = 4) = P(D_1 = 4) + P(D_2 = 4) - P(D_1 = 4 \cap D_2 = 4)$<br/>
+                $= \frac{6}{36} + \frac{6}{36} - \frac{1}{36} = \frac{\class{pop}{11}}{36}$
+              </span>
+</p>
+<p class="fragment" data-fragment-index="4" style="margin-top:0;margin-bottom:0.75em;">
+              Because we know that at least one die is a 4, we can't use $P(B)$ directly. Instead, we need to use the conditional probability, $P(B|A)$. <br/>
+              Of the <span class="pop">11</span> outcomes with at least one 4, how many also have the sum equal to 7?
+            </p>
+<p class="fragment" data-fragment-index="5" style="margin-top:0;margin-bottom:0.75em;">
+<span>
+                $P(B|A) = \frac{\text{Favorable with sum 7}}{\text{Total with at least one 4}} = \frac{2}{11}$
+              </span>
+</p>
+<p class="fragment" data-fragment-index="6" style="margin-top:0;">
+<span class="strong">$P(A \cap B) = P(A) \cdot P(B|A)$</span>
+              $= \frac{11}{36} \cdot \frac{2}{11} = \frac{2}{36} = \frac{1}{18}$
+            </p>
+</div>
+</div>
+<!-- RIGHT COLUMN: TABLE -->
+<div class="small" style="width: 100%;height:100%;">
+<table class="full-grid-table square-grid-8x8" style="border-collapse: collapse;">
+<tr>
+<th>$\cap$</th>
+<th><i class="fa-solid fa-dice-one big"></i></th>
+<th><i class="fa-solid fa-dice-two big"></i></th>
+<th><i class="fa-solid fa-dice-three big"></i></th>
+<th><i class="fa-solid fa-dice-four big"></i></th>
+<th><i class="fa-solid fa-dice-five big"></i></th>
+<th><i class="fa-solid fa-dice-six big"></i></th>
+<th>$\sum$</th>
+</tr>
+<tr>
+<th><i class="fa-solid fa-dice-one big"></i></th>
+<td>1/36</td>
+<td>1/36</td>
+<td>1/36</td>
+<td class="fragment highlight-current-bg-pop-white" data-fragment-index="3">1/36</td>
+<td>1/36</td>
+<td class="fragment highlight-current-bg-info-white" data-fragment-index="2">1/36</td>
+<td>6/36</td>
+</tr>
+<tr>
+<th><i class="fa-solid fa-dice-two big"></i></th>
+<td>1/36</td>
+<td>1/36</td>
+<td>1/36</td>
+<td class="fragment highlight-current-bg-pop-white" data-fragment-index="3">1/36</td>
+<td class="fragment highlight-current-bg-info-white" data-fragment-index="2">1/36</td>
+<td>1/36</td>
+<td>6/36</td>
+</tr>
+<tr>
+<th><i class="fa-solid fa-dice-three big"></i></th>
+<td>1/36</td>
+<td>1/36</td>
+<td>1/36</td>
+<td class="fragment highlight-current-bg-info-white" data-fragment-index="2"><span class="no-margin fragment highlight-current-bg-pop-white" data-fragment-index="3"><span class="no-margin fragment highlight-current-bg-success-white" data-fragment-index="5">1/36</span></span></td>
+<td>1/36</td>
+<td>1/36</td>
+<td>6/36</td>
+</tr>
+<tr>
+<th><i class="fa-solid fa-dice-four big"></i></th>
+<td class="fragment highlight-current-bg-pop-white" data-fragment-index="3">1/36</td>
+<td class="fragment highlight-current-bg-pop-white" data-fragment-index="3">1/36</td>
+<td class="fragment highlight-current-bg-info-white" data-fragment-index="2"><span class="no-margin fragment highlight-current-bg-pop-white" data-fragment-index="3"><span class="no-margin fragment highlight-current-bg-success-white" data-fragment-index="5">1/36</span></span></td>
+<td class="fragment highlight-current-bg-pop-white" data-fragment-index="3">1/16</td>
+<td class="fragment highlight-current-bg-pop-white" data-fragment-index="3">1/36</td>
+<td class="fragment highlight-current-bg-pop-white" data-fragment-index="3">1/36</td>
+<td>6/36</td>
+</tr>
+<tr>
+<th><i class="fa-solid fa-dice-five big"></i></th>
+<td>1/36</td>
+<td class="fragment highlight-current-bg-info-white" data-fragment-index="2">1/36</td>
+<td>1/36</td>
+<td class="fragment highlight-current-bg-pop-white" data-fragment-index="3">1/36</td>
+<td>1/36</td>
+<td>1/36</td>
+<td>6/36</td>
+</tr>
+<tr>
+<th><i class="fa-solid fa-dice-six big"></i></th>
+<td class="fragment highlight-current-bg-info-white" data-fragment-index="2">1/36</td>
+<td>1/36</td>
+<td>1/36</td>
+<td class="fragment highlight-current-bg-pop-white" data-fragment-index="3">1/36</td>
+<td>1/36</td>
+<td>1/36</td>
+<td>6/36</td>
+</tr>
+<tr>
+<th>$\sum$</th>
+<td>6/36</td>
+<td>6/36</td>
+<td>6/36</td>
+<td>6/36</td>
+<td>6/36</td>
+<td>6/36</td>
+<td class="info">36/36</td>
+</tr>
+</table>
+</div>
+</div>
+</div>
+</div>
+<aside class="notes">
+<p>
+      This slide shows exactly how events $A$ and $B$ relate at the level of outcomes and probability. 
+      <br/>
+<b>MATH:</b> <br/>
+      $P(A) = 6/36$: find all (i,j) whose sum is 7 — that's all cells along the “sum=7” diagonal.<br/>
+      $P(B) = 11/36$: count all pairs where at least one die is 4 (row 4 + column 4, but (4,4) only once).<br/>
+      $P(A \cap B) = 2/36$: only the two cells (3,4) and (4,3).
+    </p>
+<p>
+      We encourage students to relate intersections (AND, both events) and marginals (single events, row/column totals) directly to summing regions of the table.
+      <br/>
+      This visualization connects directly to the formal definition $P(A \cap B) = $ sum of probabilities in the shared region, and sets up conditional probability: numerator is intersection; denominator is marginal.
+    </p>
+<p>
+      Notice how answering questions about unions, intersections, and conditionals is as simple as scooping out the relevant cells and adding up their probabilities.
+    </p>
+</aside>
+</section>
+<!-- Conditional Probability -->
+<section>
+<div class="grid-wrapper">
+<div class="header">
+<h2>Conditional Probability</h2>
+</div>
+<div class="content">
+<div class="grid-generic" style="grid-template-columns:1fr;grid-auto-rows:auto;gap:1vmin;">
+<div>
+<p class="quoted big">
+            Conditional probability measures the likelihood of an event occurring, given that another event has already occurred.
+          </p>
+</div>
+<!-- Slide Content -->
+<div class="left-justify">
+<p class="fragment left-justify small" data-fragment-index="1">
+<i class="star"></i> It allows us to adjust our probability estimates based on existing information.
+          </p>
+<p class="fragment no-hang" data-fragment-index="2">
+            The probability of event \(A\) given event \(B\) is:
+            $$P(A \mid B) = \frac{P(A \cap B)}{P(B)},$$
+            where \(P(B) &gt; 0\) is the probability of event B.
+          </p>
+</div>
+<div class="framed border-accent left-justify fragment" data-fragment-index="3">
+<ul class="accent">
+<li class="emoji-target">
+              Conditional probability reflects how the probability of \(A\) changes in the context of \(B\) having happened.
+            </li>
+<li class="emoji-lightbulb">
+<span class="em">Reduction of Sample Space: The occurrence of \(B\) reduces the sample space to only those outcomes where \(B\) happens.</span>
+</li>
+
+</ul></div>
+</div>
+</div>
+</div>
+<aside class="notes">
+<p>Application:</p>
+<p>Conditional probability is fundamental in scenarios such as:</p>
+<ul>
+<li>Medical Testing: Estimating the probability of having a disease given a positive test result.</li>
+<li>Reliability Engineering: Calculating the likelihood of system failure given that a component has failed.</li>
+<li>Finance: Assessing the probability of a market event given recent economic indicators.</li>
+<li>Visual: A probability tree diagram showing how conditional probabilities are calculated or a Venn diagram highlighting the relationship between events \(A\) and \(B\).</li>
+</ul>
+</aside>
+</section>
+<!-- Conditional Probability: Highlighting conditional structure -->
+<section>
+<div class="grid-wrapper">
+<div class="header">
+<h2>Conditional Probability (Structure)</h2>
+</div>
+<div class="content">
+<div class="grid-generic" style="grid-template-columns:2fr 1fr;grid-auto-rows:auto;gap:1vmin;">
+<!-- LEFT COLUMN -->
+<div class="small no-hang left-justify" style="height:100%;">
+<p class="em small">Suppose we roll two 6-sided dice. Let:</p>
+<ul class="small">
+<li><strong>$A$</strong>: The <span class="em">sum</span> of the two dice is 7</li>
+<li><strong>$B$</strong>: The <span class="em">first die</span> shows a 4</li>
+</ul>
+<p class="fragment" data-fragment-index="0">
+            Conditional probability restricts our focus to the outcomes where $B$ is true - in this case, only row 4 of the table.
+          </p>
+<p class="fragment" data-fragment-index="1">
+            The probability of $B$ is: $P(B) = \frac{6}{36} = \frac{1}{6}$.
+          </p>
+<p class="fragment" data-fragment-index="2">
+            Within that row, only the pair <span class="success">(4,3)</span> sums to 7.
+          </p>
+<p class="fragment" data-fragment-index="3">
+            So, the probability of $A$ <span class="strong">and</span> $B$ is:
+            $P(A \cap B) = \frac{1}{36}$.
+          </p>
+<p class="fragment" data-fragment-index="5">
+            Thus, the conditional probability of $A$ given $B$ is:
+            $$P(A \mid B) = \frac{P(A \cap B)}{P(B)} = \frac{1/36}{1/6} = \frac{1}{6}$$
+          </p>
+</div>
+<!-- RIGHT COLUMN: TABLE -->
+<div class="small" style="width: 100%;height:100%;">
+<table class="full-grid-table square-grid-8x8" style="border-collapse: collapse;">
+<tr>
+<th>$\cap$</th>
+<th><i class="fa-solid fa-dice-one big"></i></th>
+<th><i class="fa-solid fa-dice-two big"></i></th>
+<th><i class="fa-solid fa-dice-three big"></i></th>
+<th><i class="fa-solid fa-dice-four big"></i></th>
+<th><i class="fa-solid fa-dice-five big"></i></th>
+<th><i class="fa-solid fa-dice-six big"></i></th>
+<th>$\sum$</th>
+</tr>
+<tr>
+<th><i class="fa-solid fa-dice-one big"></i></th>
+<td>1/36</td><td>1/36</td><td>1/36</td><td>1/36</td><td>1/36</td><td>1/36</td><td>6/36</td>
+</tr>
+<tr>
+<th><i class="fa-solid fa-dice-two big"></i></th>
+<td>1/36</td><td>1/36</td><td>1/36</td><td>1/36</td><td>1/36</td><td>1/36</td><td>6/36</td>
+</tr>
+<tr>
+<th><i class="fa-solid fa-dice-three big"></i></th>
+<td>1/36</td><td>1/36</td><td>1/36</td><td>1/36</td><td>1/36</td><td>1/36</td><td>6/36</td>
+</tr>
+<tr>
+<th><i class="fa-solid fa-dice-four big"></i></th>
+<td class="fragment highlight-current-bg-info-white" data-fragment-index="1">1/36</td>
+<td class="fragment highlight-current-bg-info-white" data-fragment-index="1">1/36</td>
+<td class="fragment highlight-current-bg-info-white" data-fragment-index="1"><span class="no-margin fragment highlight-current-bg-success-white" data-fragment-index="2">1/36</span></td>
+<td class="fragment highlight-current-bg-info-white" data-fragment-index="1">1/36</td>
+<td class="fragment highlight-current-bg-info-white" data-fragment-index="1">1/36</td>
+<td class="fragment highlight-current-bg-info-white" data-fragment-index="1">1/36</td>
+<td>6/36</td>
+</tr>
+<tr>
+<th><i class="fa-solid fa-dice-five big"></i></th>
+<td>1/36</td><td>1/36</td><td>1/36</td><td>1/36</td><td>1/36</td><td>1/36</td><td>6/36</td>
+</tr>
+<tr>
+<th><i class="fa-solid fa-dice-six big"></i></th>
+<td>1/36</td><td>1/36</td><td>1/36</td><td>1/36</td><td>1/36</td><td>1/36</td><td>6/36</td>
+</tr>
+<tr>
+<th>$\sum$</th>
+<td>6/36</td><td>6/36</td><td>6/36</td><td>6/36</td><td>6/36</td><td>6/36</td>
+<td class="info">36/36</td>
+</tr>
+</table>
+</div>
+<!-- bottom -->
+<div class="fragment bordered border-warning" data-fragment-index="7" style="grid-column:1/3;">
+<p class="left-justify small">
+            Note here $P(A \cap B)$ is smaller than in the previous example because the <span class="em info">order</span> of the events matters.
+          </p>
+</div>
+</div>
+</div>
+</div>
+<aside class="notes">
+<p>This visualization emphasizes that when we condition on one die being fixed (first die = 4), the relevant probability space shrinks from 36 to just 6.</p>
+<p>Out of those 6, only (4,3) satisfies the event "sum = 7", so $P(A \mid B) = 1/6$.</p>
+<p>This transition helps bridge the idea of joint distributions to conditional inference.</p>
+<p>All this theory is great, but what about when we have real data?</p>
+</aside>
+</section>
+<!-- </section> -->
+
+<section>
+<!-- <section> -->
+<div class="grid-wrapper">
+<div class="header">
+<h2>Empirical Probability</h2>
+</div>
+<div class="content">
+<div class="grid-generic" style="grid-template-columns:1fr;grid-auto-rows:auto;gap:1vmin;">
+<p class="quoted">
+          Relative frequency, the ratio of an event's occurrences to total trials, forms the empirical basis for calculating an event's probability.
+        </p>
+<p class="fragment" data-fragment-index="2">
+          $$
+          \text{Relative Frequency} = \frac{\text{Frequency of the event occurring}}{\text{Total number of trials}}
+          $$
+        </p>
+<div class="framed full-width fragment small" data-fragment-index="3">
+<p>
+<span class="strong">Example:</span> Consider a biomechanical experiment where a prosthetic knee is subjected to repeated stress tests. Out of 500 tests, the knee joint fails 5 times. The relative frequency of failure is calculated as:
+            $$
+            \text{Relative Frequency of Failure} = \frac{5}{500} = 0.01
+            $$
+            This means that the probability of failure in a single stress test, based on past data, is 1%.
+          </p>
+</div>
+<div class="fragment framed bg-info-dark white" data-fragment-index="4">
+<p><span class="strong">Law of Large Numbers:</span> As the number of trials increases, the relative frequency of an event gets closer to the true probability of the event.</p>
+</div>
+</div>
+</div>
+</div>
+<aside class="notes">
+<p>
+      Empirical probability is calculated based on observed data or past
+      experiences. It measures the likelihood of an event by dividing the
+      number of observed occurrences by the total number of observations.
+    </p>
+</aside>
+<!-- </section> -->
+</section>
+<section data-background-image="lib/img/combinatorics_bg.webp" id="section-title-4">
+<div class="grid-wrapper">
+<div class="section-title-content" id="section-content-4">
+<div class="section-number">
+<span class="large-number">
+                  4
+                </span>
+</div>
+<div class="headlines">
+<h2 class="r-fit-text">
+                  Combinatorics
+                </h2>
+<h3>
+                  Unlocking Infinite Possibilities
+                </h3>
+</div>
+</div>
+</div>
+<style>
+  #section-content-4.section-title-content {
+    background-color: rgba(240, 240, 240, 0.6) !important;
+    border-radius: 2rem !important;
+    box-shadow: 0 0 2rem 2rem rgba(240, 240, 240, 0.6) !important;
+  }
+</style>
+<aside class="notes">
+<p>Section Notes</p>
+</aside>
+</section> <!-- End section title -->
+<!-- Combinatorics -->
+<section>
+<div class="grid-wrapper">
+<div class="header">
+<h2>Combinatorics</h2>
+<p class="strong">The study of counting, arrangement, and combination of objects.</p>
+</div>
+<div class="content">
+<div class="grid-generic" style="grid-template-columns:2fr 2.25fr;grid-auto-rows:auto;gap:1vmin;">
+<div class="left-justify">
+<p class="quoted fragment small">In combinatorics, the Multiplication Principle states that if there are $n_1$ ways to perform one action, $n_2$ ways to perform a second action, and so forth up to $n_k$ ways to perform the $k^{th}$ action, then the total number of ways to perform all actions in sequence is $n_1 \cdot n_2 \cdot \ldots \cdot n_k$.</p>
+<ul class="smaller">
+<li class="fragment">It's crucial in fields like computer science, mathematics, and engineering, helping to solve complex problems involving discrete elements.</li>
+<li class="fragment">Combinatorics principles are used to calculate probabilities, optimize solutions, and understand the structure of complex systems.</li>
+</ul>
+</div>
+<div class="framed small bg-muted border-muted left-justify fragment" style="height:100%;">
+<p><span class="strong">Example:</span> In a biomechanical lab, three sets of components are tested: Joints ($A_1$), Sensors ($A_2$), and Actuators ($A_3$).</p>
+<p>Sets $A_1$, $A_2$, and $A_3$ contain, respectively, $n_1 = 3$, $n_2 = 4$, and $n_3 = 5$ elements.</p>
+<p>To test all possible combinations of Joints, Sensors, and Actuators, there are $$n_1 \cdot n_2 \cdot n_3 = 3 \cdot 4 \cdot 5 = 60$$ unique configurations.</p>
+</div>
+</div>
+</div>
+</div>
+<aside class="notes">
+<p>We use combinatorics to determine the size of an experiment. For example...</p>
+</aside>
+</section>
+<!-- Permutations -->
+<section>
+<div class="grid-wrapper">
+<div class="header">
+<h2>Permutations</h2>
+</div>
+<div class="content">
+<div class="grid-generic" style="grid-template-columns:1fr 1fr;grid-auto-rows:auto;gap:1vmin;">
+<div style="grid-column:1/3;height:100%">
+<p class="quoted bg-success">Permutations refer to the different ways in which a set of objects can be arranged or ordered.</p>
+</div>
+<div class="framed small bg-info-alpha-02 border-info dim fragment left-justify" data-fragment-index="2" style="height:100%;">
+<p class="fragment" data-fragment-index="2">
+<span class="strong">Example:</span> <br>
+            Consider a set of three letters $\{A, B, C\}$, 
+            the possible permutations of the <span class="muted">whole set</span> are 
+            <span class="fragment highlight-current-black" data-fragment-index="3">ABC</span>, 
+            <span class="fragment highlight-current-black" data-fragment-index="4">ACB</span>, 
+            <span class="fragment highlight-current-black" data-fragment-index="5">BAC</span>, 
+            <span class="fragment highlight-current-black" data-fragment-index="6">BCA</span>, 
+            <span class="fragment highlight-current-black" data-fragment-index="7">CAB</span>, and 
+            <span class="fragment highlight-current-black" data-fragment-index="8">CBA</span>.
+          </br></p>
+<p class="fragment" data-fragment-index="9">
+<span class="strong">Formula:</span><br> 
+            The number of permutations of $n$ objects is given by $n!$, 
+            where $n! = n \times (n-1) \times (n-2) \times \ldots \times 1$.<br>
+            So, for our example, $n! = 3! = 3\cdot 2\cdot 1 = \class{black}{6}$
+          </br></br></p>
+</div>
+<div class="framed smaller fragment left-justify bg-success-alpha-01" data-fragment-index="10" style="height:100%;">
+<p class="fragment no-hang" data-fragment-index="10">
+            For $r$ items chosen from $n$ items, the number of ordered arrangements is 
+            $\class{strong}{^n\!P_r = \frac{n!}{(n-r)!}}.$
+          </p>
+<p class="em fragment success" data-fragment-index="11">
+            You start with $n$ options for the first position, then $n - 1$ for the second, 
+            and so on, until you've chosen and arranged $r$ items.
+          </p>
+<p class="fragment" data-fragment-index="12">
+<span class="strong">Example:</span><br>
+            Suppose you have 5 unique books and want to know how many ways you can place 
+            3 of them in a row on a shelf. You calculate:
+            $$\require{cancel}\phantom{}^5\!P_3 = \frac{5!}{(5-3)!} 
+            = \frac{5 \times 4 \times 3 \times \cancel{2 \times 1}}{\cancel{2 \times 1}} = 60\text{ ways}.$$
+          </br></p>
+</div>
+<p class="fragment framed border-success" style="grid-column:1/3;">
+          In experimental design, this matters when testing all orderings of a treatment subset or when arranging sequences of variables-each ordering could lead to a different outcome.
+        </p>
+</div>
+</div>
+</div>
+</section>
+<!-- Combinations -->
+<section>
+<div class="grid-wrapper">
+<div class="header">
+<h2>Combinations</h2>
+</div>
+<div class="content">
+<div class="grid-generic" style="grid-template-columns:1fr 1fr;grid-auto-rows:auto;gap:1vmin;">
+<div style="grid-column:1/3;height:100%">
+<p class="quoted bg-info-alpha-05">
+            Combinations count the number of ways to select items from a group <em>when order doesn't matter</em>.
+          </p>
+</div>
+<!-- Left Box: Basic Combinations -->
+<div class="framed small border-info left-justify fragment" data-fragment-index="0" style="height:100%;">
+<p class="strong">Combinations:</p>
+<p>
+            All orderings of a selected group count as the same outcome.
+            <span class="fragment highlight-info" data-fragment-index="1">
+              For example, choosing A-B-C is the same as B-C-A.
+            </span>
+</p>
+<p class="fragment" data-fragment-index="2">
+            Choosing $r$ from $n$ distinct items:
+            $$^nC_r = \frac{n!}{r!(n - r)!}$$
+            <span class="strong">Example:</span> Choose 3 of 20 lab assistants: 
+            $$^{20}C_3 = \frac{20!}{3!(17)!} = 1,140$$
+          </p>
+</div>
+<!-- Right Box: Multi-Part Combinations -->
+<div class="framed smaller left-justify bg-orange-alpha-01 fragment" data-fragment-index="3" style="height:100%;">
+<p class="fragment" data-fragment-index="3">
+<span class="strong">Multiple Groups:</span> Multiply combinations for independent selections.
+          </p>
+<p class="fragment" data-fragment-index="4">
+<span class="strong">Example:</span> A lab chooses 2 chemists from 7 and 3 physicists from 9.
+          </p>
+<p class="fragment" data-fragment-index="5">
+            $$^{7}C_2 = 21 \quad\text{and}\quad ^9C_3 = 84$$
+          </p>
+<p class="fragment" data-fragment-index="6">
+            Total combinations: $21 \times 84 = 1,764$
+          </p>
+</div>
+<!-- Footer -->
+<p class="framed border-success fragment" data-fragment-index="7" style="grid-column:1/3;">
+          Combinations are key in sampling, grouping, and hypothesis testing where order is irrelevant.
+        </p>
+</div>
+</div>
+</div>
+</section>
+<section>
+<!-- Wrap-up -->
+<!-- Slide 1: Key Takeaways – Concepts and Foundations -->
+<div class="grid-wrapper">
+<div class="header">
+<h2>Lecture 02: Key Takeaways</h2>
+<p class="strong">Probability as the Foundation of Statistics</p>
+</div>
+<div class="content">
+<div class="framed border-info">
+<h3 class="u fragment" data-fragment-index="0">Core Foundations</h3>
+<div class="grid-generic smaller" style="grid-template-columns:1fr 1fr;grid-auto-rows:auto;gap:1vmin;">
+<ul class="fragment left-justify" data-fragment-index="1">
+<li><span class="strong">Probability:</span> Quantifies uncertainty (0 to 1)</li>
+<li><span class="strong">Sample Space ($S$):</span> All possible outcomes</li>
+<li><span class="strong">Events:</span> Subsets of the sample space</li>
+<li><span class="strong">Approaches:</span> Frequentist vs. Bayesian</li>
+<li><span class="strong">Interpretations:</span> Classical, Empirical, Subjective</li>
+</ul>
+<ul class="fragment left-justify" data-fragment-index="2">
+<li><span class="strong">Set Operations:</span> Union ($\cup$), Intersection ($\cap$), Complement</li>
+<li><span class="strong">Venn Diagrams:</span> Visual representation of events</li>
+<li><span class="strong">Event Types:</span> Mutually exclusive, Independent, Dependent</li>
+</ul>
+</div>
+</div>
+<div class="framed border-success" style="margin-top:2vmin;">
+<h3 class="u fragment" data-fragment-index="3">Essential Probability Rules</h3>
+<div class="grid-generic smaller" style="grid-template-columns:1fr 1fr;grid-auto-rows:auto;gap:1vmin;">
+<div class="fragment left-justify" data-fragment-index="4">
+<p class="strong">Addition Rules:</p>
+<ul>
+<li>Mutually Exclusive: $P(A \cup B) = P(A) + P(B)$</li>
+<li>General: $P(A \cup B) = P(A) + P(B) - P(A \cap B)$</li>
+</ul>
+</div>
+<div class="fragment left-justify" data-fragment-index="5">
+<p class="strong">Multiplication Rules:</p>
+<ul>
+<li>Independent: $P(A \cap B) = P(A) \times P(B)$</li>
+<li>Dependent: $P(A \cap B) = P(A) \times P(B|A)$</li>
+</ul>
+</div>
+<div class="fragment left-justify" data-fragment-index="6" style="grid-column:1/3;">
+<p class="strong">Conditional Probability:</p>
+<p>$P(A|B) = \frac{P(A \cap B)}{P(B)}$ — How probability changes given new information</p>
+</div>
+</div>
+</div>
+</div>
+</div>
+<aside class="notes">
+<p>This slide summarizes the core building blocks and major probability rules introduced in the lecture, emphasizing foundational vocabulary and tools.</p>
+<p>Encourage students to recognize these as the essential "language" of statistics.</p>
+</aside>
+</section>
+<!-- Slide 2: Key Takeaways – Counting Principles -->
+<section>
+<div class="grid-wrapper">
+<div class="header">
+<h2>Combinatorics &amp; Counting Principles</h2>
+<p class="strong">How Many Ways? The Mathematics of Arrangement &amp; Selection</p>
+</div>
+<div class="content">
+<div class="framed border-warning">
+<h3 class="u fragment" data-fragment-index="0">Counting Principles</h3>
+<div class="grid-generic smaller" style="grid-template-columns:1fr 1fr;grid-auto-rows:auto;gap:1vmin;">
+<div class="fragment left-justify" data-fragment-index="1">
+<p class="strong">Multiplication Principle:</p>
+<p>$n_1 \times n_2 \times \ldots \times n_k$ ways to perform $k$ actions in sequence</p>
+</div>
+<div class="fragment left-justify" data-fragment-index="2">
+<p class="strong">Permutations (Order Matters):</p>
+<p>$^nP_r = \frac{n!}{(n-r)!}$ — Arrangements of $r$ items from $n$</p>
+</div>
+<div class="fragment left-justify" data-fragment-index="3" style="grid-column:1/3;">
+<p class="strong">Combinations (Order Doesn't Matter):</p>
+<p>$^nC_r = \frac{n!}{r!(n-r)!}$ — Selections of $r$ items from $n$</p>
+</div>
+</div>
+</div>
+</div>
+</div>
+<aside class="notes">
+<p>This slide covers the key combinatoric tools: the multiplication principle, permutations, and combinations.</p>
+<p>Reiterate how crucial these are for calculating probabilities in engineering/science problems.</p>
+</aside>
+</section>
+<!-- Slide 3: Key Takeaways – Looking Ahead -->
+<section>
+<div class="grid-wrapper">
+<div class="header">
+<h2>Looking Ahead: Probability Distributions</h2>
+<p class="strong">Where the Math Meets Real-World Data</p>
+</div>
+<div class="content">
+<div class="framed border-accent bg-info-alpha-02">
+<h3 class="u fragment" data-fragment-index="0">What Comes Next?</h3>
+<p class="fragment left-justify" data-fragment-index="1">
+          The concepts we've covered are the building blocks for <span class="strong">probability distributions</span><br/>
+          — which describe how probabilities are assigned to different possible outcomes. In the next lectures, we'll explore:
+        </p>
+<ul class="fragment left-justify smaller" data-fragment-index="2">
+<li><span class="strong">Discrete Distributions:</span> Binomial, Poisson — for countable outcomes</li>
+<li><span class="strong">Continuous Distributions:</span> Normal, Exponential — for measurable quantities</li>
+<li><span class="strong">Probability Intervals:</span> $P(X \geq x)$, $P(a \leq X \leq b)$ — quantifying ranges of outcomes</li>
+<li><span class="strong">Distributions of Data:</span> How observed data relates to theoretical probability models</li>
+</ul>
+<p class="fragment sided-bg-success" data-fragment-index="3">
+<span class="strong">Key Insight:</span> Probability provides the mathematical framework for understanding uncertainty,
+          variability, and making informed decisions in engineering contexts.
+        </p>
+</div>
+</div>
+</div>
+<aside class="notes">
+<p>This slide transitions to future lectures: statistics are built on probability; distributions are how we bring this to practical analysis.</p>
+<p>Point students to the homework to practice, and remind them that all future topics build on these concepts.</p>
+</aside>
+</section>
+</div>
+<footer class="main-footer">
+<span>
+          Lecture 02
+        </span>
+<span style="text-align:center;">
+</span>
+<span style="text-align:right;">
+<a href="https:\\khrisgriffis.com" rel="noopener noreferrer" target="_blank">Khris Griffis ©2026</a>
+</span>
+</footer>
+</div>
+<script src="./src/reveal.js">
+</script>
+<script src="./src/plugin/notes/notes.js">
+</script>
+<script src="./src/plugin/highlight/highlight.js">
+</script>
+<script src="./src/plugin/math/math.js">
+</script>
+<script src="./src/plugin/reveal-splash/reveal-splash.js">
+</script>
+<script src="./src/plugin/vizzy-reveal/vizzy.js">
+</script>
+<script>
+      Reveal.initialize({
+              autoSlide: 0,
+              center: true,
+              controls: true,
+              controlsBackArrows: "faded",
+              controlsLayout: "bottom-right",
+              display: "block",
+              fragments: true,
+              fragmentInURL: true,
+              hash: true,
+              hideCursorTime: 5000,
+              keyboard: true,
+              mobileViewDistance: 3,
+              mouseWheel: false,
+              navigationMode: "linear",
+              overview: true,
+              pdfMaxPagesPerSlide: 1,
+              pdfSeparateFragments: false,
+              preloadIframes: null,
+              progress: false,
+              showNotes: false,
+              showSlideNumber: "print",
+              sortFragmentsOnSync: true,
+              touch: true,
+              transition: "fade",
+              transitionSpeed: "default",
+              viewDistance: 3,
+              backgroundTransition: "fade",
+              controlsTutorial: false,
+              embedded: false,
+              help: true,
+              hideInactiveCursor: true,
+              history: false,
+              loop: false,
+              previewLinks: false,
+              rtl: false,
+              shuffle: false,
+              slideNumber: false,
+              width: 1920,
+              height: 1080,
+              margin: 0.081,
+              minScale: 0.08,
+              maxScale: 1.67,
+              mathjax4: {
+                mathjax: "./src/plugin/mathjax/tex-chtml.js",
+                loader: {
+                  load: [
+                    "[tex]/html",
+                  ],
+                },
+                tex: {
+                  packages: {
+                    '[+]': [
+                      "html",
+                    ],
+                  },
+                  inlineMath: [
+                    ["$", "$"],
+                    ["\\(", "\\)"],
+                  ],
+                  displayMath: [
+                    ["$$", "$$"],
+                    ["\\[", "\\]"],
+                  ],
+                  processEscapes: true,
+                  processEnvironments: true,
+                  processRefs: true,
+                },
+                options: {
+                  skipHtmlTags: [
+                    "script",
+                    "noscript",
+                    "style",
+                    "textarea",
+                    "pre",
+                  ],
+                  enableMenu: true,
+                  menuOptions: {
+                    settings: {
+                      enrich: false,
+                      speech: false,
+                      braille: false,
+                      subtitles: false,
+                      inTabOrder: false,
+                      assistiveMml: false,
+                      showTex: true,
+                      semantics: true,
+                    },
+                    annotationTypes: {
+                      TeX: [
+                        "TeX",
+                        "LaTeX",
+                        "application/x-tex",
+                      ],
+                    },
+                  },
+                },
+                chtml: {
+                  scale: 0.8,
+                  minScale: 0.4,
+                },
+                Safe: {
+                  sizeMin: 0.4,
+                  sizeMax: 1.25,
+                },
+                output: {
+                  linebreaks: {
+                    inline: true,
+                    width: "100%",
+                    lineleading: 0.2,
+                    LinebreakVisitor: null,
+                  },
+                },
+              },
+              notes: {
+
+              },
+              highlight: {
+
+              },
+              vizzy: {
+                autoRunTransitions: true,
+                autoTransitionDelay: 100,
+                devMode: false,
+                onSlideChangedDelay: 0,
+              },
+              splash: {
+                splashImage: "lib/img/ME3040_splash.png",
+                text: "Welcome to ME3040!",
+                minimumDisplay: 2,
+              },
+            plugins: [RevealNotes, RevealHighlight, RevealMath.MathJax4, Splash, Vizzy]
+            });
+    </script>
+</body>
+</html>

@@ -1,0 +1,388 @@
+<!DOCTYPE html>
+<body>
+  <style>
+    * {
+      -webkit-touch-callout: none; /* iOS Safari */
+      -webkit-user-select: none; /* Safari */
+      -khtml-user-select: none; /* Konqueror HTML */
+      -moz-user-select: none; /* Old versions of Firefox */
+      -ms-user-select: none; /* Internet Explorer/Edge */
+      user-select: none; /* Non-prefixed version, currently
+                              supported by Chrome, Edge, Opera and Firefox */
+    }
+    label {
+      font-family: Raleway;
+      font-size: 20;
+    }
+
+    input[type="range"] {
+      -webkit-appearance: none;
+    }
+    input[type="range"]::-webkit-slider-runnable-track {
+      height: 5px;
+      background: #ddd;
+      border: none;
+      border-radius: 3px;
+    }
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      border: none;
+      height: 16px;
+      width: 16px;
+      border-radius: 50%;
+      background: #fbc15e;
+      margin-top: -4px;
+    }
+    input[type="range"]:focus {
+      outline: none;
+    }
+    input[type="range"]:focus::-webkit-slider-runnable-track {
+      background: #ccc;
+    }
+    input[type="range"] {
+      width: 10em;
+    }
+
+    #params {
+      position: absolute;
+      left: 40px;
+      top: 10px;
+      width: 90vw;
+      font-size: 20px;
+      font-family: Raleway;
+      margin-bottom: 10px;
+    }
+
+    /* Increase font sizes for axis labels and tick labels */
+    .axis text {
+      font-size: 14px !important;
+      font-family: Raleway;
+    }
+    
+    .axis-label {
+      font-size: 18px !important;
+      font-family: Raleway;
+      font-weight: bold;
+    }
+  </style>
+
+  <div id="params">
+    <div>
+      <label>Bandwidth (h):</label>
+      <input type="range" min="0.01" max="2" step="0.01" id="bandwidth" value="0.5" />
+      <label id="bandwidth-value">0.50</label>
+    </div>
+    <div style="margin-top: 10px;">
+      <label>Number of Data Points:</label>
+      <input type="range" min="5" max="1000" step="25" id="datapoints" value="505" />
+      <label id="datapoints-value">1000</label>
+      <label style="margin-left: 20px;">Point Radius:</label>
+      <input type="number" min="2" max="20" step="1" id="rugradius" value="4" style="width: 60px; margin-left: 5px;" />
+    </div>
+  </div>
+
+  <svg></svg>
+
+  <script src="js/d3.v7.8.5.js"></script>
+  <script src="js/fastkde/fast-kde.min.js"></script>
+  <script>
+    const colors = {
+      info: "#00BFFF",
+      danger: "#fb4c52",
+      warning: "#FBC15E",
+      orange: "#FF8B22",
+    };
+
+    // Constants
+    let RUG_RADIUS = 4;  // Changed from const to let so it can be updated
+
+    // Get the full width of the document
+    const documentWidth = Math.max(1, (window.innerWidth || document.documentElement.clientWidth || document.body.clientWidth) - 20);
+    
+    const margin = {
+        left: 50,
+        right: 30,
+        top: 60,
+        bottom: 80,  // Increased from 60 to 80 to accommodate rug plot
+      },
+      fullWidth = documentWidth,
+      fullHeight = 750,
+      width = fullWidth - margin.left - margin.right,
+      height = fullHeight - margin.top - margin.bottom;
+
+    // full SVG
+    const svg = d3
+      .select("svg")
+      .attr("width", fullWidth)
+      .attr("height", fullHeight);
+
+    // Scales
+    const xScale = d3.scaleLinear().range([0, width]);
+    const yScale = d3.scaleLinear().range([height, 0]);
+
+    // Axes
+    const xAxis = d3.axisBottom(xScale);
+    const yAxis = d3.axisLeft(yScale);
+
+    // Main chart group
+    const g = svg
+      .append("g")
+      .attr("transform", `translate(${margin.left}, ${margin.top})`);
+
+    // Add axes
+    g.append("g")
+      .attr("class", "axis xaxis")
+      .attr("transform", `translate(0, ${height})`)
+      .call(xAxis);
+
+    g.append("g")
+      .attr("class", "axis yaxis")
+      .call(yAxis);
+
+    // Add axis labels
+    g.append("text")
+      .attr("class", "axis-label")
+      .attr("x", width / 2)
+      .attr("y", height + 35)
+      .attr("text-anchor", "middle")
+      .style("fill", "black")
+      .text("Values");
+
+    g.append("text")
+      .attr("class", "axis-label")
+      .attr("transform", "rotate(-90)")
+      .attr("y", 0 - margin.left)
+      .attr("x", 0 - height / 2)
+      .attr("dy", "1em")
+      .style("text-anchor", "middle")
+      .style("fill", "black")
+      .text("Density");
+
+    // Generate random normal data
+    function generateNormalData(n = 1000, mean = 0, std = 1) {
+      const data = [];
+      for (let i = 0; i < n; i++) {
+        // Box-Muller transform for normal distribution
+        const u1 = Math.random();
+        const u2 = Math.random();
+        const z0 = Math.sqrt(-2.0 * Math.log(u1)) * Math.cos(2.0 * Math.PI * u2);
+        data.push(mean + std * z0);
+      }
+      return data;
+    }
+
+    // Create histogram bins
+    function createHistogram(data, numBins = 14) {
+      const extent = d3.extent(data);
+      const binWidth = (extent[1] - extent[0]) / numBins;
+      
+      // Ensure we include the rightmost edge by extending the domain slightly
+      const histogram = d3.histogram()
+        .domain([extent[0], extent[1] + binWidth * 0.001])  // Small extension to include rightmost edge
+        .thresholds(d3.range(extent[0], extent[1] + binWidth, binWidth));
+      
+      return histogram(data);
+    }
+
+    // Draw histogram
+    function drawHistogram(bins) {
+      // Extend the domain to ensure all bins are visible
+      const dataExtent = d3.extent(bins, d => d.x0);
+      const binWidth = bins[0] ? bins[0].x1 - bins[0].x0 : 0;
+      
+      // Extend domain by 2 bin widths on each side
+      const extendedDomain = [
+        dataExtent[0] - 2 * binWidth,
+        dataExtent[1] + 2 * binWidth
+      ];
+      
+      // Update scales with extended domain
+      xScale.domain(extendedDomain);
+      yScale.domain([0, d3.max(bins, d => d.length)]);
+
+      // Update axes
+      g.select(".xaxis").call(xAxis);
+      g.select(".yaxis").call(yAxis);
+
+      // Remove existing histogram
+      g.selectAll(".histogram-bar").remove();
+
+      // Draw histogram bars
+      g.selectAll(".histogram-bar")
+        .data(bins)
+        .enter()
+        .append("rect")
+        .attr("class", "histogram-bar")
+        .attr("x", d => xScale(d.x0))
+        .attr("y", d => yScale(d.length))
+        .attr("width", d => Math.max(0, xScale(d.x1) - xScale(d.x0)))
+        .attr("height", d => height - yScale(d.length))
+        .attr("fill", colors.info)
+        .attr("stroke", "white")
+        .attr("stroke-width", 1);
+    }
+
+    // Draw KDE curve
+    function drawKDE(data, bandwidth) {
+      // Remove existing KDE line
+      g.selectAll(".kde-line").remove();
+
+      try {
+        // Use fast-kde library with fixed high resolution
+        const kde = fastKde.density1d(data, { 
+          bandwidth: bandwidth,
+          bins: 1024,  // Always use high resolution
+          extent: xScale.domain()  // Use the same extent as the histogram
+        });
+        const kdePoints = Array.from(kde);
+        
+        // Scale KDE values to match histogram scale
+        const maxHist = d3.max(createHistogram(data), d => d.length);
+        const maxKDE = d3.max(kdePoints, d => d.y);
+        const scaleFactor = maxHist / maxKDE;
+
+        // Create line generator
+        const line = d3.line()
+          .x(d => xScale(d.x))
+          .y(d => yScale(d.y * scaleFactor));
+
+        // Draw KDE line
+        g.append("path")
+          .attr("class", "kde-line")
+          .attr("d", line(kdePoints))
+          .attr("fill", "none")
+          .attr("stroke", "black")
+          .attr("stroke-width", 3);
+      } catch (error) {
+        console.error("Error drawing KDE:", error);
+        // Fallback: simple KDE implementation with more points
+        drawSimpleKDE(data, bandwidth);
+      }
+    }
+
+    // Simple KDE fallback implementation
+    function drawSimpleKDE(data, bandwidth) {
+      // Always use high resolution regardless of data points
+      const xRange = d3.range(xScale.domain()[0], xScale.domain()[1], 0.001);
+      const kdePoints = xRange.map(x => {
+        let sum = 0;
+        data.forEach(d => {
+          sum += Math.exp(-0.5 * Math.pow((x - d) / bandwidth, 2));
+        });
+        return { x: x, y: sum / (data.length * bandwidth * Math.sqrt(2 * Math.PI)) };
+      });
+
+      // Scale to match histogram
+      const maxHist = d3.max(createHistogram(data), d => d.length);
+      const maxKDE = d3.max(kdePoints, d => d.y);
+      const scaleFactor = maxHist / maxKDE;
+
+      const line = d3.line()
+        .x(d => xScale(d.x))
+        .y(d => yScale(d.y * scaleFactor));
+
+      g.append("path")
+        .attr("class", "kde-line")
+        .attr("d", line(kdePoints))
+        .attr("fill", "none")
+        .attr("stroke", "black")
+        .attr("stroke-width", 3);
+    }
+
+    // Draw rug plot
+    function drawRugPlot(data) {
+      // Remove existing rug plot
+      g.selectAll(".rug-point").remove();
+
+      // Get current rug radius from input
+      RUG_RADIUS = parseInt(d3.select("#rugradius").property("value"));
+
+      // Position rug circles in the gap between x-axis and bottom margin
+      const rugY = yScale(0) - RUG_RADIUS;  // Position rug plot at y=0
+
+      // Draw rug points
+      g.selectAll(".rug-point")
+        .data(data)
+        .enter()
+        .append("circle")
+        .attr("class", "rug-point")
+        .attr("cx", d => xScale(d))
+        .attr("cy", rugY)
+        .attr("r", RUG_RADIUS)
+        .attr("fill", "black")
+        .attr("opacity", 0.3);
+    }
+
+    // Update visualization
+    function updateVisualization() {
+      const numPoints = parseInt(d3.select("#datapoints").property("value"));
+      const bandwidth = parseFloat(d3.select("#bandwidth").property("value"));
+      
+      // Generate new data
+      data = generateNormalData(numPoints, 0, 1);
+      
+      // Create histogram bins
+      bins = createHistogram(data, 14);
+      
+      // Draw histogram
+      drawHistogram(bins);
+      
+      // Draw KDE
+      drawKDE(data, bandwidth);
+      
+      // Draw rug plot
+      drawRugPlot(data);
+    }
+
+    // Initialize visualization
+    let data, bins;
+    
+    function initialize() {
+      // Get initial values from the sliders
+      const initialDataPoints = parseInt(d3.select("#datapoints").property("value"));
+      const initialBandwidth = parseFloat(d3.select("#bandwidth").property("value"));
+      
+      // Update the label to match the actual value
+      d3.select("#datapoints-value").text(initialDataPoints);
+      d3.select("#bandwidth-value").text(initialBandwidth.toFixed(2));
+      
+      // Generate random normal data with the correct number of points
+      data = generateNormalData(initialDataPoints, 0, 1);
+      
+      // Create histogram bins
+      bins = createHistogram(data, 14);
+      
+      // Draw initial histogram
+      drawHistogram(bins);
+      
+      // Draw initial KDE
+      drawKDE(data, initialBandwidth);
+      
+      // Draw initial rug plot
+      drawRugPlot(data);
+    }
+
+    // Initialize when page loads
+    initialize();
+
+    // Handle bandwidth slider changes
+    d3.select("#bandwidth").on("input", function() {
+      const bandwidth = parseFloat(this.value);
+      d3.select("#bandwidth-value").text(bandwidth.toFixed(2));
+      drawKDE(data, bandwidth);
+    });
+
+    // Handle data points slider changes
+    d3.select("#datapoints").on("input", function() {
+      const numPoints = parseInt(this.value);
+      d3.select("#datapoints-value").text(numPoints);
+      updateVisualization();
+    });
+
+    // Handle rug radius input changes
+    d3.select("#rugradius").on("input", function() {
+      // Only redraw the rug plot, not the entire visualization
+      drawRugPlot(data);
+    });
+  </script>
+</body>

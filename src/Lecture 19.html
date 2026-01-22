@@ -1,0 +1,1941 @@
+<!DOCTYPE html>
+
+<html lang="en-US">
+<head>
+<meta charset="utf-8"/>
+<meta content="notranslate" name="google"/>
+<meta content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" name="viewport"/>
+<title>
+      Lecture 19 - Extended Linear Models Introduction To ANOVA
+    </title>
+<link href="lib\favicon.png" rel="icon" type="image/x-icon"/>
+<link href="./src/css/reset.css" rel="stylesheet"/>
+<link href="./src/css/reveal.css" rel="stylesheet"/>
+<link href="./src/css/revealpack.css" rel="stylesheet"/>
+<link href="./src/theme/drG.css" id="theme" rel="stylesheet"/>
+<!-- highlight.js theme -->
+<link href="./src/theme/magula.css" id="highlight-theme" rel="stylesheet"/>
+<!-- Custom CSS -->
+<!-- Custom Scripts -->
+<!-- Print PDF and Show logic -->
+<script>
+      const params = window.location.search.replace('?', '').split('+');
+            const hasPrintPDF = params.includes('print-pdf');
+            const hasShow = params.includes('show');
+
+            const link = document.createElement('link');
+            link.rel = 'stylesheet';
+            link.type = 'text/css';
+            link.href = hasPrintPDF ? './src/css/print/pdf.css' : './src/css/print/paper.css';
+            document.head.appendChild(link);
+
+            if (hasPrintPDF && hasShow) {
+                const style = document.createElement('style');
+                style.innerHTML = `
+                    html.print-pdf .reveal .slides .pdf-page section .print-invisible,
+                    html.reveal-print .reveal .slides .pdf-page section .print-invisible {
+                        visibility: visible !important;
+                        display: block !important;
+                    }
+                `;
+                document.head.appendChild(style);
+            }
+    </script>
+<!-- Deck CSS Injections -->
+<!-- Deck Script Injections -->
+<!-- Deck Raw Injections -->
+</head>
+<body>
+<div class="reveal">
+<div class="slides">
+<section data-background-image="lib/img/multigroup_3.png" id="deck-title-slide">
+<div class="title-slide background">
+<div class="headline">
+<h2 class="r-fit-text">
+                Lecture 19 - Extended Linear Models
+              </h2>
+<h3>
+                Introduction To ANOVA
+              </h3>
+</div>
+<div class="sub-header">
+<p class="by">
+                Khris Griffis, Ph.D.
+              </p>
+</div>
+<div class="byline">
+<p class="byinfo">
+                CSULA: ME3040
+              </p>
+</div>
+</div>
+</section>
+<section>
+<div class="grid-wrapper">
+<div class="header">
+<h2>Today's Objectives</h2>
+</div>
+<div class="content">
+<div class="grid-generic full-width left-justify big" style="grid-template-columns: 1fr; grid-auto-rows: auto; row-gap: 5vmin">
+<div class="border-bottom fragment" data-fragment-index="1">
+<p><i class="target"></i> Perform hypothesis testing for regression coefficients using t-statistics and confidence intervals</p>
+</div>
+<div class="border-bottom fragment" data-fragment-index="2">
+<p><i class="target"></i> Interpret coefficients in multiple linear regression models with multiple predictors</p>
+</div>
+<div class="border-bottom fragment" data-fragment-index="3">
+<p><i class="target"></i> Identify and address multicollinearity using VIF and other diagnostic methods</p>
+</div>
+<div class="border-bottom fragment" data-fragment-index="4">
+<p><i class="target"></i> Distinguish between-group and within-group variability for categorical predictors</p>
+</div>
+<div class="border-bottom fragment" data-fragment-index="5">
+<p><i class="target"></i> Calculate and interpret the F-statistic for Analysis of Variance (ANOVA)</p>
+</div>
+<div class="border-bottom fragment" data-fragment-index="6">
+<p><i class="target"></i> Apply ANOVA to test differences in means across multiple groups</p>
+</div>
+</div>
+</div>
+</div>
+<!-- </section> -->
+</section>
+<section data-background-image="lib/img/bg-mice-ci.webp" id="section-title-1">
+<div class="grid-wrapper">
+<div class="section-title-content" id="section-content-1">
+<div class="section-number">
+<span class="large-number">
+                  1
+                </span>
+</div>
+<div class="headlines">
+<h2 class="r-fit-text">
+                  Exam 2
+                </h2>
+<h3>
+                  Breakdown &amp; Review
+                </h3>
+</div>
+</div>
+</div>
+<style>
+  #section-content-1.section-title-content {
+    background-color: rgba(240, 240, 240, 0.6) !important;
+    border-radius: 2rem !important;
+    box-shadow: 0 0 2rem 2rem rgba(240, 240, 240, 0.6) !important;
+  }
+</style>
+<aside class="notes">
+<p>Section Notes</p>
+</aside>
+</section> <!-- End section title -->
+<!-- Exam 1 Summary -->
+<section>
+<div class="grid-wrapper">
+<div class="header">
+<h2>Exam 1 Summary</h2>
+</div>
+<div class="content">
+<div class="grid-generic" style="grid-template-columns:1fr 1fr;grid-auto-rows:auto;gap:1vmin;">
+<div style="width: 100%; min-width: 0;">
+<div class="tiny" style="width: 100%; min-width: 0; box-sizing: border-box; line-height:1.75; background: #f8fafd; border-radius: 1.1em; padding: 1.2em 1.5em 1.2em 1.2em; border: 1px solid #e3e8ee; box-shadow:0 4px 16px 0 rgba(180,192,220,0.07);">
+<div style="margin-bottom: 0.6em;">
+<strong style="font-size:1.05em; letter-spacing:0.02em;">Five Number Summary</strong>
+<div style="display: flex; justify-content: center; width: 100%;">
+<table style="width:100%; background:transparent; margin: 0.4em 0 0.8em 0; table-layout: fixed;">
+<tr>
+<td style="padding:0.15em 0.7em 0.15em 0; font-weight:450; color:#4477bd; white-space:nowrap;">Min:</td>
+<td><span class="em">68.00</span></td>
+<td style="padding-left:1.2em; font-weight:450; color:#4477bd; white-space:nowrap;">Q1:</td>
+<td><span class="em">82.00</span></td>
+<td style="padding-left:1.2em; font-weight:450; color:#4477bd; white-space:nowrap;">Q3:</td>
+<td><span class="em">97.00</span></td>
+<td style="padding-left:1.2em; font-weight:450; color:#4477bd; white-space:nowrap;">Max:</td>
+<td><span class="em">118.00</span></td>
+</tr>
+</table>
+</div>
+</div>
+<div style="margin-bottom:0.3em;">
+<strong>Mean:</strong>
+<span class="em" style="font-size:1.08em;">90.76</span>
+<span style="color:#778; font-size:90%; margin-left:1em;">(95% BCa CI: <span class="em" style="font-size:1em;">[86.21, 95.36]</span>)</span>
+</div>
+<div style="margin-bottom:0.3em;">
+<strong>Median:</strong>
+<span class="em">90.00</span>
+<span style="color:#778; font-size:90%; margin-left:1em;">(95% BCa CI: <span class="em">[81.00, 91.00]</span>)</span>
+</div>
+<div style="margin-bottom:0.3em;">
+<strong>IQR (Q3 − Q1):</strong> <span class="em">15.00</span>
+</div>
+<div style="margin-bottom:0.3em;">
+<strong>Outliers:</strong>
+<span class="em" style="color:#54a46a;">none</span>
+</div>
+</div>
+</div>
+<div>
+<img alt="Exam 2 Scores" src="lib/img/exam/Exam1_Graded_DotPlot.png" width="100%"/>
+</div>
+</div>
+</div>
+</div>
+<aside class="notes">
+<p>Exam 1, after grading, had the summary statistics shown here.</p>
+</aside>
+</section>
+<!-- Exam 2 Summary -->
+<section>
+<div class="grid-wrapper">
+<div class="header">
+<h2>Exam 2 Summary</h2>
+</div>
+<div class="content">
+<div class="grid-generic" style="grid-template-columns:1fr 1fr;grid-auto-rows:auto;gap:1vmin;">
+<div>
+<img alt="Exam 2 Scores" src="lib/img/exam/Exam2_Graded_BoxPlot.png" width="100%"/>
+</div>
+<div style="width: 100%; min-width: 0;">
+<div class="tiny" style="width: 100%; min-width: 0; box-sizing: border-box; line-height:1.75; background: #f8fafd; border-radius: 1.1em; padding: 1.2em 1.5em 1.2em 1.2em; border: 1px solid #e3e8ee; box-shadow:0 4px 16px 0 rgba(180,192,220,0.07);">
+<div style="margin-bottom: 0.6em;">
+<strong style="font-size:1.05em; letter-spacing:0.02em;">Five Number Summary</strong>
+<div style="display: flex; justify-content: center; width: 100%;">
+<table style="width:100%; background:transparent; margin: 0.4em 0 0.8em 0; table-layout: fixed;">
+<tr>
+<td style="padding:0.15em 0.7em 0.15em 0; font-weight:450; color:#4477bd; white-space:nowrap;">Min:</td>
+<td><span class="em">61.00</span></td>
+<td style="padding-left:1.2em; font-weight:450; color:#4477bd; white-space:nowrap;">Q1:</td>
+<td><span class="em">86.00</span></td>
+<td style="padding-left:1.2em; font-weight:450; color:#4477bd; white-space:nowrap;">Q3:</td>
+<td><span class="em">112.00</span></td>
+<td style="padding-left:1.2em; font-weight:450; color:#4477bd; white-space:nowrap;">Max:</td>
+<td><span class="em">129.00</span></td>
+</tr>
+</table>
+</div>
+</div>
+<div style="margin-bottom:0.3em;">
+<strong>Mean:</strong>
+<span class="em" style="font-size:1.08em;">98.17</span>
+<span style="color:#778; font-size:90%; margin-left:1em;">(95% BCa CI: <span class="em" style="font-size:1em;">[91.80, 104.17]</span>)</span>
+</div>
+<div style="margin-bottom:0.3em;">
+<strong>Median:</strong>
+<span class="em">100.50</span>
+<span style="color:#778; font-size:90%; margin-left:1em;">(95% BCa CI: <span class="em">[89.00, 104.50]</span>)</span>
+</div>
+<div style="margin-bottom:0.3em;">
+<strong>IQR (Q3 − Q1):</strong> <span class="em">26.00</span>
+</div>
+<div style="margin-bottom:0.3em;">
+<strong>Outliers:</strong>
+<span class="em" style="color:#54a46a;">none</span>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+<aside class="notes">
+<p>Exam 2, after all grading was completed, had the summary statistics shown here.</p>
+</aside>
+</section>
+<!-- Exam 2 Summary -->
+<section>
+<div class="grid-wrapper">
+<div class="header">
+<h2>Exam 2 Breakdown</h2>
+</div>
+<div class="content">
+<div class="grid-generic" style="grid-template-columns:2fr 1fr;grid-auto-rows:auto;gap:1vmin;">
+<div class="no-hang" style="width: 100%; min-width: 0;">
+<div class="tiny" style="width: 100%; min-width: 0; box-sizing: border-box; line-height:1.5; background: #f8fafd; border-radius: 1.1em; padding: 0.85em 1em 0.85em 0.92em; border: 1px solid #e3e8ee; box-shadow:0 4px 16px 0 rgba(180,192,220,0.07);">
+<!-- Paper -->
+<div style="margin-bottom:0.7em;">
+<strong style="font-size:1.06em; letter-spacing:0.01em;">Exam 2 (Paper): 0-26</strong>
+<div style="margin-bottom:0.28em;">
+<strong style="font-size:1.02em; letter-spacing:0.01em;">Five Number Summary</strong>
+<div style="display: flex; justify-content: center; width: 100%;">
+<table style="width:100%;background:transparent;margin:0.18em 0 0.4em 0;table-layout:fixed;">
+<tr>
+<td style="padding:0.1em 0.5em 0.1em 0; font-weight:450; color:#4477bd; white-space:nowrap;">Min:</td>
+<td><span class="em">5.00</span></td>
+<td style="padding-left:1.1em; font-weight:450; color:#4477bd; white-space:nowrap;">Q1:</td>
+<td><span class="em">15.50</span></td>
+<td style="padding-left:1.1em; font-weight:450; color:#4477bd; white-space:nowrap;">Q3:</td>
+<td><span class="em">22.50</span></td>
+<td style="padding-left:1.1em; font-weight:450; color:#4477bd; white-space:nowrap;">Max:</td>
+<td><span class="em">26.00</span></td>
+</tr>
+</table>
+</div>
+</div>
+<div style="margin-bottom:0.19em;">
+<strong>Mean:</strong>
+<span class="em" style="font-size:1.03em;">18.17</span>
+<span style="color:#778; font-size:89%; margin-left:1em;">(95% CI: <span class="em">[15.75, 20.07]</span>)</span>
+</div>
+<div style="margin-bottom:0.19em;">
+<strong>Median:</strong>
+<span class="em">19.50</span>
+<span style="color:#778; font-size:89%; margin-left:1em;">(95% CI: <span class="em">[17.50, 20.00]</span>)</span>
+</div>
+<div style="margin-bottom:0.19em;">
+<strong>IQR (Q3 − Q1):</strong>
+<span class="em">7.00</span>
+</div>
+<div style="margin-bottom:0;">
+<strong>Outliers:</strong>
+<span class="em" style="color:#54a46a;">none</span>
+</div>
+</div>
+<!-- Online -->
+<div>
+<strong style="font-size:1.06em; letter-spacing:0.01em;">Exam 2 (Online/Canvas): 0-18</strong>
+<div style="margin-bottom:0.28em;">
+<strong style="font-size:1.02em; letter-spacing:0.01em;">Five Number Summary</strong>
+<div style="display: flex; justify-content: center; width: 100%;">
+<table style="width:100%;background:transparent;margin:0.18em 0 0.4em 0;table-layout:fixed;">
+<tr>
+<td style="padding:0.1em 0.5em 0.1em 0; font-weight:450; color:#4477bd; white-space:nowrap;">Min:</td>
+<td><span class="em">8.00</span></td>
+<td style="padding-left:1.1em; font-weight:450; color:#4477bd; white-space:nowrap;">Q1:</td>
+<td><span class="em">12.00</span></td>
+<td style="padding-left:1.1em; font-weight:450; color:#4477bd; white-space:nowrap;">Q3:</td>
+<td><span class="em">16.00</span></td>
+<td style="padding-left:1.1em; font-weight:450; color:#4477bd; white-space:nowrap;">Max:</td>
+<td><span class="em">18.00</span></td>
+</tr>
+</table>
+</div>
+</div>
+<div style="margin-bottom:0.19em;">
+<strong>Mean:</strong>
+<span class="em" style="font-size:1.03em;">14.03</span>
+<span style="color:#778; font-size:89%; margin-left:1em;">(95% CI: <span class="em">[13.07, 14.87]</span>)</span>
+</div>
+<div style="margin-bottom:0.19em;">
+<strong>Median:</strong>
+<span class="em">14.00</span>
+<span style="color:#778; font-size:89%; margin-left:1em;">(95% CI: <span class="em">[11.51, 14.00]</span>)</span>
+</div>
+<div style="margin-bottom:0.19em;">
+<strong>IQR (Q3 − Q1):</strong>
+<span class="em">4.00</span>
+</div>
+<div style="margin-bottom:0;">
+<strong>Outliers:</strong>
+<span class="em" style="color:#54a46a;">none</span>
+</div>
+</div>
+</div>
+</div>
+<div style="display: flex; justify-content: center;">
+<img alt="Exam 2 Scores" src="lib/img/exam/Exam2_Paper_Online_Histograms.png" width="70%"/>
+</div>
+</div>
+</div>
+</div>
+<aside class="notes">
+<p>Exam 2, after all grading was completed, had the summary statistics shown here.</p>
+</aside>
+</section>
+<!-- Student Progress -->
+<section>
+<div class="grid-wrapper">
+<div class="header">
+<h2>Student Progress</h2>
+</div>
+<div class="content">
+<div class="grid-generic" style="grid-template-columns:3fr 1fr;grid-auto-rows:auto;gap:1vmin;">
+<div class="grid-generic" style="grid-template-columns:2fr 1.5fr;grid-auto-rows:auto;gap:1vmin;">
+<div class="left-justify smallest">
+<p class="fragment border-info" data-fragment-index="2">
+<strong>5 students:</strong>
+<span class="em">No score change</span> or <span class="em">both exams had scores ≥ 100</span>
+</p>
+<p class="fragment border-success" data-fragment-index="3">
+<strong>17 students:</strong>
+<span class="em">Improved score</span> from Exam 1 to Exam 2<br/>
+<span>(at least one score &lt; 100)</span>
+</p>
+<p class="fragment border-danger" data-fragment-index="4">
+<strong>9 students:</strong>
+<span class="em">Declined score</span> from Exam 1 to Exam 2<br/>
+<span>(at least one score &lt; 100)</span>
+</p>
+<p class="fragment border-warning" data-fragment-index="5" style="margin-top:1em;">
+<strong>Mean change:</strong>
+<span class="em">3.750</span><br/>
+<span>(95% BCa Confidence Interval: [-7.243, 10.219])</span>
+</p>
+</div>
+<div>
+<svg version="1.1" viewbox="0 0 447 367" width="100%" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+<use class="fragment" data-fragment-index="1" xlink:href="lib/img/exam/Exam1_to_Exam2_Scores.svg#swarm-main-axis"></use>
+<use class="fragment" data-fragment-index="2" xlink:href="lib/img/exam/Exam1_to_Exam2_Scores.svg#swarm-nochg-axis"></use>
+<use class="fragment" data-fragment-index="4" xlink:href="lib/img/exam/Exam1_to_Exam2_Scores.svg#swarm-decr-axis"></use>
+<use class="fragment" data-fragment-index="3" xlink:href="lib/img/exam/Exam1_to_Exam2_Scores.svg#swarm-incr-axis"></use>
+</svg>
+</div>
+</div>
+<div class="full-height" style="grid-row:1/3;grid-column:2/3;">
+<img alt="Exam 1 to Exam 2 Scores" class="fragment" data-fragment-index="5" src="lib/img/exam/Exam1_to_Exam2_Effect_Histogram.png" width="100%"/>
+<img alt="Exam 1 to Exam 2 Scores Histogram" class="fragment" data-fragment-index="6" src="lib/img/exam/Exam1_to_Exam2_Null_Histogram.png" width="100%"/>
+</div>
+<div class="full-height" style="grid-row:2/3;grid-column:1/2;">
+<div class="fragment border-info smallest" data-fragment-index="6" style="background:#f5f5fa;padding:0.75em 1em;border-radius:0.5em;margin-top:1em;">
+<p><strong>Null hypothesis:</strong> Randomly reassign sign of per-student changes</p>
+<p><strong>Observed mean change:</strong> <span class="em">3.750</span></p>
+<p><strong>Null cutoff</strong> ($\alpha=0.05$): <span class="em">[-7.938, 8.062]</span></p>
+<p><strong>Two-sided p-value:</strong> <span class="em">0.4228</span></p>
+</div>
+</div>
+</div>
+</div>
+</div>
+<aside class="notes">
+<p>What kind of experimental design was this? This is a repeated measures design, where the same students took both exams. This is a within-subjects design, where the same students are the subjects of the experiment.</p>
+<p>What is the null hypothesis? The null hypothesis is that the mean change in score from Exam 1 to Exam 2 is 0. This is a null hypothesis of no effect.</p>
+<p>Overall, what is the interpretation of the null hypothesis test? The null hypothesis test is not significant, so we fail to reject the null hypothesis. This means that there is not enough evidence to conclude that the mean change in score from Exam 1 to Exam 2 is not 0.</p>
+<p>How can we improve the score change from now until the final exam? Regular study, attending class, and putting in the effort to learn the material.</p>
+</aside>
+<!-- </section> -->
+</section>
+<section data-background-image="lib/img/inferences_bg_3.png" id="section-title-2">
+<div class="grid-wrapper">
+<div class="section-title-content" id="section-content-2">
+<div class="section-number">
+<span class="large-number">
+                  2
+                </span>
+</div>
+<div class="headlines">
+<h2 class="r-fit-text">
+                  Last Time...
+                </h2>
+<h3>
+                  Recap Of Linear Regression
+                </h3>
+</div>
+</div>
+</div>
+<style>
+  #section-content-2.section-title-content {
+    background-color: rgba(240, 240, 240, 0.6) !important;
+    border-radius: 2rem !important;
+    box-shadow: 0 0 2rem 2rem rgba(240, 240, 240, 0.6) !important;
+  }
+</style>
+<aside class="notes">
+<p>Let's look back at the derivation for the regression coefficients</p>
+<p>Note, looking over project proposals, instead of spending too much more time on linear regression, we will move into ANOVA. This seems to be the general direction of the projects.</p>
+</aside>
+</section> <!-- End section title -->
+<!-- Setup -->
+<section>
+<div class="grid-wrapper">
+<div class="header">
+<h2>Determining Coefficients</h2>
+</div>
+<div class="content">
+<div class="grid-generic" style="grid-template-columns:1fr;grid-template-rows:1fr;gap:5px;">
+<div style="font-size:80%;">
+<p>
+            Given the system: \(\mathrm {X} {\boldsymbol {\beta }}=\mathbf {y} ,\) where
+  
+  \[{\displaystyle \mathrm {X} ={\begin{bmatrix}X_{11}&amp;X_{12}&amp;\cdots &amp;X_{1p}\\X_{21}&amp;X_{22}&amp;\cdots &amp;X_{2p}\\\vdots &amp;\vdots &amp;\ddots &amp;\vdots \\X_{n1}&amp;X_{n2}&amp;\cdots &amp;X_{np}\end{bmatrix}},\qquad {\boldsymbol {\beta }}={\begin{bmatrix}\beta _{1}\\\beta _{2}\\\vdots \\\beta _{p}\end{bmatrix}},\qquad \mathbf {y} ={\begin{bmatrix}y_{1}\\y_{2}\\\vdots \\y_{n}\end{bmatrix}}.}\]
+          </p>
+<p>
+            The estimated solution is: \({\displaystyle {\hat {\boldsymbol {\beta }}}=(\mathbf {X} ^{\mathsf {T}}\mathbf {X} )^{-1}\mathbf {X} ^{\mathsf {T}}\mathbf {y} .}\)
+          </p>
+</div>
+</div>
+</div>
+</div>
+<aside class="notes">
+<p>These are estimates!</p>
+</aside>
+</section>
+<!-- Setup 2 -->
+<section>
+<div class="grid-wrapper">
+<div class="header">
+<h2>Determining Coefficients</h2>
+</div>
+<div class="content">
+<div class="grid-generic" style="grid-template-columns:1fr 1fr;grid-template-rows:1fr;gap:5px;font-size:90%;">
+<div style="text-align:left;">
+<p>
+            Consider the model: $\begin{align}
+            Y = \beta_0+\beta_1 X +\epsilon,
+            \end{align}$
+          </p>
+<p>
+            where $\epsilon$ is a $\mathcal{N}(0,\sigma^2)$ random variable independent of $X$. 
+            We can determine the $\beta$ coefficients by first taking the <span class="em">Expected Value</span> 
+            from both sides and rearranging the equation: 
+            $$\begin{align} %
+            \mathbb{E}Y &amp;= \beta_0+\beta_1 \mathbb{E}X +\mathbb{E}[\epsilon]\\
+            &amp;=\beta_0+\beta_1 \mathbb{E}X\\
+            \beta_0&amp;=EY-\beta_1 EX.
+            \end{align}$$
+          </p>
+</div>
+<div style="text-align:left;">
+<p>
+            For $\beta_1$, we turn to $\textrm{Cov}(X,Y)$ where
+          </p>
+<p>
+            $\begin{align}
+            \textrm{Cov}(X,Y) &amp;= \textrm{Cov}(X,\beta_0+\beta_1 X +\epsilon)\\
+            &amp;=\beta_0 \textrm{Cov}(X,1)+\beta_1\textrm{Cov}(X,X)+\textrm{Cov}(X, \epsilon)\\
+            &amp;=0+\beta_1 \textrm{Cov}(X,X)+0 \quad (\textrm{since $X$ and $\epsilon$ are independent})\\
+            &amp;=\beta_1 \textrm{Var}(X)\\
+            \therefore\beta_1&amp;=\frac{\textrm{Cov}(X,Y)}{\textrm{Var}(X)}
+            \end{align}$
+          </p>
+<p class="framed border-success">
+            $$\begin{align}
+            &amp;\hat{\beta_1}=\frac{s_{xy}}{s_{xx}},\\
+            &amp;\hat{\beta_0}=\overline{y}-\hat{\beta_1} \overline{x}.
+            \end{align}$$
+          </p>
+</div>
+</div>
+</div>
+</div>
+<aside class="notes">
+<p>These are estimates!</p>
+</aside>
+</section>
+<section>
+<div class="grid-wrapper">
+<div class="header">
+<h2>Uncertainty in $\hat{\beta}$ Estimates</h2>
+</div>
+<div class="content">
+<div class="grid-generic" style="grid-template-columns:1fr 1fr;grid-auto-rows:auto;gap:5vmin;">
+<!-- MSE Definition -->
+<div class="small fragment sided border-info no-hang" data-fragment-index="1" style="grid-column:1/3;">
+<p class="small">
+            We can relate the sampling distributions for the $\beta$ estimates ($\hat{\beta}$ 
+            is the estimator for the population $\beta$) by estimating standard error 
+            of the regression from the variance of the residuals (<span class="em">Mean Squared Error</span>):
+          </p>
+<p>$$ MSE = \frac{SSE}{n - p - 1} $$</p>
+<p class="smallest">Recall \( SSE \) is the Sum of Squared Errors, $SSE = \sum (y_i - \hat{y})^2$, \( n \) is the number of observations, and \( p \) is the number of predictors (<span class="em">excluding</span> the intercept).</p>
+<p class="smallest">
+            MSE is an estimate of the variance of the error term \( \epsilon \) 
+            in the population model: $Y=\beta_0+\beta_1X+\epsilon$.
+          </p>
+</div>
+<!-- SE for Slope (b1) -->
+<div class="fragment no-hang" data-fragment-index="2">
+<p><span class="em">Standard Error of Slope \( \hat{\beta}_1 \):</span></p>
+<div class="smallest">$$ SE(\hat{\beta}_1) = \sqrt{\text{Var}(\hat{\beta}_1)} = \sqrt{\frac{MSE}{\sum (x_i - \bar{x})^2}} $$</div>
+<p class="smallest">The standard error of \( \hat{\beta}_1 \) quantifies the precision of the slope estimate. It's calculated as the square root of the variance of \( \hat{\beta}_1 \), which is derived from the mean of the squared deviations of our predictor \( x \) from its mean \( \bar{x} \), scaled by the MSE. This variance reflects how much the slope would vary across different samples from the same population.</p>
+</div>
+<!-- SE for Intercept (b0) -->
+<div class="fragment no-hang" data-fragment-index="3">
+<p><span class="em">Standard Error of Intercept \( \hat{\beta}_0 \):</span></p>
+<div class="smallest">$$ SE(\hat{\beta}_0) = \sqrt{MSE \left(\frac{1}{n} + \frac{\bar{x}^2}{\sum (x_i - \bar{x})^2}\right)} $$</div>
+<p class="smallest">The standard error of \( \hat{\beta}_0 \) represents the spread of the intercept's sampling distribution. The formula accounts for the average squared distance of \( x \) values from their mean, suggesting as this distance increases, or as the sample size \( n \) grows, our estimate of \( \hat{\beta}_0 \) becomes more precise.</p>
+</div>
+</div>
+</div>
+</div>
+<aside class="notes">
+<p>
+      Just like estimating the se of the mean (recall sqrt(var(x)/(n-1))), we 
+      can estimate the standard error the beta coefficients by assessing the 
+      spread of the residuals wrt to the prediction, and standardizing it.
+    </p>
+<p>
+      That is, we take the SSE and standardize it by the variation in the x variable, or by scaling it with the average fractional variation in x.
+    </p>
+</aside>
+<!-- </section> -->
+</section>
+<section>
+<!-- <section data-auto-animate> -->
+<div class="grid-wrapper">
+<div class="header">
+<h2>High-Precision Positioning</h2>
+</div>
+<div class="content">
+<div class="grid-generic full-width" style="grid-template-columns:2.5fr 1fr;grid-template-rows:1fr;gap:5px;grid-auto-rows:1fr;">
+<div style="text-align:justify;text-justify:inter-word;font-size:100%;display:grid;grid-template-columns:1fr;grid-auto-rows:auto;row-gap:2vmin;">
+<p>
+            Inferences from our LVDT device.
+          </p>
+<div style="width:80%;">
+<svg viewbox="0 0 460.8 345.6" width="100%">
+<use xlink:href="lib/img/regression-example-lvdt.svg#axes_1"></use>
+<use style="opacity:0;visibility:hidden;" xlink:href="lib/img/regression-example-lvdt.svg#axes_2"></use>
+<use style="opacity:0;visibility:hidden;" xlink:href="lib/img/regression-example-lvdt.svg#axes_3"></use>
+</svg>
+</div>
+</div>
+<div class="full-width" style="font-size:90%;text-align:center;">
+<table border="1" class="dataframe">
+<thead>
+<tr style="text-align: center;">
+<th>x</th>
+<th>y</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>3.96</td>
+<td>4.212</td>
+</tr>
+<tr>
+<td>8.00</td>
+<td>7.981</td>
+</tr>
+<tr>
+<td>7.75</td>
+<td>6.954</td>
+</tr>
+<tr>
+<td>2.83</td>
+<td>2.461</td>
+</tr>
+<tr>
+<td>2.39</td>
+<td>2.655</td>
+</tr>
+<tr>
+<td>6.18</td>
+<td>6.169</td>
+</tr>
+<tr>
+<td>8.80</td>
+<td>8.359</td>
+</tr>
+<tr>
+<td>4.60</td>
+<td>4.367</td>
+</tr>
+<tr>
+<td>7.05</td>
+<td>7.157</td>
+</tr>
+<tr>
+<td>3.44</td>
+<td>3.065</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+</div>
+</div>
+<aside class="notes">
+<p>Now, let's look back at our linear variable differential transformer.</p>
+</aside>
+</section>
+<section data-auto-animate="">
+<div class="grid-wrapper">
+<div class="header">
+<h2>High-Precision Positioning</h2>
+</div>
+<div class="content">
+<div class="grid-generic" style="grid-template-columns:2fr 1.5fr;grid-template-rows:1fr;gap:5px;width:80%;">
+<div style="text-align:justify;text-justify:inter-word;font-size:100%;display:grid;grid-template-columns:1fr;grid-auto-rows:auto;row-gap:2vmin;">
+<div class="grid-generic" style="width:80%;align-self:start;justify-self:center;;grid-template-columns:1fr;grid-template-rows:1fr auto;">
+<div style="align-self:start;justify-self:center;">
+<p data-id="mathblock" style="font-size:60%;justify-self:center;">
+                $\begin{align}
+                S_{xx}&amp;=\sum_{i=1}^n (x_i-\overline{x})^2&amp;=49.29 \\
+                TSS&amp;=\sum_{i=1}^{n}(y_i-\bar{y})^2&amp;=45.57\\
+                SSE&amp;=\sum_{i=1}^{n}(y_i-\hat{y}_i)^2&amp;=0.927
+                \end{align}$
+              </p>
+<p style="font-size:60%;justify-self:center;">
+                $\begin{align}R^2&amp;=1-\frac{\mathrm{SSE}}{\mathrm{TSS}}=1-\frac{0.927}{45.57}&amp;=0.9797\\
+                \mathrm{RMSE}&amp;=\sqrt{\frac{1}{n}SSE}=\sqrt{\frac{1}{10}0.927}&amp;=0.304
+                \end{align}$
+              </p>
+</div>
+<div data-id="img" style="width:100%;height:100%;align-self:start;justify-self:center;">
+<svg height="80%" viewbox="0 0 460.8 345.6">
+<use xlink:href="lib/img/regression-example-lvdt.svg#axes_1"></use>
+<use xlink:href="lib/img/regression-example-lvdt.svg#axes_2"></use>
+<use xlink:href="lib/img/regression-example-lvdt.svg#axes_3"></use>
+</svg>
+</div>
+</div>
+</div>
+<div class="full-width" style="font-size:70%;text-align:center;">
+<table border="1" class="dataframe">
+<thead style="white-space: nowrap;">
+<tr style="text-align:center;">
+<th>x</th>
+<th>y</th>
+<th>$(y_i-\hat{y}_i)^2$</th>
+<th>$(y_i-\bar{y})^2$</th>
+<th>$(x-\bar{x})^2$</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>3.96</td>
+<td>4.212</td>
+<td>0.115354</td>
+<td>1.267876</td>
+<td>2.3716</td>
+</tr>
+<tr>
+<td>8.00</td>
+<td>7.981</td>
+<td>0.069547</td>
+<td>6.985449</td>
+<td>6.2500</td>
+</tr>
+<tr>
+<td>7.75</td>
+<td>6.954</td>
+<td>0.275998</td>
+<td>2.611456</td>
+<td>5.0625</td>
+</tr>
+<tr>
+<td>2.83</td>
+<td>2.461</td>
+<td>0.112846</td>
+<td>8.277129</td>
+<td>7.1289</td>
+</tr>
+<tr>
+<td>2.39</td>
+<td>2.655</td>
+<td>0.076634</td>
+<td>7.198489</td>
+<td>9.6721</td>
+</tr>
+<tr>
+<td>6.18</td>
+<td>6.169</td>
+<td>0.033795</td>
+<td>0.690561</td>
+<td>0.4624</td>
+</tr>
+<tr>
+<td>8.80</td>
+<td>8.359</td>
+<td>0.014317</td>
+<td>9.126441</td>
+<td>10.8900</td>
+</tr>
+<tr>
+<td>4.60</td>
+<td>4.367</td>
+<td>0.013101</td>
+<td>0.942841</td>
+<td>0.8100</td>
+</tr>
+<tr>
+<td>7.05</td>
+<td>7.157</td>
+<td>0.118229</td>
+<td>3.308761</td>
+<td>2.4025</td>
+</tr>
+<tr>
+<td>3.44</td>
+<td>3.065</td>
+<td>0.097638</td>
+<td>5.166529</td>
+<td>4.2436</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+</div>
+</div>
+</section>
+<!-- Null Hypothesis For the Slope -->
+<section>
+<div class="grid-wrapper">
+<div class="header">
+<h2>Inference About the Slope</h2>
+</div>
+<div class="content">
+<div class="grid-generic no-hang" style="grid-template-columns:2fr 1fr;grid-template-rows:1fr;gap:5px;width:100%;">
+<div class="full-width small no-hang" style="display:grid;grid-template-columns:1fr;grid-auto-rows:auto;row-gap:2vmin;">
+<p class="small">
+            To quantify our uncertainty we need:
+          </p>
+<p class="smaller">
+            $\text{MSE}=\frac{SSE}{n-p-1}=\frac{0.927}{10-1-1}=0.116$, and $SE(\hat{\beta}_1)=\sqrt{\frac{0.116}{49.29}}=0.0485$
+          </p>
+<p class="smaller">Then, 95% CI: 
+            $\hat{\beta}_1 \pm t_{\alpha/2,\nu}\times SE(\hat{\beta}_1)=\hat{\beta}_1\pm 0.961\times 0.0485=\class{success}{0.952\pm 0.047}$.
+          </p>
+<p class="fragment" data-fragment-index="1">
+            With $\hat{\beta}_1$, we can state our <span class="danger">null</span> and <span class="success">alternate</span> hypotheses:
+            $$
+            \begin{align}
+            \class{danger}{H_0}:\, \hat{\beta}_1 &amp;=0,\mathrm{\, there\, is\, no\, change\, in\, Y|X\, (no\, relationship)},\\
+            \class{success}{H_a}:\, \hat{\beta}_1 &amp;\neq 0,\mathrm{\, there\, is\, a\, change\, in\, Y|X\, (a\, relationship)}.
+            \end{align}
+            $$
+          </p>
+<p class="fragment" data-fragment-index="2">
+            Like other $t$-statistics, this one is: $t=\frac{\hat{\beta}_1-\beta_{1}}{SE(\hat{\beta}_1)}$.
+          </p>
+<p class="fragment small" data-fragment-index="3">
+            $t=\frac{0.952-\class{danger}{H_0}}{0.0485}=19.629$ 
+            </p>
+<p class="fragment small" data-fragment-index="3">
+            We find the <span class="info">two-tailed</span> critical value, 
+            $T_{1-0.05/2,\nu=8}=2.306 \ll 19.629$. So, we reject the null 
+            hypothesis and state that
+            we have a <span class="success">statistically significant linear 
+              relationship</span> between <span class="em">Displacement</span> 
+              and <span class="em">Output Voltage</span>. 
+          </p>
+<p class="fragment" data-fragment-index="4" style="font-size:90%;">
+<i class="fa-solid fa-circle-exclamation warning"></i> Does the 95% confidence interval exclude $0\frac{mV}{mm}$? Is $T_{\frac{\alpha}{2},\nu}\ll t$?
+          </p>
+</div>
+<div class="full-width" style="justify-self:start;">
+<svg viewbox="0 0 288 432" width="100%">
+<use xlink:href="lib/img/regression-example-lvdt-residuals.svg#axes_1"></use>
+<use xlink:href="lib/img/regression-example-lvdt-residuals.svg#axes_2"></use>
+<use xlink:href="lib/img/regression-example-lvdt-residuals.svg#axes_3"></use>
+</svg>
+</div>
+</div>
+</div>
+</div>
+<aside class="notes">
+<p>
+      Of course we could do the same with the intercept parameter, you should try it on your own.
+    </p>
+</aside>
+<!-- </section> -->
+</section>
+<section data-background-image="lib/img/multigroup_5.png" id="section-title-3">
+<div class="grid-wrapper">
+<div class="section-title-content" id="section-content-3">
+<div class="section-number">
+<span class="large-number">
+                  3
+                </span>
+</div>
+<div class="headlines">
+<h2 class="r-fit-text">
+                  Multiple Linear Regression
+                </h2>
+<h3>
+                  More Than 1 Explanatory Variables
+                </h3>
+</div>
+</div>
+</div>
+<style>
+  #section-content-3.section-title-content {
+    background-color: rgba(240, 240, 240, 0.6) !important;
+    border-radius: 2rem !important;
+    box-shadow: 0 0 2rem 2rem rgba(240, 240, 240, 0.6) !important;
+  }
+</style>
+<aside class="notes">
+<p>Section Notes</p>
+</aside>
+</section> <!-- End section title -->
+<!-- Multiple Linear Regression Introduction -->
+<section>
+<div class="grid-wrapper">
+<div class="header">
+<h2>Multiple Linear Regression</h2>
+</div>
+<div class="content">
+<div class="grid-generic" style="grid-template-columns:1fr;grid-auto-rows:auto;gap:1vmin;">
+<p class="small sided border-info">Multiple linear regression extends simple linear regression by including multiple predictor variables to explain the response variable.</p>
+<div class="left-justify">
+<p class="fragment" data-fragment-index="1">The general form is:</p>
+<p class="fragment math" data-fragment-index="2">$Y = \beta_0 + \beta_1X_1 + \beta_2X_2 + ... + \beta_kX_k + \epsilon$</p>
+<ul class="fragment small" data-fragment-index="3">
+<li><strong>$Y$</strong>: Response variable</li>
+<li><strong>$X_1, X_2, ..., X_k$</strong>: Predictor variables</li>
+<li><strong>$\beta_0$</strong>: Y-intercept</li>
+<li><strong>$\beta_1, \beta_2, ..., \beta_k$</strong>: Regression coefficients</li>
+<li><strong>$\epsilon$</strong>: Random error term</li>
+</ul>
+</div>
+</div>
+</div>
+</div>
+</section>
+<!-- Key Assumptions -->
+<section>
+<div class="grid-wrapper">
+<div class="header">
+<h2>Key Assumptions</h2>
+</div>
+<div class="content">
+<div class="grid-generic" style="grid-template-columns:1fr;grid-auto-rows:auto;gap:1vmin;">
+<div class="left-justify">
+<ol>
+<li class="fragment emoji-microscope" data-fragment-index="1"><strong>Linearity:</strong> The relationship between predictors and response is linear</li>
+<li class="fragment emoji-chart" data-fragment-index="2"><strong>Independence:</strong> Observations are independent of each other</li>
+<li class="fragment emoji-graph" data-fragment-index="3"><strong>Homoscedasticity:</strong> Constant variance of residuals</li>
+<li class="fragment emoji-brain" data-fragment-index="4"><strong>Normality:</strong> Residuals follow normal distribution</li>
+<li class="fragment emoji-warning_icon" data-fragment-index="5"><strong>No Multicollinearity:</strong> Predictors are not highly correlated</li>
+</ol>
+</div>
+</div>
+</div>
+</div>
+</section>
+<!-- Interpretation -->
+<section>
+<div class="grid-wrapper">
+<div class="header">
+<h2>Interpreting Coefficients</h2>
+</div>
+<div class="content">
+<div class="grid-generic" style="grid-template-columns:1fr 1fr;grid-auto-rows:auto;gap:1vmin;">
+<div>
+<p class="fragment" data-fragment-index="1"><i class="bulb"></i> Each coefficient represents:</p>
+<p class="fragment small sided-bg-info" data-fragment-index="2">The expected change in $Y$ for a one-unit increase in $X_i$, holding all other predictors constant</p>
+</div>
+<div class="fragment" data-fragment-index="3">
+<p><i class="warning"></i> Important Considerations:</p>
+<ul class="small">
+<li>Units matter</li>
+<li>Coefficients are partial effects</li>
+<li>Interpretation depends on model scale</li>
+</ul>
+</div>
+</div>
+</div>
+</div>
+</section>
+<!-- Colinearity -->
+<section>
+<div class="grid-wrapper">
+<div class="header">
+<h2>Colinearity</h2>
+</div>
+<div class="content">
+<div class="grid-generic" style="grid-template-columns:1fr 1fr;grid-auto-rows:auto;gap:1vmin;">
+<p class="small sided border-info" style="grid-column: 1/3;">Colinearity is when two or more predictor variables are highly correlated with each other.</p>
+<div style="height: 100%">
+<p>Multiple regression with no collinearity: <br/><span class="fragment success" data-fragment-index="1">Fit the surface</span></p>
+<div class="r-stack" style="height: 60vh;">
+<img alt="Static Image" class="graphic full-width static-img" src="lib/img/multiple-regression-3d.png"/>
+<img alt="Animated Image" class="graphic full-width fragment gif-img current-visble" data-fragment-index="1" src="lib/img/multiple-regression-3d.gif"/>
+</div>
+</div>
+<div style="height: 100%">
+<p>Multiple regression with collinearity: <span class="fragment success" data-fragment-index="2">Infinite number of solutions</span></p>
+<div class="r-stack" style="height: 60vh;">
+<img alt="Static Image" class="graphic full-width static-img" src="lib/img/multiple-regression-3d-collinear.png"/>
+<img alt="Animated Image" class="graphic full-width fragment gif-img current-visble" data-fragment-index="2" src="lib/img/multiple-regression-3d-collinear.gif"/>
+</div>
+</div>
+</div>
+</div>
+</div>
+</section>
+<!-- Potential Solutions -->
+<section>
+<div class="grid-wrapper">
+<div class="header">
+<h2>Potential Solutions</h2>
+</div>
+<div class="content">
+<div class="grid-generic" style="grid-template-columns:1fr;grid-auto-rows:auto;gap:1vmin;">
+<div class="left-justify smaller">
+<ol>
+<li class="fragment" data-fragment-index="1"><strong>Variance Inflation Factor (VIF):</strong>
+<ul>
+<li><strong>Calculate VIF:</strong> Assess the degree of multicollinearity by computing the VIF for each predictor. A VIF value exceeding 5 or 10 indicates significant multicollinearity.</li>
+<li><strong>Iterative Removal:</strong> Remove predictors with the highest VIF values one at a time, recalculating VIFs after each removal, until all VIFs are below the chosen threshold.</li>
+</ul>
+</li>
+<li class="fragment" data-fragment-index="2"><strong>Stepwise Regression:</strong>
+<ul>
+<li><strong>Procedure:</strong> Automatically add or remove predictors based on specific criteria (e.g., p-values) to identify a subset of variables that contribute significantly to the model.</li>
+<li><strong>Caution:</strong> Stepwise regression can sometimes remove important variables whose significance is affected by multicollinearity. It's essential to assess multicollinearity before applying stepwise methods.</li>
+</ul>
+</li>
+<li class="fragment" data-fragment-index="3"><strong>Alternative Methods:</strong>
+<ul>
+<li><strong>Principal Component Analysis (PCA):</strong> Transform correlated predictors into a set of uncorrelated components.</li>
+<li><strong>Regularization Techniques:</strong> Apply methods like Ridge Regression or LASSO, which can handle multicollinearity by adding a penalty to the regression coefficients.</li>
+</ul>
+</li>
+</ol>
+</div>
+</div>
+</div>
+</div>
+<!-- </section> -->
+</section>
+<section data-background-image="lib/img/multigroup_2.png" id="section-title-4">
+<div class="grid-wrapper">
+<div class="section-title-content" id="section-content-4">
+<div class="section-number">
+<span class="large-number">
+                  4
+                </span>
+</div>
+<div class="headlines">
+<h2 class="r-fit-text">
+                  Multiple Explanatory Variables
+                </h2>
+<h3>
+                  When Category Is A Predictor
+                </h3>
+</div>
+</div>
+</div>
+<style>
+  #section-content-4.section-title-content {
+    background-color: rgba(240,240,240,0.7) !important;
+    border-radius: 2rem !important;
+    box-shadow: 0 0 2rem 2rem rgba(240,240,240,0.7) !important;
+  }
+</style>
+<aside class="notes">
+<p>
+    We spent a lot of time on linear regression, and frankly, we aren't done with them yet.
+  </p>
+<p>
+    Now, we need to introduce another concept to build upon our linear models. 
+    To do so, we need to step back a little to the idea of categorical variables 
+    being predictors, rather than the continuous variables we just discussed.
+  </p>
+</aside>
+</section>
+<section>
+<div class="grid-wrapper">
+<div class="header">
+<h2>Multiple Explanatory Categories</h2>
+</div>
+<div class="content">
+<p>
+        Previously, we explored inference about the difference in central tendencies of 2 groups.
+      </p>
+<div class="full-width flex-row">
+<div class="half-width flex-column">
+<div>
+<p>
+              How do we perform hypothesis testing for a <span class="danger">difference in central tendency across more than two categories</span>?
+            </p>
+<p class="em">
+              Could a similar approach to 2-groups work for multiple categorical variables be applied?
+            </p>
+<p class="fragment framed full-width border-danger danger strong">
+              It's not that simple!
+            </p>
+</div>
+</div>
+<div class="half-width flex-column">
+<img src="lib/img/multiple-means-ex.svg" width="100%"/>
+</div>
+</div>
+</div>
+</div>
+<aside class="notes">
+<p>STOP. Can anyone tell me why I am not allowed to just perform a bunch of 2-group t-tests? Answer on next slide.</p>
+</aside>
+</section>
+<!-- ANOVA INTRO: WHAT IS VARIABILITY -->
+<section data-auto-animate="">
+<div class="grid-wrapper">
+<div class="header">
+<h2>Consider The Categorical Relationships</h2>
+</div>
+<div class="content" style="font-size:80%;">
+<div class="grid-generic" style="grid-template-columns:1fr;grid-auto-rows:auto;gap:1vmin;">
+<div style="width:80%">
+<svg data-id="anova-fig" viewbox="0 0 864 288" width="100%">
+<use style="opacity:0;visibility:hidden;" xlink:href="lib/img/anova-all-spreads.svg#axes_9"></use>
+<use style="opacity:0;visibility:hidden;" xlink:href="lib/img/anova-all-spreads.svg#axes_10"></use>
+<use xlink:href="lib/img/anova-all-spreads.svg#axes_1"></use>
+<use xlink:href="lib/img/anova-all-spreads.svg#axes_2"></use>
+</svg>
+</div>
+<p>
+          We must consider the variability of the data and how 
+          <span class="em">they relate</span> to their <span class="pop">own group</span> 
+          as well as <span class="pink">all the other groups</span>.
+        </p>
+<p class="strong">
+          In which panel are the differences between groups most apparent?
+        </p>
+<p data-id="pop-note" style="display:none;">
+<i class="fas fa-arrow-circle-right pop"></i>
+          While the <span class="u">variability</span> between groups in the two panels 
+          are similar, the increased <span class="u">variability</span> of the data 
+          within the groups (right panel) makes it harder to differentiate the different 
+          groups.
+        </p>
+</div>
+</div>
+</div>
+<aside class="notes">
+<p>
+      The above panels show 3 groups where 
+      the corresponding groups in either panel has the same mean.
+    </p>
+</aside>
+</section>
+<section data-auto-animate="">
+<div class="grid-wrapper">
+<div class="header">
+<h2>Consider The Categorical Relationships</h2>
+</div>
+<div class="content" style="font-size:80%;">
+<div class="grid-generic" style="grid-template-columns:1fr;grid-auto-rows:auto;gap:1vmin;">
+<div style="width:80%">
+<svg data-id="anova-fig" viewbox="0 0 864 288" width="100%">
+<use xlink:href="lib/img/anova-all-spreads.svg#axes_9"></use>
+<use xlink:href="lib/img/anova-all-spreads.svg#axes_10"></use>
+<use xlink:href="lib/img/anova-all-spreads.svg#axes_1"></use>
+<use xlink:href="lib/img/anova-all-spreads.svg#axes_2"></use>
+</svg>
+</div>
+<p>
+        We must consider the variability of the data and how 
+        <span class="em">they relate</span> to their <span class="pop">own group</span> 
+        as well as <span class="pink">all the other groups</span>.
+      </p>
+<p class="strong">
+        In which panel are the differences between groups most apparent?
+      </p>
+<p data-id="pop-note">
+<i class="fas fa-arrow-circle-right pop"></i>
+        While the <span class="u">variability</span> between groups in the two panels 
+        are similar, the increased <span class="u">variability</span> of the data 
+        within the groups (right panel) makes it harder to differentiate the different 
+        groups.
+      </p>
+</div>
+</div>
+</div>
+</section>
+<section data-auto-animate="">
+<div class="grid-wrapper">
+<div class="header">
+<h2>Consider The Categorical Relationships</h2>
+</div>
+<div class="content" style="font-size:80%;">
+<div class="grid-generic" style="grid-template-columns:1fr;grid-auto-rows:auto;gap:1vmin;">
+<div style="width:80%">
+<svg data-id="anova-fig" viewbox="0 0 864 288" width="100%">
+<use xlink:href="lib/img/anova-all-spreads.svg#axes_9"></use>
+<use xlink:href="lib/img/anova-all-spreads.svg#axes_10"></use>
+<use xlink:href="lib/img/anova-all-spreads.svg#axes_1"></use>
+<use xlink:href="lib/img/anova-all-spreads.svg#axes_2"></use>
+</svg>
+</div>
+<p data-id="desc-text">
+          An assessment of the difference in means between several groups depends on <span class="u">two kinds of variability</span>:
+          <ol>
+<li>
+<span class="strong">How different the group means are <span class="em">between</span> each other</span>
+</li>
+<li>
+<span class="strong">How different each datum is to the mean <span class="em">within</span> its group</span>
+</li>
+</ol>
+</p>
+<p data-id="pop-note">
+<i class="fas fa-arrow-circle-right danger"></i>
+<span class="danger u">Just knowing the sample means for the groups is not enough</span>. 
+          If the values within each sample are very close to each other, we can detect a small 
+          difference in means as significant (as in the left panel). If there is more 
+          variability in the samples (as in the right panel), we need the group means to be farther apart.
+        </p>
+</div>
+</div>
+</div>
+</section>
+<!-- Variabiilty Differences -->
+<section>
+<div class="grid-wrapper">
+<div class="header">
+<h2>Different Variabilities Differ</h2>
+</div>
+<div class="content">
+<div class="grid-generic" style="grid-template-columns:1fr;grid-auto-rows:auto;gap:1vmin;">
+<p class="framed bg-pink-light black box-width">
+            Why analyze variability to test for a difference between multiple means?
+          </p>
+<p>
+            If the null hypothesis is true (no difference between the sample means), the samples ALL come from the same underlying population.
+          </p>
+<p class="em fragment" style="font-size:90%">
+             If we select samples of size eight from a population where the mean is 38, how likely is it to see sample means as different as 30.75, 34.0, and 49.25?
+          </p>
+<ol class="fragment" style="font-size:80%">
+<li>
+               We know that variability in sample means (sampling distribution) depends not only on the <span class="strong">sample size</span> but also on the <span class="strong">variability in the population</span>.
+            </li>
+<li>
+              Furthermore, while we can easily find the difference between any pair of group means, we want a <span class="strong">single measure</span> that reflects how far apart the means are for all groups (<i class="fas fa-arrow-right danger"></i> better chance to avoid <span class="danger">type 1 error</span>).
+            </li>
+</ol>
+<p class="fragment small">
+<i class="fas fa-arrow-circle-right danger"></i>
+            We address both of these issues by measuring <span class="strong">different aspects of the variability in the data</span>.
+          </p>
+<p class="em fragment">
+            Let's investigate the different aspects of variability in data.
+          </p>
+</div>
+</div>
+</div>
+</section>
+<!-- Multi-group Variability 1 -->
+<section>
+<div class="grid-wrapper">
+<div class="header">
+<h2>Multiple-Groups Variabilities</h2>
+</div>
+<div class="content">
+<div class="grid-generic" style="grid-template-columns:1fr;grid-auto-rows:auto;gap:1vmin;">
+<div class="box-width">
+<svg viewbox="0 0 864 288" width="100%">
+<use class="fragment" data-fragment-index="1" xlink:href="lib/img/anova-all-spreads.svg#axes_3"></use>
+<use class="fragment" data-fragment-index="1" xlink:href="lib/img/anova-all-spreads.svg#axes_4"></use>
+<use class="fragment" data-fragment-index="2" xlink:href="lib/img/anova-all-spreads.svg#axes_5"></use>
+<use class="fragment" data-fragment-index="2" xlink:href="lib/img/anova-all-spreads.svg#axes_6"></use>
+<use class="fragment" data-fragment-index="3" xlink:href="lib/img/anova-all-spreads.svg#axes_11"></use>
+<use class="fragment" data-fragment-index="3" xlink:href="lib/img/anova-all-spreads.svg#axes_12"></use>
+<use xlink:href="lib/img/anova-all-spreads.svg#axes_7"></use>
+<use xlink:href="lib/img/anova-all-spreads.svg#axes_8"></use>
+<use xlink:href="lib/img/anova-all-spreads.svg#axes_1"></use>
+<use xlink:href="lib/img/anova-all-spreads.svg#axes_2"></use>
+</svg>
+</div>
+<div class="q3-width" style="font-size:90%;">
+<p class="fragment">
+<i class="fas fa-arrow-circle-right"></i>
+              We want a single measure that reflects how far apart the means are for all groups, without the need to calculate the difference between all the pairs of group means (as the number of groups increases, the number of pairs would increase even more).
+            </p>
+<p class="fragment">
+<i class="fas fa-arrow-circle-right pop"></i>
+              We could calculate how far each group mean is from the <span class="pop">"Grand mean"</span> (the overall combined mean) instead.
+            </p>
+</div>
+</div>
+</div>
+</div>
+</section>
+<!-- Multi-group Variability 2 -->
+<section>
+<div class="grid-wrapper">
+<div class="header">
+<h2>Multiple-Groups Variabilities</h2>
+</div>
+<div class="content">
+<div class="grid-generic" style="grid-template-columns:1fr;grid-auto-rows:auto;gap:1vmin;">
+<div class="box-width">
+<svg viewbox="0 0 720 288" width="90%">
+<use xlink:href="lib/img/anova-all-variabilities.svg#axes_1"></use>
+<use xlink:href="lib/img/anova-all-variabilities.svg#axes_2"></use>
+<use class="fragment" data-fragment-index="1" xlink:href="lib/img/anova-all-variabilities.svg#axes_3"></use>
+<use class="fragment" data-fragment-index="2" xlink:href="lib/img/anova-all-variabilities.svg#axes_4"></use>
+<use class="fragment" data-fragment-index="3" xlink:href="lib/img/anova-all-variabilities.svg#axes_5"></use>
+</svg>
+</div>
+<div class="full-width" style="font-size:90%;gap:1vmin;">
+<div class="grid-generic fragment" data-fragment-index="1" style="grid-template-columns:1fr 1.5fr;grid-template-rows:1fr;gap:1vmin;">
+<div style="justify-self:end;text-align:right;">
+<p class="u em danger right">
+                Variability between groups:
+              </p>
+</div>
+<div style="justify-self:start;text-align:left;">
+<p>
+                distance from each group's mean to the <span class="pop">Grand Mean</span>.
+              </p>
+</div>
+</div>
+<div class="grid-generic fragment" data-fragment-index="2" style="grid-template-columns:1fr 1.5fr;grid-template-rows:1fr;gap:1vmin;">
+<div style="justify-self:end;text-align:right;">
+<p class="u em info right">
+                Variability within groups:
+              </p>
+</div>
+<div style="justify-self:start;text-align:left;">
+<p>
+                distance from each data point to the <span class="strong">Group Mean</span>.
+              </p>
+</div>
+</div>
+<div class="grid-generic fragment" data-fragment-index="3" style="grid-template-columns:1fr 1.5fr;grid-template-rows:1fr;gap:1vmin;">
+<div style="justify-self:end;text-align:right;">
+<p class="u em warning right">
+                Total variability:
+              </p>
+</div>
+<div style="justify-self:start;text-align:left;">
+<p>
+                distance from each data point to the <span class="pop">Grand Mean</span>.
+              </p>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+</section>
+<!-- Multi-group Variability 3 -->
+<section>
+<div class="grid-wrapper">
+<div class="header">
+<h2>Multiple-Groups Variabilities</h2>
+</div>
+<div class="content">
+<div class="grid-generic" style="grid-template-columns:1fr;grid-auto-rows:auto;gap:1vmin;">
+<div class="box-width">
+<svg viewbox="0 0 720 288" width="90%">
+<use xlink:href="lib/img/anova-all-variabilities.svg#axes_1"></use>
+<use xlink:href="lib/img/anova-all-variabilities.svg#axes_2"></use>
+<use xlink:href="lib/img/anova-all-variabilities.svg#axes_3"></use>
+<use xlink:href="lib/img/anova-all-variabilities.svg#axes_4"></use>
+<use xlink:href="lib/img/anova-all-variabilities.svg#axes_5"></use>
+</svg>
+</div>
+<p class="small">
+<i class="fa fa-arrow-circle-right"></i>
+          In simple terms: when the <span class="warning">total variability</span> is fixed,
+          the more the <span class="u-danger strong">variability between groups</span> stands out compared to the <span class="u-info strong">variability within groups</span>,
+          the easier it is to tell the groups apart. In other words, a bigger difference between groups (relative to the spread within each group) means the groups are more likely to be truly <span class="u">different</span> from each other.
+        </p>
+</div>
+</div>
+</div>
+</section>
+<!-- ANOVA -->
+<section>
+<div class="grid-wrapper">
+<div class="header">
+<h2>Analysis Of Variance</h2>
+</div>
+<div class="content">
+<div class="grid-generic" style="grid-template-columns:1fr;grid-auto-rows:auto;gap:1vmin;">
+<p class="quoted no-margin-top" style="font-size:80%;">
+        An <span class="strong">AN</span>alysis <span class="strong">O</span>f 
+        <span class="strong">VA</span>riance (ANOVA) is a comparison between the 
+        <span class="em">variability between groups</span> to the 
+        <span class="em">variability within groups</span>. The statistic of interest 
+        that reflects this comparison between the two types of variability when 
+        performing an ANOVA is the <span class="strong u em">F-statistic</span>.
+      </p>
+<div class="grid-generic" style="grid-template-columns:6fr 1fr 6fr 1fr 6fr;grid-template-rows:1fr;gap:5px;">
+<div class="framed border-warning" style="height:100%;display:grid;align-content:center;">
+<p>
+            Total Variability
+          </p>
+</div>
+<div>
+          $$\phantom{ }=\phantom{ }$$
+        </div>
+<div class="framed border-danger" style="height:100%;display:grid;align-content:center;">
+<p>
+            Between Groups Variability
+          </p>
+</div>
+<div>
+          $$\phantom{ }+\phantom{ }$$
+        </div>
+<div class="framed border-info" style="height:100%;display:grid;align-content:center;">
+<p>
+            Within Groups Variability
+          </p>
+</div>
+</div>
+<p style="text-align:left;">
+        Each of these variabilities relies on the 
+        <span class="u">calculation of the sums of squares</span> 
+        (<span class="strong">$SS$</span>) deviations.
+      </p>
+<div class="grid-generic" style="grid-template-columns:6fr 1fr 6fr 1fr 6fr;grid-template-rows:1fr;gap:5px;">
+<div class="framed border-warning" style="height:100%;display:grid;align-content:center;">
+<p>
+            Total Variance $SS_{\mathrm{Total}}$
+          </p>
+</div>
+<div>
+          $$\phantom{ }=\phantom{ }$$
+        </div>
+<div class="framed border-danger" style="height:100%;display:grid;align-content:center;">
+<p>
+            Between Groups Variance $SS_{\mathrm{Groups}}$ (a.k.a $SS_{\mathrm{Between}}$)
+          </p>
+</div>
+<div>
+          $$\phantom{ }+\phantom{ }$$
+        </div>
+<div class="framed border-info" style="height:100%;display:grid;align-content:center;">
+<p>
+            "Error" Variance $SS_{\mathrm{Error}}$ (a.k.a. $SS_{\mathrm{Within}}$)
+          </p>
+</div>
+</div>
+<div class="grid-generic" style="grid-template-columns:6fr 1fr 6fr 1fr 6fr;grid-template-rows:1fr;gap:5px;">
+<div class="framed border-warning" style="height:100%;display:grid;align-content:center;">
+<p>
+            $$\sum_{i=1}^{n}(x_{i}-\hat{x})^2$$
+          </p>
+</div>
+<div>
+          $$\phantom{ }=\phantom{ }$$
+        </div>
+<div class="framed border-danger" style="height:100%;display:grid;align-content:center;">
+<p>
+            $$\sum_{g=1}^{k}n_{g}(\bar{x}_{g}-\hat{x})^2$$
+          </p>
+</div>
+<div>
+          $$\phantom{ }+\phantom{ }$$
+        </div>
+<div class="framed border-info" style="height:100%;display:grid;align-content:center;">
+<p>
+            $$\sum_{g=1}^{k}\sum_{i=1}^{n_g}(x_{gi}-\bar{x}_{g})^2$$
+          </p>
+</div>
+</div>
+</div>
+</div>
+</div>
+<!-- </section> -->
+</section>
+<section data-background-image="lib/img/statistics_comp_3.png" data-background-size="cover" id="section-title-5">
+<div class="grid-wrapper">
+<div class="section-title-content" id="section-content-5">
+<div class="section-number">
+<span class="large-number">
+                  5
+                </span>
+</div>
+<div class="headlines">
+<h2 class="r-fit-text">
+                  The F-Statistic
+                </h2>
+<h3>
+                  Partions Of Variance
+                </h3>
+</div>
+</div>
+</div>
+<style>
+  #section-content-5.section-title-content {
+    background-color: rgba(240, 240, 240, 0.6) !important;
+    border-radius: 2rem !important;
+    box-shadow: 0 0 2rem 2rem rgba(240, 240, 240, 0.6) !important;
+  }
+</style>
+<aside class="notes">
+<p>Let's look at the F-statistic a little deeper.</p>
+</aside>
+</section> <!-- End section title -->
+<!-- F - Statistic -->
+<section>
+<div class="grid-wrapper">
+<div class="header">
+<h2>The $\operatorname{F}$-statistic</h2>
+</div>
+<div class="content" style="justify-content:start;">
+<div class="grid-generic" style="grid-template-columns:1fr;grid-auto-rows:auto;gap:1vmin;">
+<p>
+          The $F$-statistic is a <span class="strong">ratio</span> of the 
+          <span class="u-danger">variability between groups</span> and the 
+          <span class="u-info">variability withing groups</span>,
+          but <span class="strong">uses the mean variability</span> instead of the 
+          total variability for each component.
+        </p>
+<p>
+          $F=\frac{\class{danger}{\textrm{Mean variability between groups}}}{\class{info}{\textrm{Mean variability within groups}}}$
+        </p>
+<p>
+          $F=\frac{\class{danger}{\textrm{Mean SS}_{Group}}}{\class{info}{\textrm{Mean SS}_{Error}}}=
+          \frac{\class{danger}{\frac{\textrm{SS}_{Group}}{(k-1)}} }{\class{info}{\frac{\textrm{SS}_{Error}}{(n-k)}}}$
+        </p>
+<p>
+<span class="u em">Notes</span>
+</p>
+<ul class="smaller push-left">
+<li>
+            $k$: number of groups 
+          </li>
+<li>
+            $n$: number of data points
+          </li>
+<li>
+            $(k-1)$ and $(n-k)$ are the respective degrees of freedom for the variability between and within groups (degree of freedom for the total variability is $(n-1)$).
+          </li>
+</ul>
+</div>
+</div>
+</div>
+</section>
+<!-- ANOVA Interactive -->
+<section>
+<div class="grid-wrapper">
+<div class="header">
+<h2>Analysis Of Variance</h2>
+</div>
+<div class="content">
+<div class="grid-generic" style="grid-template-columns:1fr;grid-template-rows:auto 1fr;gap:5px;">
+<div class="grid-generic" style="grid-template-columns:5fr 6fr 1fr 6fr 1fr 6fr;grid-template-rows:1fr;gap:5px;">
+<div style="align-content:center;display:grid;height:100%">
+<p>
+              $F=\frac{\class{danger}{\textrm{Mean SS}_{Group}}}{\class{info}{\textrm{Mean SS}_{Error}}}$
+            </p>
+</div>
+<div class="framed border-warning" style="height:100%;display:grid;align-content:center;">
+<p>
+              $$\sum_{i=1}^{n}(x_{i}-\hat{x})^2$$
+            </p>
+</div>
+<div>
+            $$\phantom{ }=\phantom{ }$$
+          </div>
+<div class="framed border-danger" style="height:100%;display:grid;align-content:center;">
+<p>
+              $$\sum_{g=1}^{k}n_{g}(\bar{x}_{g}-\hat{x})^2$$
+            </p>
+</div>
+<div>
+            $$\phantom{ }+\phantom{ }$$
+          </div>
+<div class="framed border-info" style="height:100%;display:grid;align-content:center;">
+<p>
+              $$\sum_{g=1}^{k}\sum_{i=1}^{n_g}(x_{gi}-\bar{x}_{g})^2$$
+            </p>
+</div>
+</div>
+<vizzy data-src="lib/interactive/anova-variability.html" data-style="grid-column: 2/3;" style="height:65vh;display:grid;align-items: start;justify-items: center;grid-template-columns: 1fr 2.3fr 1fr;">
+          [
+            {
+              index: 1, 
+              activate: () =&gt; window.updateGraph(26.6, 0.94),
+              reverse: () =&gt; window.updateGraph(37.43, 1.25)
+            },
+            {
+              index: 2,
+              activate: () =&gt; window.updateGraph(18.6, 1.51),
+              reverse: () =&gt; window.updateGraph(54, 1.4)
+            },
+            {
+              index: 3,
+              activate: () =&gt; window.updateGraph(60.6, 0.14),
+              reverse: () =&gt; window.updateGraph(18.6, 1.51)
+            }
+          ]
+         </vizzy>
+</div>
+</div>
+</div>
+</section>
+<!-- The $\mathbb{F}$ Distribution -->
+<section>
+<div class="grid-wrapper">
+<div class="header">
+<h2>The $\mathbb{F}$-Distribution</h2>
+</div>
+<div class="content">
+<div class="grid-generic" style="grid-template-columns:1fr 1fr;grid-auto-rows:auto;gap:1vmin;">
+<div>
+<p>
+          The <span class="pop">Null Distribution</span> for the $f$-statistic that is 
+          described by the parameters for <span class="info">within group ($n-k$)</span> 
+          and <span class="danger">between group ($k-1$)</span> <span class="warning">degrees of freedom</span>.
+        </p>
+</div>
+<div>
+<img src="lib/img/f-distribution.svg" width="100%"/>
+</div>
+</div>
+</div>
+</div>
+</section>
+<!-- F-distribution -->
+<section>
+<div class="grid-wrapper">
+<div class="header">
+<h2>The $\mathbb{F}$-Distribution</h2>
+</div>
+<div class="content">
+<div class="grid-generic" style="grid-template-columns:1fr;grid-auto-rows:auto;gap:1vmin;">
+<p>
+          The <span class="strong">Null Distribution</span> for the $f$-statistic that is 
+          described by the parameters for<br><span class="info">within group ($n-k$)</span> 
+          and <span class="danger">between group ($k-1$)</span> <span class="warning">degrees of freedom</span>.
+        </br></p>
+<div class="grid-generic" style="grid-template-columns:1fr 1fr;grid-template-rows:1fr;gap:1vmin;">
+<div class="q3-width framed border-danger no-margin-bottom" style="display:grid;align-items:center;justify-items:center;height:50vh;">
+<p class="q3-width smaller">
+              A p-value is obtained by computing the area 
+              under the curve for $\mathbb{F}\geq f_{observed}$.
+            </p>
+<img class="no-margin q3-width fragment" src="lib/img/ftable_01.gif" style="margin-bottom:10px;overflow:hidden;object-fit:cover;"/>
+</div>
+<div class="full-width">
+<svg viewbox="0 0 432 288" width="100%">
+<use xlink:href="lib/img/ants-sandwich-theory-f.svg#axes_1"></use>
+<use xlink:href="lib/img/ants-sandwich-theory-f.svg#axes_2"></use>
+</svg>
+</div>
+</div>
+</div>
+</div>
+</div>
+<aside class="notes">
+<p>In the F-table for alpha of 0.01, we see the critical value is 5.7804. Is our result significant at the 0.01 level? No, since our p-value is 0.011 and the F was 5.63.</p>
+</aside>
+<!-- </section> -->
+</section>
+<section>
+<!-- Understanding the SS terms -->
+<!-- <section> -->
+<div class="grid-wrapper">
+<div class="header">
+<h2>Interpretation the $SS$ Terms</h2>
+</div>
+<div class="content">
+<div class="grid-generic full-width smallest" style="grid-template-columns:1fr 1fr;grid-auto-rows:auto;gap:2px;">
+<!-- top left column -->
+<div class="no-top-margin framed border-muted">
+<p class="muted strong left-justify">
+            Statistic:
+          </p>
+<div class="fragment big" data-fragment-index="1">
+            $$\mathcal{F}=\frac{\class{warning}{SS_{between}}}{\class{info}
+            {SS_{Within}}}=\frac{\class{warning}{\partial^2(fit,null)}}
+            {\class{info}{\partial^2(fit,data)}}$$
+          </div>
+</div>
+<!-- top right column -->
+<div class="no-top-margin framed border-muted">
+<p class="muted left-justify fragment" data-fragment-index="5">Effect Size:</p>
+<div class="fragment big" data-fragment-index="5">
+            $$R^2=\eta^2=\frac{\class{warning}{\partial^2(fit,null)}}{\class{success}{\partial^2(data,null)}}$$
+          </div>
+</div>
+<!-- Bottom -->
+<div class="no-top-margin fragment" data-fragment-index="1" style="grid-column:1/3;justify-content:center;justify-self:center;">
+<svg height="60vh" version="1.1" viewbox="0 0 795 395" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+<defs>
+<style type="text/css">
+                *{stroke-linecap:butt;stroke-linejoin:round;}
+              </style>
+</defs>
+<use xlink:href="lib/img/f-stat-geom.svg#axes_1"></use>
+<use xlink:href="lib/img/f-stat-geom.svg#axes_2"></use>
+<use class="fragment" data-fragment-index="5" xlink:href="lib/img/f-stat-geom.svg#axes_3"></use>
+<use class="fragment" data-fragment-index="3" xlink:href="lib/img/f-stat-geom.svg#axes_4"></use>
+<use class="fragment" data-fragment-index="4" xlink:href="lib/img/f-stat-geom.svg#axes_5"></use>
+<use class="fragment" data-fragment-index="2" xlink:href="lib/img/f-stat-geom.svg#axes_6"></use>
+<use class="fragment" data-fragment-index="2" xlink:href="lib/img/f-stat-geom.svg#axes_7"></use>
+<use class="fragment" data-fragment-index="2" xlink:href="lib/img/f-stat-geom.svg#axes_8"></use>
+<use class="fragment" data-fragment-index="6" xlink:href="lib/img/f-stat-geom.svg#axes_10"></use>
+<use class="fragment" data-fragment-index="6" xlink:href="lib/img/f-stat-geom.svg#axes_11"></use>
+<use class="fragment" data-fragment-index="6" xlink:href="lib/img/f-stat-geom.svg#axes_12"></use>
+<use class="fragment" data-fragment-index="6" xlink:href="lib/img/f-stat-geom.svg#axes_13"></use>
+</svg>
+</div>
+</div>
+</div>
+</div>
+<aside class="notes">
+<p>Large F, distance between fit and null (means and grand mean: group variance) in euclidean space is large.</p>
+<p>Small F, distance between the fit and data (means and points: residuals) is larger that fit-null distance.</p>
+<p>
+      F = SSB/SSW.
+
+      So then, when F is large, then (fit,null) greater than (fit,data) and 
+      when F is small (less than 1) then (fit,null) less than (fit,data).
+      
+      And the same case can be said about the reduced, we are just correcting the _data_ 
+      term for "mixed" effects.
+    </p>
+</aside>
+<!-- </section> -->
+</section>
+<section>
+<!-- Understanding the SS terms -->
+<!-- <section> -->
+<div class="grid-wrapper">
+<div class="header">
+<h2>Geometric Interpretation</h2>
+</div>
+<div class="content">
+<div class="grid-generic full-width smallest" style="grid-template-columns:1fr 1fr;grid-template-rows:auto 1fr;gap:2px;">
+<!-- top left column -->
+<div class="no-top-margin framed border-muted">
+<p class="muted strong left-justify">
+            Statistic:
+          </p>
+<div class="big">
+            $$\mathcal{F}=\frac{\class{warning}{SS_{between}}}{\class{info}
+            {SS_{Within}}}=\frac{\class{warning}{\partial^2(fit,null)}}
+            {\class{info}{\partial^2(fit,data)}}$$
+          </div>
+</div>
+<!-- top right column -->
+<div class="no-top-margin framed border-muted">
+<p class="muted left-justify">Effect Size:</p>
+<div class="big">
+            $$R^2=\eta^2=\frac{\partial^2(fit,null)}{\partial^2(data,null)}$$
+          </div>
+</div>
+<!-- Bottom -->
+<div class="grid-generic no-top-margin fragment" data-fragment-index="1" style="grid-column:1/3;justify-content:center;justify-self:center;grid-template-columns:1fr 1fr;grid-auto-rows:auto;gap:1vmin;">
+<div style="justify-content:center;">
+<svg height="60vh" style="max-height:100%;" version="1.1" viewbox="0 50 412 395" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+<defs>
+<style type="text/css">
+                  *{stroke-linecap:butt;stroke-linejoin:round;}
+                </style>
+</defs>
+<use xlink:href="lib/img/f-stat-geom-standard.svg#axes_1"></use>
+<use xlink:href="lib/img/f-stat-geom-standard.svg#axes_2"></use>
+<use class="fragment" data-fragment-index="1" xlink:href="lib/img/f-stat-geom-standard.svg#axes_3"></use>
+<use class="fragment" data-fragment-index="1" xlink:href="lib/img/f-stat-geom-standard.svg#axes_4"></use>
+</svg>
+</div>
+<div style="justify-content:center;">
+<svg height="50vh" style="max-height:100%;" version="1.1" viewbox="0 20 432 395" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+<defs>
+<style type="text/css">
+                  *{stroke-linecap:butt;stroke-linejoin:round;}
+                </style>
+</defs>
+<use xlink:href="lib/img/f-stat-geom-explo.svg#axes_1"></use>
+<use xlink:href="lib/img/f-stat-geom-explo.svg#axes_2"></use>
+<use class="fragment" data-fragment-index="2" xlink:href="lib/img/f-stat-geom-explo.svg#axes_3"></use>
+<use class="fragment" data-fragment-index="2" xlink:href="lib/img/f-stat-geom-explo.svg#axes_4"></use>
+<use class="fragment" data-fragment-index="2" xlink:href="lib/img/f-stat-geom-explo.svg#axes_5"></use>
+<use class="fragment" data-fragment-index="3" xlink:href="lib/img/f-stat-geom-explo.svg#axes_6"></use>
+<use class="fragment" data-fragment-index="4" xlink:href="lib/img/f-stat-geom-explo.svg#axes_7"></use>
+<use class="fragment" data-fragment-index="4" xlink:href="lib/img/f-stat-geom-explo.svg#axes_8"></use>
+<use class="fragment" data-fragment-index="5" xlink:href="lib/img/f-stat-geom-explo.svg#axes_9"></use>
+<use class="fragment" data-fragment-index="5" xlink:href="lib/img/f-stat-geom-explo.svg#axes_10"></use>
+<use class="fragment" data-fragment-index="5" xlink:href="lib/img/f-stat-geom-explo.svg#axes_11"></use>
+<use class="fragment" data-fragment-index="2" xlink:href="lib/img/f-stat-geom-explo.svg#axes_12"></use>
+</svg>
+</div>
+</div>
+</div>
+</div>
+</div>
+<aside class="notes">
+<p>Large F, distance between fit and null (mean and grand mean: group variance) in euclidean space is large.</p>
+<p>Small F, distance between the fit and data (mean and points: residuals) is larger that fit-null distance.</p>
+<p>Think back to trigonometry, if the ratio of the opposite over the adjacent is large, then the angle is large.</p>
+</aside>
+<!-- </section> -->
+</section>
+<section>
+<!-- Wrapup -->
+<div class="grid-wrapper">
+<div class="header">
+<h2>Summary</h2>
+</div>
+<div class="content">
+<div class="grid-generic full-width left-justify smaller" style="grid-template-columns: 1fr; grid-auto-rows: auto; row-gap: 2vmin">
+<div class="border-bottom fragment" data-fragment-index="1">
+<p><i class="check"></i> Hypothesis testing for regression slopes uses t-statistics with SE($\hat{\beta}$)</p>
+</div>
+<div class="border-bottom fragment" data-fragment-index="2">
+<p><i class="check"></i> Multiple regression coefficients represent partial effects holding other predictors constant</p>
+</div>
+<div class="border-bottom fragment" data-fragment-index="3">
+<p><i class="check"></i> Multicollinearity occurs when predictors are highly correlated (VIF $&gt;$ 5-10)</p>
+</div>
+<div class="border-bottom fragment" data-fragment-index="4">
+<p><i class="check"></i> ANOVA partitions total variability into between-group and within-group components</p>
+</div>
+<div class="border-bottom fragment" data-fragment-index="5">
+<p><i class="check"></i> The F-statistic compares $\frac{SS_{Between}/(k-1)}{SS_{Within}/(n-k)}$ to test group differences</p>
+</div>
+<div class="border-bottom fragment" data-fragment-index="6">
+<p><i class="check"></i> ANOVA extends inference from 2 groups to multiple categorical levels</p>
+</div>
+<div class="fragment smaller" data-fragment-index="7" style="margin-top: 3vmin; padding-top: 3vmin; border-top: 2px solid var(--r-heading-color, #222);">
+<p style="font-size: 1.1em; margin-bottom: 2vmin;"><strong>Next Time:</strong></p>
+<ul style="list-style: none; padding-left: 0;">
+<li style="margin-bottom: 1.5vmin;"><i class="fa-solid fa-arrow-right"></i> Work through a complete 1-way ANOVA example step-by-step</li>
+<li><i class="fa-solid fa-arrow-right"></i> Introduce post hoc tests for pairwise comparisons (Tukey HSD, Bonferroni)</li>
+</ul>
+</div>
+</div>
+</div>
+</div>
+</section>
+</div>
+<footer class="main-footer">
+<span>
+          Lecture 19
+        </span>
+<span style="text-align:center;">
+</span>
+<span style="text-align:right;">
+<a href="https:\\khrisgriffis.com" rel="noopener noreferrer" target="_blank">Khris Griffis ©2025</a>
+</span>
+</footer>
+</div>
+<script src="./src/reveal.js">
+</script>
+<script src="./src/plugin/notes/notes.js">
+</script>
+<script src="./src/plugin/highlight/highlight.js">
+</script>
+<script src="./src/plugin/math/math.js">
+</script>
+<script src="./src/plugin/reveal-splash/reveal-splash.js">
+</script>
+<script src="./src/plugin/vizzy-reveal/vizzy.js">
+</script>
+<script>
+      Reveal.initialize({
+              autoSlide: 0,
+              center: true,
+              controls: true,
+              controlsBackArrows: "faded",
+              controlsLayout: "bottom-right",
+              display: "block",
+              fragments: true,
+              fragmentInURL: true,
+              hash: true,
+              hideCursorTime: 5000,
+              keyboard: true,
+              mobileViewDistance: 3,
+              mouseWheel: false,
+              navigationMode: "linear",
+              overview: true,
+              pdfMaxPagesPerSlide: 1,
+              pdfSeparateFragments: false,
+              preloadIframes: null,
+              progress: false,
+              showNotes: false,
+              showSlideNumber: "print",
+              sortFragmentsOnSync: true,
+              touch: true,
+              transition: "fade",
+              transitionSpeed: "default",
+              viewDistance: 3,
+              backgroundTransition: "fade",
+              controlsTutorial: false,
+              embedded: false,
+              help: true,
+              hideInactiveCursor: true,
+              history: false,
+              loop: false,
+              previewLinks: false,
+              rtl: false,
+              shuffle: false,
+              slideNumber: false,
+              width: 1920,
+              height: 1080,
+              margin: 0.081,
+              minScale: 0.08,
+              maxScale: 1.67,
+              mathjax4: {
+                mathjax: "./src/plugin/mathjax/tex-chtml.js",
+                loader: {
+                  load: [
+                    "[tex]/html",
+                  ],
+                },
+                tex: {
+                  packages: {
+                    '[+]': [
+                      "html",
+                    ],
+                  },
+                  inlineMath: [
+                    ["$", "$"],
+                    ["\\(", "\\)"],
+                  ],
+                  displayMath: [
+                    ["$$", "$$"],
+                    ["\\[", "\\]"],
+                  ],
+                  processEscapes: true,
+                  processEnvironments: true,
+                  processRefs: true,
+                },
+                options: {
+                  skipHtmlTags: [
+                    "script",
+                    "noscript",
+                    "style",
+                    "textarea",
+                    "pre",
+                  ],
+                  enableMenu: true,
+                  menuOptions: {
+                    settings: {
+                      enrich: false,
+                      speech: false,
+                      braille: false,
+                      subtitles: false,
+                      inTabOrder: false,
+                      assistiveMml: false,
+                      showTex: true,
+                      semantics: true,
+                    },
+                    annotationTypes: {
+                      TeX: [
+                        "TeX",
+                        "LaTeX",
+                        "application/x-tex",
+                      ],
+                    },
+                  },
+                },
+                chtml: {
+                  scale: 0.8,
+                  minScale: 0.4,
+                },
+                Safe: {
+                  sizeMin: 0.4,
+                  sizeMax: 1.25,
+                },
+                output: {
+                  linebreaks: {
+                    inline: true,
+                    width: "100%",
+                    lineleading: 0.2,
+                    LinebreakVisitor: null,
+                  },
+                },
+              },
+              notes: {
+
+              },
+              highlight: {
+
+              },
+              vizzy: {
+                autoRunTransitions: true,
+                autoTransitionDelay: 100,
+                devMode: false,
+                onSlideChangedDelay: 0,
+              },
+              splash: {
+                splashImage: "lib/img/ME3040_splash.png",
+                text: "Welcome to ME3040!",
+                minimumDisplay: 2,
+              },
+            plugins: [RevealNotes, RevealHighlight, RevealMath.MathJax4, Splash, Vizzy]
+            });
+    </script>
+</body>
+</html>

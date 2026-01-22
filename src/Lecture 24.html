@@ -1,0 +1,2542 @@
+<!DOCTYPE html>
+
+<html lang="en-US">
+<head>
+<meta charset="utf-8"/>
+<meta content="notranslate" name="google"/>
+<meta content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" name="viewport"/>
+<title>
+      Lecture 24 - Statistical Power Rationale and Analysis
+    </title>
+<link href="lib\favicon.png" rel="icon" type="image/x-icon"/>
+<link href="./src/css/reset.css" rel="stylesheet"/>
+<link href="./src/css/reveal.css" rel="stylesheet"/>
+<link href="./src/css/revealpack.css" rel="stylesheet"/>
+<link href="./src/theme/drG.css" id="theme" rel="stylesheet"/>
+<!-- highlight.js theme -->
+<link href="./src/theme/magula.css" id="highlight-theme" rel="stylesheet"/>
+<!-- Custom CSS -->
+<!-- Custom Scripts -->
+<!-- Print PDF and Show logic -->
+<script>
+      const params = window.location.search.replace('?', '').split('+');
+            const hasPrintPDF = params.includes('print-pdf');
+            const hasShow = params.includes('show');
+
+            const link = document.createElement('link');
+            link.rel = 'stylesheet';
+            link.type = 'text/css';
+            link.href = hasPrintPDF ? './src/css/print/pdf.css' : './src/css/print/paper.css';
+            document.head.appendChild(link);
+
+            if (hasPrintPDF && hasShow) {
+                const style = document.createElement('style');
+                style.innerHTML = `
+                    html.print-pdf .reveal .slides .pdf-page section .print-invisible,
+                    html.reveal-print .reveal .slides .pdf-page section .print-invisible {
+                        visibility: visible !important;
+                        display: block !important;
+                    }
+                `;
+                document.head.appendChild(style);
+            }
+    </script>
+<!-- Deck CSS Injections -->
+<!-- Deck Script Injections -->
+<!-- Deck Raw Injections -->
+</head>
+<body>
+<div class="reveal">
+<div class="slides">
+<section data-background-image="lib/img/uncertainty-bg.png" data-background-size="cover" id="deck-title-slide">
+<div class="title-slide background">
+<div class="headline">
+<h2 class="r-fit-text">
+                Lecture 24 - Statistical Power
+              </h2>
+<h3>
+                Rationale and Analysis
+              </h3>
+</div>
+<div class="sub-header">
+<p class="by">
+                Khris Griffis, Ph.D.
+              </p>
+</div>
+<div class="byline">
+<p class="byinfo">
+                CSULA: ME3040
+              </p>
+</div>
+</div>
+</section>
+<section>
+<div class="grid-wrapper">
+<div class="header">
+<h2>Today's Objectives</h2>
+</div>
+<div class="content">
+<div class="grid-generic full-width left-justify big" style="grid-template-columns: 1fr; grid-auto-rows: auto; row-gap: 5vmin">
+<div class="border-bottom fragment" data-fragment-index="1">
+<p><i class="target"></i> Distinguish between Type I and Type II errors and understand their relationship to statistical power</p>
+</div>
+<div class="border-bottom fragment" data-fragment-index="2">
+<p><i class="target"></i> Explain how sample size, effect size, and significance level affect statistical power</p>
+</div>
+<div class="border-bottom fragment" data-fragment-index="3">
+<p><i class="target"></i> Perform post hoc power analysis to evaluate the power of completed studies</p>
+</div>
+<div class="border-bottom fragment" data-fragment-index="4">
+<p><i class="target"></i> Conduct a priori power analysis to determine required sample sizes for planned studies</p>
+</div>
+<div class="border-bottom fragment" data-fragment-index="5">
+<p><i class="target"></i> Recognize the limitations of statistical significance testing, including publication bias and multiple testing problems</p>
+</div>
+</div>
+</div>
+</div>
+<aside class="notes">
+<p>Today we will be discussing statistical power, which is a crucial concept in experimental design and data analysis. We will cover the following topics:</p>
+<ul>
+<li>Distinguishing between Type I and Type II errors and understanding their relationship to statistical power</li>
+<li>Explaining how sample size, effect size, and significance level affect statistical power</li>
+<li>Performing post hoc power analysis to evaluate the power of completed studies</li>
+<li>Conducting a priori power analysis to determine required sample sizes for planned studies</li>
+<li>Recognizing the limitations of statistical significance testing, including publication bias and multiple testing problems</li>
+</ul>
+</aside>
+<!-- </section> -->
+</section>
+<section data-background-image="lib/img/statistical_significance_cave.png" id="section-title-1">
+<div class="grid-wrapper">
+<div class="section-title-content" id="section-content-1">
+<div class="section-number">
+<span class="large-number">
+                  1
+                </span>
+</div>
+<div class="headlines">
+<h2 class="r-fit-text">
+                  Retire Statistical Significance
+                </h2>
+<h3>
+                  The P-Value Is Not A Good Measure Of Evidence
+                </h3>
+</div>
+</div>
+</div>
+<style>
+  #section-content-1.section-title-content {
+    background-color: rgba(255, 255, 255, 0.8) !important;
+    border-radius: 2rem !important;
+    box-shadow: 0 0 2rem 2rem rgba(255, 255, 255, 0.9) !important;
+  }
+</style>
+<aside class="notes">
+<p>Section Notes</p>
+</aside>
+</section> <!-- End section title -->
+<section data-auto-animate="" data-background-image="lib/img/statistical_significance_cave.png" data-background-size="contain">
+<div class="grid-wrapper">
+<div class="header">
+<img alt="Retire Statistical Significance" src="lib/img/nature_retire_statsig.png" style="max-height:15vh;"/>
+</div>
+<div class="content">
+<div style="height: 70vh;">
+</div>
+</div>
+<div class="foot-left">
+<p class="left-justify big"><a class="pop" href="https://www.nature.com/articles/d41586-019-00857-9" target="_blank">Source</a></p>
+</div>
+</div>
+<aside class="notes">
+<p>They mean setting a threshold is arbitrary, the social ramifications should be considered, and 'non-significant' results are not always 'no effect'.</p>
+<p>They also mean that the p-value is not a good measure of evidence.</p>
+<p>There are many calls to retire the p-value altogether.</p>
+</aside>
+</section>
+<section>
+<div class="grid-wrapper">
+<div class="header">
+<h2>Why retire statistical significance?</h2>
+</div>
+<div class="content">
+<div class="grid-generic" style="grid-template-columns:1fr;grid-auto-rows:auto;gap:1vmin;">
+<p class="big in">Is there a problem in scientific reporting?</p>
+<div style="height:60vh;align-self:center;align-items:center;">
+<p class="danger fragment" data-fragment-index="1" style="font-size:400%;">Yes!</p>
+</div>
+</div>
+</div>
+</div>
+</section>
+<!-- Irreproducible research -->
+<section>
+<div class="grid-wrapper">
+<div class="header">
+<img alt="Irreproducible research" src="lib/img/bostonglobe_reproducibility_problem.png" style="max-height:25vh;"/>
+</div>
+<div class="content">
+<div class="grid-generic" style="grid-template-columns:1fr 2fr;grid-auto-rows:auto;gap:1vmin;">
+<div style="align-self:center;align-items:center;">
+<img alt="View p-values" src="lib/img/view_pvalues.png" style="width:100%;"/>
+</div>
+<div class="left-justify small">
+<p class="danger">Attempts to quantify how much research is wrong have been sobering.</p>
+<ul class="small">
+<li>
+            Scientists at Bayer HealthCare reported that when they tried to reproduce 67 published discoveries in oncology, women's health, and cardiovascular disease, <span class="u-danger">only a quarter of the time</span> were their in-house results completely consistent with what had been reported. 
+          </li>
+<li>
+            A scientist at Amgen disclosed that, despite concerted effort, the company had successfully repeated <span class="u-danger">only six of 53</span> major cancer findings. 
+          </li>
+<li>
+            Last year, neuroscience researchers tried to repeat five studies that showed 17 links between certain brain structures and behaviors - for example, a finding that people with more gray matter in particular brain regions also have more Facebook friends. The researchers could <span class="u-danger">not replicate any of the connections</span> and found evidence for what scientists call the <span class="s-quote">null hypothesis</span> - the idea that there was no relationship.
+          </li>
+</ul>
+</div>
+</div>
+</div>
+</div>
+<aside class="notes">
+<p>Many published results fail to hold up when other scientists try to repeat the experiments.</p>
+<p>Large-scale reviews show that only a small portion of reported discoveries can actually be reproduced.</p>
+<p>This pattern suggests that breakdowns in reproducibility are common, even in high-profile biomedical and neuroscience research.</p>
+</aside>
+</section>
+<!-- What Are The Causes? -->
+<section data-auto-animate="">
+<div class="grid-wrapper">
+<div class="header">
+<h2>What's Causing This Crisis?</h2>
+</div>
+<div class="content">
+<div class="grid-generic" style="grid-template-columns:1.5fr 1fr;grid-auto-rows:auto;gap:1vmin;">
+<div class="fragment" data-fragment-index="1" style="justify-content:center;justify-items:center;align-content:center;align-items:center;">
+<img alt="Nature weak stat standards" src="lib/img/nature_weak_stat_standards.png" style="max-width:45vw;"/>
+</div>
+<div class="fragment" data-fragment-index="1" style="justify-content:center;justify-items:center;align-content:center;align-items:center;">
+<img alt="PNAS Johnson revised standards" src="lib/img/pnas_johnson_revised_standards.png" style="max-width:45vw;"/>
+<p class="fragment" data-fragment-index="2">
+          ... a root cause of nonreproducibility is traced to the conduct of significance tests at inappropriately high levels of significance.
+        </p>
+</div>
+<div class="framed border-danger full-width fragment" data-fragment-index="3" style="grid-column:1/3;">
+<p class="bigger danger">Bad Statistics!</p>
+</div>
+</div>
+</div>
+</div>
+<aside class="notes">
+<p>Generally speaking, the problem is even bigger than just the statistics, but for us, we can get a start on fixing the statistical problems.</p>
+<p>Listen, your PI is going to want a p-value before your paper can even get to a conference, let alone a journal.</p>
+</aside>
+</section>
+<!-- Pitfalls -->
+<section>
+<div class="grid-wrapper">
+<div class="header">
+<h4>Formal Hypothesis Testing</h4>
+</div>
+<div class="content">
+<div class="grid-generic" style="grid-template-columns:1fr;grid-auto-rows:auto;gap:5vmin;">
+<p class="sided border-danger">
+          Hypothesis testing is very powerful, as it helps shed light on <span class="danger">the likelihood that an observed effect could be due to random chance</span>.
+        </p>
+<p class="sided border-pop">
+          However, statistical significance <span class="u-pop">is not foolproof</span>, and <span class="pop">it is possible to make the wrong decision</span>, rejecting a true null hypothesis or not rejecting a false null hypothesis.
+        </p>
+<div class="grid-generic fragment" data-fragment-index="1" style="grid-template-columns:1fr 1fr 1fr;grid-template-rows:auto;gap:1vmin;">
+<img alt="It's just noise" class="fragment" data-fragment-index="1" src="lib/img/meme_statistically_noise.png" style="width:100%;"/>
+<img alt="Stuck at 0.05" class="fragment" data-fragment-index="2" src="lib/img/meme_stuck_at_05.png" style="width:100%;"/>
+<img alt="Distracted Boyfriend" class="fragment" data-fragment-index="3" src="lib/img/meme_distractedboyfriend_drug_discovery.jpg" style="width:100%;"/>
+</div>
+</div>
+</div>
+</div>
+<aside class="notes">
+<p>
+      Hypothesis testing itself isn't the real problem, we use maths to model literally everything, but only in statistics do we find fallacy of 
+      prescribing a single number to "truth". 
+    </p>
+<p>
+      If you're not aware, which I suspect you are since no-one here is a mathematician or physicist, then all mathematical models are wrong. They are the distillation of how we think the world works, but they are not the world itself. 
+    </p>
+<p>
+      For example, in Newtonian mechanics, you may plug-in a "negative mass" and get a solution where the object accelerates into an applied force, which is clearly wrong. But it turns out you may observe something that looks like this behavior, but it's not actually a negative mass, there's something else going on. 
+    </p>
+<p>
+      This is why we need to be careful with our models, and why we need to be careful with our statistics.
+    </p>
+</aside>
+<!-- </section> -->
+</section>
+<section data-background-image="lib/img/mouse_probabilities.png" id="section-title-2">
+<div class="grid-wrapper">
+<div class="section-title-content" id="section-content-2">
+<div class="section-number">
+<span class="large-number">
+                  2
+                </span>
+</div>
+<div class="headlines">
+<h2 class="r-fit-text">
+                  The Darker Problems
+                </h2>
+<h3>
+                  There Are Three Kinds Of Lies: Lies, Damned Lies, And Statistics. - Mark Twain
+                </h3>
+</div>
+</div>
+</div>
+<style>
+  #section-content-2.section-title-content {
+    background-color: rgba(20, 20, 20, 0.6) !important;
+    border-radius: 2rem !important;
+    box-shadow: 0 0 2rem 2rem rgba(20, 20, 20, 0.6) !important;
+    align-self: center;
+  }
+  #section-content-2.section-title-content .headlines h3 {
+    color: white;
+  }
+  #section-content-2.section-title-content .headlines h2 {
+    text-shadow: 0 0 10px white;
+  }
+  #section-content-2.section-title-content .section-number .large-number {
+    color: rgba(230, 230, 230, 0.7);
+  }
+</style>
+<aside class="notes">
+<p>So we've introduced the plan for producing better statistics. But there are some darker problems.</p>
+<p>These are more along social and ethical issues, but again they start with you and your decisions to do the right thing.</p>
+<p>Mark Twain's quote is a commentary on the idea that statistics can be persuasive, even when used inappropriately.</p>
+</aside>
+</section> <!-- End section title -->
+<!-- Definition -->
+<section>
+<div class="grid-wrapper">
+<div class="header">
+<h2>Publication Bias</h2>
+</div>
+<div class="content">
+<div class="grid-generic" style="grid-template-columns:1fr;grid-auto-rows:1fr;gap:1vmin;">
+<p class="quoted">
+          Publication bias refers to the fact that <span class="strong">usually only the significant results get published</span>.
+        </p>
+<p>
+<i class="fa fa-arrow-circle-right danger"></i>
+          The one study that turns out significant gets published, and no one knows about all the insignificant results (also known as the <span class="danger">file drawer problem</span>)
+        </p>
+<div class="bordered border-pop">
+<p>Publication bias, <span class="u">combined with the problem of multiple testing</span> can yield very misleading results.</p>
+</div>
+</div>
+</div>
+</div>
+</section>
+<!-- Cartoon 1 -->
+<section data-auto-animate="">
+<div class="grid-wrapper">
+<div class="header">
+<h2>Jelly-Beans Cause Acne!</h2>
+</div>
+<div class="content">
+<div class="grid-generic box-width" style="grid-template-columns:1fr;grid-auto-rows:auto;gap:1vmin;">
+<div data-id="img-base" style="grid-column:1/2;grid-row:1/2;justify-content:center;align-content:center;display:grid;">
+<img src="lib/img/xkcd-jelly-beans-1.png" width="960px"/>
+</div>
+<div data-id="img-overlay" style="grid-column:1/2;grid-row:1/2;justify-content:center;align-content:center;display:grid;">
+</div>
+</div>
+</div>
+</div>
+</section>
+<!-- Cartoon 2 -->
+<section data-auto-animate="">
+<div class="grid-wrapper">
+<div class="header">
+<h2>Jelly-Beans Cause Acne!</h2>
+</div>
+<div class="content">
+<div class="grid-generic box-width" style="grid-template-columns:1fr;grid-auto-rows:auto;gap:1vmin;">
+<div data-id="img-base" style="grid-column:1/2;grid-row:1/2;justify-content:center;align-content:start;display:grid;">
+<img src="lib/img/xkcd-jelly-beans-2.png" width="960px"/>
+</div>
+<div data-id="img-overlay" style="grid-column:1/2;grid-row:1/2;justify-content:center;align-content:center;display:grid;height:100%;">
+<svg height="700" viewbox="0 0 960 700" width="960">
+<rect height="15" style="stroke: black; stroke-width: 1; fill: purple;" width="30" x="10" y="310"></rect>
+<rect height="15" style="stroke: black; stroke-width: 1; fill: brown;" width="30" x="195" y="310"></rect>
+<rect height="15" style="stroke: black; stroke-width: 1; fill: pink;" width="30" x="380" y="310"></rect>
+<rect height="15" style="stroke: black; stroke-width: 1; fill: blue;" width="30" x="565" y="310"></rect>
+<rect height="15" style="stroke: black; stroke-width: 1; fill: teal;" width="30" x="750" y="310"></rect>
+<rect height="15" style="stroke: black; stroke-width: 1; fill: salmon;" width="30" x="10" y="650"></rect>
+<rect height="15" style="stroke: black; stroke-width: 1; fill: red;" width="30" x="195" y="650"></rect>
+<rect height="15" style="stroke: black; stroke-width: 1; fill: turquoise;" width="30" x="380" y="650"></rect>
+<rect height="15" style="stroke: black; stroke-width: 1; fill: magenta;" width="30" x="565" y="650"></rect>
+<rect height="15" style="stroke: black; stroke-width: 1; fill: yellow;" width="30" x="750" y="650"></rect>
+</svg>
+</div>
+</div>
+</div>
+</div>
+</section>
+<!-- Cartoon 3 -->
+<section data-auto-animate="">
+<div class="grid-wrapper">
+<div class="header">
+<h2>Jelly-Beans Cause Acne!</h2>
+</div>
+<div class="content">
+<div class="grid-generic box-width" style="grid-template-columns:1fr;grid-auto-rows:auto;gap:1vmin;">
+<div data-id="img-base" style="grid-column:1/2;grid-row:1/2;justify-content:center;align-content:start;display:grid;">
+<img src="lib/img/xkcd-jelly-beans-3.png" width="960px"/>
+</div>
+<div data-id="img-overlay" style="grid-column:1/2;grid-row:1/2;justify-content:center;align-content:center;display:grid;height:100%;">
+<svg height="700" viewbox="0 0 960 700" width="960">
+<rect height="15" style="stroke: black; stroke-width: 1; fill: grey;" width="30" x="10" y="310"></rect>
+<rect height="15" style="stroke: black; stroke-width: 1; fill: tan;" width="30" x="195" y="310"></rect>
+<rect height="15" style="stroke: black; stroke-width: 1; fill: cyan;" width="30" x="380" y="310"></rect>
+<rect height="15" style="stroke: black; stroke-width: 1; fill: green;" width="30" x="565" y="310"></rect>
+<rect height="15" style="stroke: black; stroke-width: 1; fill: #E0B0FF;" width="30" x="750" y="310"></rect>
+<rect height="15" style="stroke: black; stroke-width: 1; fill: beige;" width="30" x="10" y="650"></rect>
+<rect height="15" style="stroke: black; stroke-width: 1; fill: #C8A2C8;" width="30" x="195" y="650"></rect>
+<rect height="15" style="stroke: black; stroke-width: 1; fill: black;" width="30" x="380" y="650"></rect>
+<rect height="15" style="stroke: black; stroke-width: 1; fill: #FFE5B4;" width="30" x="565" y="650"></rect>
+<rect height="15" style="stroke: black; stroke-width: 1; fill: orange;" width="30" x="750" y="650"></rect>
+<rect class="fragment" height="320" style="fill: none; stroke-width:8;stroke:green" width="180" x="550" y="20"></rect>
+</svg>
+</div>
+</div>
+</div>
+</div>
+</section>
+<!-- Cartoon 4 -->
+<section data-auto-animate="">
+<style>
+    @keyframes bounceGrowRotate {
+      0%, 100% {
+        transform: translateY(0) scale(1) rotate(0deg);
+      }
+      20%, 80% {
+        transform: translateY(-5px) scale(1.03) rotate(-2deg);
+      }
+      50% {
+        transform: translateY(-10px) scale(1.05) rotate(2deg);
+      }
+    }
+    
+    img.bouncy {
+        animation: bounceGrowRotate 3s cubic-bezier(0.68, -0.55, 0.27, 1.55) infinite;
+    }
+  
+  </style>
+<div class="grid-wrapper">
+<div class="header">
+<h2>Jelly-Beans Cause Acne!</h2>
+</div>
+<div class="content">
+<div class="grid-generic box-width" style="grid-template-columns:1fr;grid-auto-rows:auto;gap:1vmin;">
+<div data-id="img-base" style="grid-column:1/2;grid-row:1/2;justify-content:center;align-content:start;display:grid;">
+<img class="bouncy" src="lib/img/xkcd-jelly-beans-4.png" width="960px"/>
+</div>
+</div>
+</div>
+</div>
+</section>
+<!-- This should scare you! -->
+<section>
+<div class="grid-wrapper">
+<div class="header">
+<h2>Multiple Testing and Publication Bias</h2>
+</div>
+<div class="content" style="gap:10vmin;">
+<ol>
+<li>
+          $\alpha$ of all tests with true null hypotheses will yield <span class="strong">significant results just by chance</span>
+</li>
+<li>
+          The one that <span class="u-pop">happens to be significant</span> is the one that <span class="pop">gets published</span>
+</li>
+</ol>
+<div class="framed border-danger fragment bigger">
+<span class="danger strong">THIS SHOULD SCARE YOU!</span><br/>
+<span class="smallest">And make you more suspicious when you get or see a stunning result!</span>
+</div>
+</div>
+</div>
+</section>
+<!-- PNAS (2012) -->
+<section>
+<div class="grid-wrapper">
+<div class="header left-justify">
+<h3>PNAS (2012)</h3>
+</div>
+<div class="content">
+<div class="grid-generic" style="grid-template-columns:1fr;grid-auto-rows:auto;gap:1vmin;">
+<div class="half-width">
+<img alt="PNAS (2012) misconduct headline" src="lib/img/pnas2012_misconduct_headline.png"/>
+<img alt="PNAS (2012) misconduct abstract" src="lib/img/pnas2012_misconduct_abstract.png"/>
+</div>
+</div>
+</div>
+</div>
+</section>
+<!-- Ivan Oransky & RetractionWatch.com -->
+<section>
+<div class="grid-wrapper">
+<div class="header">
+<h2>Ivan Oransky &amp; RetractionWatch.com</h2>
+</div>
+<div class="content">
+<div class="grid-generic" style="grid-template-columns:1fr 3fr;grid-auto-rows:auto;gap:1vmin;">
+<img alt="Lacour retraction announcement" src="lib/img/lacour_retraction_announce.png"/>
+<img alt="Lacour retraction prompt" class="fragment" data-fragment-index="1" src="lib/img/lacour_retraction_prompt.png"/>
+</div>
+</div>
+</div>
+<aside class="notes">
+<p>RetractionWatch.com is a website that tracks retractions of scientific papers.</p>
+<p>Don't get yourself in this situation!</p>
+</aside>
+</section>
+<!-- Retractions Correlate With Impact Factor -->
+<section>
+<div class="grid-wrapper">
+<div class="header">
+<h2>Retractions Correlate With Impact Factor</h2>
+</div>
+<div class="content">
+<div class="grid-generic" style="grid-template-columns:1fr;grid-auto-rows:auto;gap:1vmin;">
+<div class="half-width">
+<img alt="Retractions Correlate With Impact Factor" src="lib/img/retractions_correlate_with_IF.png"/>
+</div>
+</div>
+</div>
+</div>
+<aside class="notes">
+<p>Higher cited / read journals are more likely to retract papers, as of 2011 at least.</p>
+</aside>
+</section>
+<!-- Pharma Marketing -->
+<section>
+<div class="grid-wrapper">
+<div class="header">
+<h2>Pharma Marketing</h2>
+</div>
+<div class="content">
+<div class="grid-generic" style="grid-template-columns:1fr;grid-auto-rows:auto;gap:1vmin;">
+<div style="justify-content:center;align-content:center;display:grid;">
+<img alt="David Feinberg Paxil Scandal" src="lib/img/ucla_feinberg_paxil.png" style="width:100%;"/>
+</div>
+</div>
+</div>
+</div>
+</section>
+<!-- How Did This Happen? -->
+<section>
+<div class="grid-wrapper">
+<div class="header">
+<h2>How Did This Happen?</h2>
+</div>
+<div class="content">
+<div class="grid-generic" style="grid-template-columns:1fr 4fr;grid-auto-rows:auto;gap:1vmin;">
+<div>
+<img alt="Cult of Statistical Significance" src="lib/img/CultOfStatSig.jpg"/>
+</div>
+<div>
+<div class="framed border-danger">
+<p class="quoted left-justify small">
+            There is no god of profitable scientific action, but Sir Ronald Fisher is his prophet. 
+            And computation of p-values is the central ritual of the cult.
+          </p>
+<p class="right-justify smaller muted">- Ziliak &amp; McCloskey (2008)</p>
+</div>
+<div class="fragment smallest" data-fragment-index="1">
+<ul>
+<li data-icon="" role="fa">
+<span class="strong">W. Edwards Deming:</span>
+<span class="s-quote">Statisticians and management misguide each other and keep the vicious cycle [of calculating t-tests] going.</span>
+              (1982)
+            </li>
+<li data-icon="" role="fa">
+<span class="strong">William Kruskal:</span>
+<span class="s-quote">Well, I guess it's a cheap way to get marketable results.</span>
+</li>
+<li data-icon="" role="fa">
+<span class="strong">Modernism:</span>
+              Fisher emerged as mechanical methods in all fields, from math to manufacturing, were coming to climax. Medicine, biology, social work, and the social sciences were just developing their national associations and developing standards.
+            </li>
+<li data-icon="" role="fa">
+<span class="strong">Robert Merton:</span>
+<span class="s-quote">Bureaucratization of Knowledge</span> and increasing systematization of modern life in large organizations. <span class="s-quote">Adherence to the rules, originally conceived as a means, becomes transformed into an end-in-itself. Formalism, even ritualism ensures with an unchallenged insistence upon punctilious adherence to formalized procedures. This may be exaggerated to the point where primary concern with conformity to the rules interferes with the achievement of the purposes of the organization.</span>
+              (1949)
+            </li>
+<li data-icon="" role="fa">
+<span class="strong">Ziliak and McCloskey:</span>
+<span class="s-quote">The trick is to unshackle the bureaucracy of scientism, to break its mechanical rules, change its prejudiced incentives, create new rituals, train capacity. No simple trick.</span>
+</li>
+</ul>
+</div>
+</div>
+</div>
+</div>
+</div>
+<!-- </section> -->
+</section>
+<section data-background-image="lib/img/power_4.png" data-background-size="cover" id="section-title-3">
+<div class="grid-wrapper">
+<div class="section-title-content" id="section-content-3">
+<div class="section-number">
+<span class="large-number">
+                  3
+                </span>
+</div>
+<div class="headlines">
+<h2 class="r-fit-text">
+                  Statistical Power
+                </h2>
+<h3>
+                  Mitigating Errors
+                </h3>
+</div>
+</div>
+</div>
+<style>
+  #section-content-3.section-title-content {
+    background-color: rgba(240, 240, 240, 0.6) !important;
+    border-radius: 2rem !important;
+    box-shadow: 0 0 2rem 2rem rgba(240, 240, 240, 0.6) !important;
+  }
+</style>
+<aside class="notes">
+<p>Section Notes</p>
+</aside>
+</section> <!-- End section title -->
+<!-- False Positive Rate -->
+<section>
+<div class="grid-wrapper">
+<div class="header">
+<h2>False Positive Rate ($\alpha$)</h2>
+</div>
+<div class="content">
+<div class="grid-generic" style="grid-template-columns:1.5fr 1fr;grid-auto-rows:auto;gap:1vmin;">
+<div>
+<img alt="Drummond and Vowler (2012) False Positives" src="lib/img/drummond-vowler2012-falsepositives.png"/>
+</div>
+<div class="small left-justify">
+<p>
+          In the long run, if we accept $p \approx 0.05$ as a threshold possibility, we
+          make the correct decision 95 times in 100 experiments. We will misclassify 5%
+          of experiments as positive when this is not the case. The type I error rate is the
+          rate of classification of results as positive (different) when in fact there is no
+          difference: the false positive rate. In the context of <span class="s-quote">trust</span> in results, a false
+          positive rate of 5% is generally considered acceptable.
+        </p>
+<p class="fragment info" data-fragment-index="1">
+          $\alpha$ is the probability of saying there is an effect, where the effect is truly from random chance.
+        </p>
+</div>
+</div>
+</div>
+<div class="foot-right">
+<p><a href="https://journals.physiology.org/doi/pdf/10.1152/advan.00118.2012">Drommond and Vowler, 2012</a></p>
+</div>
+</div>
+</section>
+<!-- Jumping Frogs-->
+<section>
+<div class="grid-wrapper">
+<div class="header">
+<h2>Jumping Frogs</h2>
+</div>
+<div class="content">
+<div class="grid-generic" style="grid-template-columns:1.5fr 1fr;grid-auto-rows:auto;gap:1vmin;">
+<div class="big">
+<p class="question smaller">Does locale affect frog jumping</p>
+<p class="fragment smaller em" data-fragment-index="1">
+          From ANOVA, we have the null hypothesis that if all the frogs are from the same population, then the mean jump distance will be the same. <span class="danger">The probability of observing at least this result is $p=0.37$</span>
+</p>
+</div>
+<div style="align-content: center;">
+<img alt="Drummond and Vowler (2012) False Positives" src="lib/img/drummond-vowler2012-samples.png"/>
+</div>
+</div>
+</div>
+<div class="foot-right">
+<p><a href="https://journals.physiology.org/doi/pdf/10.1152/advan.00118.2012">Drommond and Vowler, 2012</a></p>
+</div>
+</div>
+<aside class="notes">
+<p>We could have observed this result 37 percent of the time just by chance. This is not enough to reject the null hypothesis.</p>
+</aside>
+</section>
+<!-- Family Wise Error Rates -->
+<section>
+<div class="grid-wrapper">
+<div class="header">
+<h2>Family Wise Error Rates</h2>
+</div>
+<div class="content">
+<div class="grid-generic" style="grid-template-columns:2fr 1fr;grid-auto-rows:auto;gap:1vmin;">
+<div class="left-justify">
+<p class="danger">
+          Skipping an omnibus detection step can lead to conflated errors
+        </p>
+<p class="fragment" data-fragment-index="1">
+<span class="s-quote">Family Wise Error Rate</span> is the probability of making at least one type I error across all comparisons.
+        </p>
+<p class="fragment" data-fragment-index="2">
+<span class="s-quote">False Discovery Rate</span> is the expected proportion of false positives among all significant results.
+        </p>
+<p class="fragment" data-fragment-index="3">
+<span class="s-quote">Significant</span> results begin to show up by chance:
+        </p>
+<p class="fragment smaller em" data-fragment-index="4">
+          Original P values for all the possible comparisons, in order of size, are given
+          in column 1. The comparisons are in the second column. In the third column,
+          the critical P values required have been generated by dividing the originally
+          chosen threshold of 0.05 by the number of comparisons remaining as the
+          column is descended. In no case is the original P value less than the adjusted
+          critical value: we conclude that none of the comparisons is significant.
+        </p>
+</div>
+<div class="left-justify">
+<img alt="Drummond and Vowler (2012) False Positives" class="fragment" data-fragment-index="3" src="lib/img/drummond-vowler2012-pvalues.png"/>
+</div>
+</div>
+</div>
+</div>
+</section>
+<!-- Family Wise Error Rates -->
+<section>
+<div class="grid-wrapper">
+<div class="header">
+<h2>Family Wise Error Rates</h2>
+</div>
+<div class="content">
+<div class="grid-generic" style="grid-template-columns:2fr 1fr;grid-auto-rows:auto;gap:1vmin;">
+<div class="left-justify">
+<p class="s-quote">
+          In many instances, scientific papers are brimful of two-way comparisons and we cannot be sure that we are not just being presented with a chance finding that has resulted from a succession of comparisons, as the authors seek for something positive to report.
+        </p>
+<p>
+          The number of pairwise comparisons that can be made (dashed line)
+          increases with the number of groups available. As the number of comparisons
+          increases, the error rate (rate of false positive conclusions) also increases
+          (continuous line).
+        </p>
+</div>
+<div>
+<img alt="Drummond and Vowler (2012) False Positives" src="lib/img/drummond-vowler2012-rates.png"/>
+</div>
+</div>
+</div>
+</div>
+</section>
+<!-- Type II Error: False Negatives -->
+<section>
+<div class="grid-wrapper">
+<div class="header">
+<h2>Type II Error: False Negatives ($\beta$)</h2>
+</div>
+<div class="content">
+<div class="grid-generic" style="grid-template-columns:1fr;grid-auto-rows:auto;gap:1vmin;">
+<p>Reducing the False Positive Rate ($\alpha$) increases the False Negative Rate ($\beta$).</p>
+<div class="half-width" style="align-content: center; justify-content: center;justify-self: center;">
+<img alt="Drummond and Vowler (2012) False Positives" class="graphic" src="lib/img/drummond-vowler2012-fdr.png"/>
+</div>
+</div>
+</div>
+</div>
+</section>
+<!-- Making false statements -->
+<section>
+<div class="grid-wrapper">
+<div class="header">
+<h2>Powerless Statements</h2>
+</div>
+<div class="content">
+<div class="grid-generic" style="grid-template-columns:1fr;grid-auto-rows:auto;gap:1vmin;">
+<div class="note-script bigger fragment box-width" data-fragment-index="1">
+<p>
+            ... at this point, I've spent a lot of time with the president. And <span class="strong">not once</span> have I seen him do something that was mean, or cruel, or wrong. <span class="strong danger">Not once.</span>
+</p>
+<p class="right-justify smaller">-Elon Musk (2025)</p>
+</div>
+<p class="fragment left-justify" data-fragment-index="2">
+          We hear this claim all the time: <span class="s-quote">There is no evidence that X is toxic.</span>
+</p>
+<p class="fragment left-justify" data-fragment-index="3">
+          This is not the same as saying <span class="s-quote">X is not toxic.</span>
+</p>
+<p class="fragment left-justify danger" data-fragment-index="4">
+          If a Null Hypothesis cannot be rejected, this is not sufficent evidence that there is NO Effect.
+        </p>
+</div>
+</div>
+</div>
+<aside class="notes">
+<p>We have to be careful about the language we use. Statements like "I've never seen him do anything mean, or cruel, or wrong" are not helpful. They are not helpful because they are not helpful.</p>
+<p>Carl Sagan famously said "extraordinary claims require extraordinary evidence", and "Absence of evidence is not evidence of absence".</p>
+</aside>
+<!-- </section> -->
+</section>
+<section>
+<!-- Types Of Errors -->
+<!-- <section data-auto-animate> -->
+<style>
+    #er-table td {
+      text-align: center; /* Centers content horizontally */
+      vertical-align: middle; /* Centers content vertically */
+      font-size: 120%;
+    }
+  </style>
+<div class="grid-wrapper">
+<div class="header">
+<h2>Types Of Significance Testing Errors</h2>
+</div>
+<div class="content">
+<div class="grid-generic" style="grid-template-columns:1fr 1fr;grid-auto-rows:auto;gap:5vmin;">
+<div class="box-width" data-id="stay-put" style="grid-column:1/3;align-self:start;justify-self:center;">
+<p class="left-justify u em">
+            Errors can, and do, happen!
+          </p>
+<ul class="small left-justify">
+<li>A <span class="danger">Type I</span> error is rejecting a true null (false positive)</li>
+<li>A <span class="danger">Type II</span> error is not rejecting a false null (false negative)</li>
+</ul>
+</div>
+<div data-id="do-change" style="grid-column:1/3;">
+<table id="er-table">
+<tbody>
+<tr>
+<td class="border-nobottom"></td>
+<td class="border-nobottom"></td>
+<td colspan="2"><span class="strong">Decision</span></td>
+</tr>
+<tr>
+<td class="border-nobottom"></td>
+<td class="border-right"></td>
+<td class="border-right bg-warning-light">Reject H$_0$</td>
+<td class="border-right bg-info-light">Do not reject H$_0$</td>
+</tr>
+<tr class="border-nobottom">
+<td class="border-nobottom border-right" rowspan="2">
+<span class="strong">Truth</span>
+</td>
+<td class="border-right bg-info-light">
+                  H$_0$ true
+                </td>
+<td class="border-right fragment" data-fragment-index="3">
+<span class="danger"><i class="fas fa-exclamation-triangle"></i> Type I</span> error
+                </td>
+<td class="border-right fragment" data-fragment-index="1">
+<span class="success small"><i class="far fa-smile fa-2x"></i> True</span> negative
+                </td>
+</tr>
+<tr class="border-nobottom">
+<td class="border-right border-bottom bg-warning-light">H$_0$ false</td>
+<td class="border-right border-bottom fragment" data-fragment-index="2">
+<span class="success small"><i class="far fa-smile fa-2x"></i> True</span> positive
+                </td>
+<td class="border-right border-bottom fragment" data-fragment-index="4">
+<span class="danger"><i class="fas fa-exclamation-triangle"></i> Type II</span> error
+                </td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+</div>
+</div>
+<aside class="notes">
+<p>Fragment order: h0 true and not rejecting, h0 false and rejecting, h0 true and rejecting, h0 false and not rejecting</p>
+</aside>
+</section>
+<section data-auto-animate="">
+<div class="grid-wrapper">
+<div class="header">
+<h2>Types Of Significance Testing Errors</h2>
+</div>
+<div class="content">
+<div class="grid-generic" style="grid-template-columns:1fr;grid-auto-rows:auto;gap:5vmin;">
+<div class="box-width" data-id="stay-put" style="align-self:start;justify-self:center;">
+<p class="left-justify u em">
+            Errors can, and do, happen!
+          </p>
+<ul class="small left-justify">
+<li>A <span class="danger">Type I</span> error is rejecting a true null (false positive)</li>
+<li>A <span class="danger">Type II</span> error is not rejecting a false null (false negative)</li>
+</ul>
+</div>
+<div class="q3-width" data-id="do-change" style="align-self:start;justify-self:center;">
+<img src="lib/img/type1-type2-error.svg" width="100%"/>
+</div>
+</div>
+</div>
+</div>
+<aside class="notes">
+<p>So the question is, how do we mitigate these errors?</p>
+</aside>
+</section>
+<!-- Type 1 Probability -->
+<section>
+<div class="grid-wrapper">
+<div class="header">
+<h2>Probability of Type I Errors</h2>
+</div>
+<div class="content">
+<div class="grid-generic box-width" style="grid-template-columns:2fr 1fr;grid-auto-rows:auto;gap:2vmin;justify-self:center;">
+<div>
+<p class="em u">
+            If the null hypothesis is true:
+          </p>
+<ul class="smaller">
+<li>5% of statistics will be in the most extreme 5%</li>
+<li>5% of statistics will give p-values less than 0.05</li>
+<li>5% of statistics will lead to rejecting H$_0$ at $\alpha=0.05$</li>
+</ul>
+<p>
+<i class="fas fa-arrow-circle-right danger"></i>
+            If $\alpha=0.05$, there is a 5% chance of a Type I error
+          </p>
+</div>
+<div>
+<svg viewbox="40 0 390 288" width="100%">
+<use xlink:href="lib/img/error-type1-probability.svg#axes_2"></use>
+<use xlink:href="lib/img/error-type1-probability.svg#axes_1"></use>
+</svg>
+</div>
+<div class="fragment" data-fragment-index="1">
+<p class="em u">
+            If the null hypothesis is true:
+          </p>
+<ul class="smaller">
+<li>1% of statistics will be in the most extreme 1%</li>
+<li>1% of statistics will give p-values less than 0.01</li>
+<li>1% of statistics will lead to rejecting H$_0$ at $\alpha=0.01$</li>
+</ul>
+<p>
+<i class="fas fa-arrow-circle-right pop"></i>
+            If $\alpha=0.01$, there is a 1% chance of a Type I error
+          </p>
+</div>
+<div class="fragment" data-fragment-index="1">
+<svg viewbox="40 0 390 288" width="100%">
+<use xlink:href="lib/img/error-type1-probability.svg#axes_3"></use>
+<use xlink:href="lib/img/error-type1-probability.svg#axes_1"></use>
+</svg>
+</div>
+<p class="bg-danger-light black fragment" data-fragment-index="2" style="grid-column: 1/3;">
+          For each test, the probability of making a Type I error <span class="strong">is $\alpha$</span>.
+        </p>
+</div>
+</div>
+</div>
+<aside class="notes">
+<p>How can we reduce the probability of a Type I error?</p>
+<p>Change our significance level $\alpha$.</p>
+</aside>
+</section>
+<!-- Type 2 Probability: n -->
+<section>
+<div class="grid-wrapper">
+<div class="header">
+<h2>Probability of Type II Errors</h2>
+</div>
+<div class="content no-hang">
+<p class="bg-warning-light question">
+        How can we reduce the probability of making a Type II Error
+      </p>
+<p class="black smaller">
+        That is, how could we increase the probability of rejecting the null when the 
+        null hypothesis is rejectable, i.e., <span class="em">false</span>?
+      </p>
+<div class="row">
+<div class="col-50">
+<p class="u-info fragment left-justify" data-fragment-index="1">
+<span class="circled-bg-info">1</span>
+            Increase the sample size
+          </p>
+</div>
+</div>
+<div class="fragment" data-fragment-index="2">
+<p class="fragment" data-fragment-index="2">
+          Larger sample sizes <span class="strong">decrease the variability of the sampling distribution</span>.
+        </p>
+<ul>
+<li class="fragment" data-fragment-index="3">
+            With <span class="pop">small sample sizes</span>, even 
+            <span class="u-pop">large differences or effects may not be statistically 
+              significant</span>, and Type II errors are common.
+          </li>
+<li class="fragment" data-fragment-index="4">
+            But with <span class="pop">large sample sizes</span>, even a 
+            <span class="u-pop">very small difference or effect can be 
+              statistically significant</span>
+</li>
+</ul>
+<p class="fragment" data-fragment-index="5">
+<i class="fas fa-arrow-circle-right success"></i>
+          Increased $n$ reduces chances of Type II errors 
+          <span class="fragment" data-fragment-index="6"><i class="fas fa-arrow-right"></i> increases 
+          <span class="strong u">statistical power</span>.</span>
+</p>
+</div>
+</div>
+</div>
+<aside class="notes">
+<p>
+      Why do we care about the sampling distribution?
+    </p>
+<p>
+      Think about comparing Means, if the sampling distribution of 2 means are heavily overlapped, 
+      what's the liklihood that we'll be able to tell they are different or from different populations?
+    </p>
+</aside>
+</section>
+<!-- Type 2 Probability: n diagram -->
+<section>
+<div class="grid-wrapper">
+<div class="header">
+<h2>Sample Size Impacts Detectability</h2>
+</div>
+<div class="content">
+<div class="grid-generic box-width" style="grid-template-columns:auto 1fr;grid-auto-rows:auto;gap:2vmin;">
+<div class="left-justify">
+<p>
+<span class="u em">Set 1:</span><br/>
+            Mean: 16 <br/>
+            SD: 5 <br/>
+</p>
+<p class="down-3">
+<span class="u em">Set 2:</span><br/>
+            Mean: 20 <br/>
+            SD: 5 <br/>
+</p>
+<p class="down-3">
+<span class="u em">Statistic:</span><br/>
+<span class="success">$\bar{x}_2-\bar{x}_1=4$</span>
+</p>
+</div>
+<div class="grid-generic" style="grid-template-columns:3.5fr 5fr;grid-auto-rows:auto;gap:5vmin;">
+<div>
+<svg style="margin-top: 0;" viewbox="0 0 288 288" width="100%">
+<use xlink:href="lib/img/pvalue-sample-size-increase.svg#axes_1"></use>
+<use class="fragment" data-fragment-index="1" xlink:href="lib/img/pvalue-sample-size-increase.svg#axes_3"></use>
+<use class="fragment" data-fragment-index="2" xlink:href="lib/img/pvalue-sample-size-increase.svg#axes_4"></use>
+</svg>
+</div>
+<div>
+<svg style="margin-top: 0;" viewbox="0 0 380 288" width="100%">
+<use xlink:href="lib/img/pvalue-sample-size-increase-sampling-dist.svg#axes_1"></use>
+<use class="fragment" data-fragment-index="1" xlink:href="lib/img/pvalue-sample-size-increase-sampling-dist.svg#axes_2"></use>
+<use class="fragment" data-fragment-index="2" xlink:href="lib/img/pvalue-sample-size-increase-sampling-dist.svg#axes_3"></use>
+<use xlink:href="lib/img/pvalue-sample-size-increase-sampling-dist.svg#axes_4"></use>
+</svg>
+</div>
+<div style="display:flex;flex-direction:row;gap:5vmin;grid-column:1/3;grid-row:2/3;">
+<div class="bg-info-light black full-width">
+<p>
+                (n=9)<br/>$p=0.1109$
+              </p>
+</div>
+<div class="bg-warning-light black fragment full-width" data-fragment-index="1">
+<p>
+                (n=15)<br/>$p=0.0376$
+              </p>
+</div>
+<div class="bg-danger-light black fragment full-width" data-fragment-index="2">
+<p>
+                (n=21)<br/>$p=0.0132$
+              </p>
+</div>
+</div>
+<div class="fragment" data-fragment-index="3" style="grid-column:1/3;grid-row:3/4;">
+<p class="question">
+              Why does the Null Distribution change with sample size
+            </p>
+</div>
+</div>
+</div>
+</div>
+</div>
+<aside class="notes">
+<p>
+      Given two samples in my experiment, the Null Distribution of the Differences will take on a different shape depending on the sample size.
+    </p>
+<p>
+      This is the basis of the t-distribution's DOF!
+    </p>
+<p>
+      The Null Distribution is the sampling distribution of random chance differences between the two groups.
+    </p>
+</aside>
+</section>
+<!-- Type 2 Probability: significance -->
+<section>
+<div class="grid-wrapper">
+<div class="header">
+<h2>Probability of Type II Errors</h2>
+</div>
+<div class="content">
+<div class="grid-generic" style="grid-template-columns:1fr;grid-auto-rows:auto;gap:1vmin;">
+<p class="bg-warning-light question">
+          How can we reduce the probability of making a Type II Error
+        </p>
+<p class="black smaller">
+          That is, how could we increase the probability of rejecting the null when the 
+          null hypothesis is rejectable, i.e., <span class="em">false</span>?
+        </p>
+<div class="grid-generic box-width" style="grid-template-columns:1fr 1fr;grid-auto-rows:auto;gap:1vmin;">
+<div>
+<p class="u-info left-justify">
+<span class="circled-bg-info">1</span>
+              Increase the sample size
+            </p>
+</div>
+<div>
+<p class="left-justify fragment u-pink" data-fragment-index="1">
+<span class="circled-bg-pink">2</span> 
+              Increase the significance level
+            </p>
+</div>
+</div>
+<div class="grid-generic box-width" style="grid-template-columns:7fr 3fr;grid-auto-rows:auto;gap:2vmin;">
+<div data-fragment-index="1">
+<svg viewbox="0 0 432 288" width="100%">
+<use xlink:href="lib/img/error-type1-type2-power-trade-off.svg#axes_1"></use>
+<use class="fragment" data-fragment-index="2" xlink:href="lib/img/error-type1-type2-power-trade-off.svg#axes_2"></use>
+<use xlink:href="lib/img/error-type1-type2-power-trade-off.svg#axes_3"></use>
+<use class="fragment" data-fragment-index="4" xlink:href="lib/img/error-type1-type2-power-trade-off.svg#axes_4"></use>
+</svg>
+</div>
+<div class="fragment" data-fragment-index="3" style="align-content: center;height:100%;">
+<p class="smaller info">
+              Increase $\alpha$ to reduce the chance of Type II error.
+            </p>
+<p class="smaller danger">
+              Decrease $\alpha$ to reduce the chance of Type I error.
+            </p>
+</div>
+</div>
+</div>
+</div>
+</div>
+</section>
+<!-- Significance Level And Errors -->
+<section>
+<div class="grid-wrapper">
+<div class="header">
+<h2>Significance Level and Errors</h2>
+</div>
+<div class="content">
+<div class="grid-generic" style="grid-template-columns:1fr;grid-auto-rows:auto;gap:1vmin;">
+<p class="small">
+          While we wish to avoid both types of errors, in practice we must accept some trade-off between them:
+        </p>
+<div class="grid-generic" style="grid-template-columns:1fr 1fr;grid-auto-rows:auto;gap:1vmin;">
+<div class="fragment small" data-fragment-index="0">
+<p class="strong">
+              If we set <span class="pop">$\alpha$ too low</span>:
+            </p>
+<ul>
+<li class="warning">It becomes more difficult to reject $H_0$ (conservative).</li>
+<li class="success">This decreases the probability of a Type I error (false positive).</li>
+<li class="danger">But increases the probability of a Type II error (false negative).</li>
+</ul>
+</div>
+<div class="fragment small" data-fragment-index="1">
+<p class="strong">
+              If we set <span class="info">$\alpha$ too high</span>:
+            </p>
+<ul>
+<li class="warning">It becomes easier to reject $H_0$ (liberal).</li>
+<li class="success">This decreases the probability of a Type II error (false negative).</li>
+<li class="danger">But increases the probability of a Type I error (false positive).</li>
+</ul>
+</div>
+</div>
+<div class="fragment" data-fragment-index="2">
+<table id="er-table-small">
+<tbody>
+<tr>
+<td class="border-nobottom"></td>
+<td class="border-nobottom"></td>
+<td colspan="2"><span class="strong">Decision</span></td>
+</tr>
+<tr>
+<td class="border-nobottom"></td>
+<td class="border-right"></td>
+<td class="border-right bg-warning-light">Reject $H_0$</td>
+<td class="border-right bg-info-light">Do not reject $H_0$</td>
+</tr>
+<tr class="border-nobottom">
+<td class="border-nobottom border-right" rowspan="2">
+<span class="strong">Truth</span>
+</td>
+<td class="border-right bg-info-light">
+                  $H_0$ true
+                </td>
+<td class="border-right">
+<p class="danger">$\alpha$: Type I Error</p>
+<p class="fragment smallest">Probability of false positive.</p>
+</td>
+<td class="border-right">
+<p class="success">$1-\alpha$: Correct Decision</p>
+<p class="fragment smallest">Probability of true negative.</p>
+</td>
+</tr>
+<tr class="border-nobottom">
+<td class="border-right border-bottom bg-warning-light">$H_0$ false</td>
+<td class="border-right border-bottom">
+<p class="success">$1-\beta$: Statistical Power</p>
+<p class="fragment smallest">Probability of true positive.</p>
+</td>
+<td class="border-right border-bottom">
+<p class="danger">$\beta$: Type II Error</p>
+<p class="fragment smallest">Probability of false negative.</p>
+</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+</div>
+</div>
+</section>
+<!-- Interactive Power Visualization -->
+<section>
+<div class="grid-wrapper">
+<div class="header">
+<h2>Power And Significance Level</h2>
+</div>
+<div class="content">
+<div class="grid-generic" style="grid-template-columns:1fr 1fr;grid-auto-rows:auto;gap:1vmin;">
+<div class="full-width" style="height:100%;">
+<table id="er-table-small">
+<tbody>
+<tr>
+<td class="border-nobottom"></td>
+<td class="border-nobottom"></td>
+<td colspan="2"><span class="strong">Decision</span></td>
+</tr>
+<tr>
+<td class="border-nobottom"></td>
+<td class="border-right"></td>
+<td class="border-right bg-warning-light">Reject H$_0$</td>
+<td class="border-right bg-info-light">Do not reject H$_0$</td>
+</tr>
+<tr class="border-nobottom">
+<td class="border-nobottom border-right" rowspan="2">
+<span class="strong">Truth</span>
+</td>
+<td class="border-right bg-info-light">
+                  H$_0$ true
+                </td>
+<td class="border-right">
+<p class="danger">$\alpha$: Type I Error</p>
+<p class="smallest">Probability of <span class="em">false positive</span>.</p>
+</td>
+<td class="border-right">
+<p class="success">$1-\alpha$</p>
+<p class="smallest">Probability of <span class="em">true negative</span>.</p>
+</td>
+</tr>
+<tr class="border-nobottom">
+<td class="border-right border-bottom bg-warning-light">H$_0$ false</td>
+<td class="border-right border-bottom">
+<p class="success">$1-\beta$: Statistical Power</p>
+<p class="smallest">Probability of <span class="em">true positive</span>.</p>
+</td>
+<td class="border-right border-bottom">
+<p class="danger">$\beta$: Type II Error</p>
+<p class="smallest">Probability of <span class="em">false negative</span>.</p>
+</td>
+</tr>
+</tbody>
+</table>
+</div>
+<div style="height:100%">
+<vizzy class="framed" data-src="lib/interactive/errors-power.html" style="height:50vh;width:100%;"></vizzy>
+<div class="left-justify smaller">
+<p class="smaller em">Recall that the CDF for the standard normal distribution is $\Phi(Z) = p$, where 
+              $\Phi(Z) = \int_{-\infty}^{Z} \frac{1}{\sqrt{2\pi}} e^{-\frac{z^2}{2}} \, dz$. 
+              Thus, we find the inverse CDF, $\Phi^{-1}(p) = Z$, to get the Z-Value for our 
+              Type I and Type II error rates.
+            </p>
+<p class="smaller em">
+              We find our <span class="strong">Error Rates</span> relative to their sampling distributions: <span class="info">$H_0:\class{danger}{\alpha}$</span>, <span class="warning">$H_a:\class{muted}{\beta}$</span>.
+            </p>
+<p class="smaller">
+              Error rates are related by the $\alpha$ level. With $H_0\&amp; H_a$ on the same 
+              data space, $\beta$ is $\Phi_a(\Phi^{-1}_0(\alpha))$.
+            </p>
+</div>
+</div>
+</div>
+</div>
+</div>
+<aside class="notes">
+<p>Note that beta is the integration of the Ha distribution from negative infinity to the z value corresponding to the Null distribution's alpha level.</p>
+<p><strong>Explanation for Students</strong></p>
+<p>When introducing this concept to students, it would be helpful to clarify:</p>
+<ul>
+<li><strong>Effect Size Consideration:</strong> The noncentral t-distribution considers the effect size you expect between groups. For instance, if you believe the new jet engine is more efficient by a certain margin, this margin (quantified by Cohen's d) influences the noncentrality parameter.</li>
+<li><strong>Connection to H1:</strong> This distribution directly relates to the hypothesis that there is a difference (i.e., H1). Unlike the central t-distribution, which is used under H0 (no difference), the noncentral t-distribution takes the presumed effect into account, making it the distribution of the test statistic under H1.</li>
+<li><strong>Standardization:</strong> The term "standardized" here implies that the effect size has been transformed into a scale that is comparable across different studies or contexts, factoring in the sample size and variance.</li>
+<li><strong>Usage in Power Calculations:</strong> Emphasize that this distribution is crucial for calculating the power of a test, which is the probability of correctly rejecting H0 when H1 is true. The area under the curve of the noncentral t-distribution beyond the critical value of the t-test (determined by the significance level alpha) gives us this probability.</li>
+</ul>
+</aside>
+</section>
+<!-- Understanding Significance Level -->
+<section>
+<div class="grid-wrapper">
+<div class="header">
+<h2>Understanding The Significance Level</h2>
+</div>
+<div class="content">
+<div class="grid-generic" style="grid-template-columns:1fr;grid-auto-rows:auto;gap:5vmin;">
+<p class="em">
+          The significance level $\alpha$, represents the <span class="success strong">tolerable probability of making a Type I error</span>.
+        </p>
+<p class="fragment left-justify">
+<i class="fas fa-arrow-circle-right info"></i>
+<span class="info">If the consequences of a Type I error are severe</span> (for example, approving a new drug that is potentially dangerous) we might use a very small $\alpha$ (perhaps even $\alpha=0.005$).
+        </p>
+<p class="fragment left-justify">
+<i class="fa fa-arrow-circle-right danger"></i>
+<span class="danger">If the consequences of a Type II error are severe</span> (for example, failing to diagnose a treatable disease), we would want to make it easier to reject $\mathrm{H}_0$, so
+          we might use a relatively large $\alpha$. 
+        </p>
+<div class="grid-generic framed border-muted fragment" style="grid-template-columns:1fr 9fr;grid-auto-rows:auto;gap:1vmin;">
+<div style="height:100%;align-content:center;">
+<p class="muted">
+              Key idea <br/>
+<i class="fas fa-lightbulb"></i>
+</p>
+</div>
+<p class="just-justify">
+            Remember that there is always a <span class="pop">trade-off</span> between the two types of errors, so people usually use the common significance levels of <span class="pop">5%</span>, 10% or 1% (but where the perfect balance lies is a complicated question and the increasing subject of debate).
+          </p>
+</div>
+</div>
+</div>
+</div>
+</section>
+<!-- Introduction to Types of Power Analysis -->
+<section>
+<div class="grid-wrapper">
+<div class="header">
+<h2>Introduction to Types of Power Analysis</h2>
+</div>
+<div class="content">
+<div class="grid-generic" style="grid-template-columns:1fr;grid-auto-rows:auto;gap:1vmin;">
+<div class="framed border-muted">
+<p class="small"><strong>Statistical Power Analysis</strong> is a crucial aspect of experimental design, used to determine the likelihood that a study will detect an effect when there is an effect to be detected. It addresses two types of errors:</p>
+<ul>
+<li><strong>Type I Error ($\alpha$):</strong> Incorrectly rejecting the null hypothesis when it is true.</li>
+<li><strong>Type II Error ($\beta$):</strong> Failing to reject the null hypothesis when it is false.</li>
+</ul>
+</div>
+<p class="fragment" data-fragment-index="1">There are two primary types of power analysis:</p>
+<ul>
+<li class="fragment" data-fragment-index="2"><strong>Post Hoc Power Analysis:</strong> Conducted after a study to evaluate the likelihood of committing a Type II error, i.e., failing to detect an effect that is present. This analysis is typically used to understand the power limitations of a completed study.</li>
+<li class="fragment" data-fragment-index="3"><strong>A Priori Power Analysis:</strong> Conducted before a study begins, it is used to determine the necessary sample size to achieve a desired power level, typically set to 80%, to confidently detect an expected effect.</li>
+</ul>
+<p class="fragment em smaller success" data-fragment-index="4">Understanding and applying these analyses help ensure that engineering studies are designed efficiently, with sufficient power to yield meaningful results.</p>
+</div>
+</div>
+</div>
+<aside class="notes">
+    This slide provides a foundational understanding of statistical power and its role in minimizing errors in hypothesis testing. It sets the stage for the subsequent slides detailing specific methodologies and calculations for both post hoc and a priori power analyses in real-world engineering contexts.
+  </aside>
+</section>
+<!-- Introduction to Post Hoc Power Analysis -->
+<section>
+<div class="grid-wrapper">
+<div class="header">
+<h2>Post Hoc Power Analysis</h2>
+</div>
+<div class="content">
+<div class="grid-generic" style="grid-template-columns:1fr;grid-auto-rows:auto;gap:1vmin;">
+<p>In engineering research, post hoc power analysis is conducted after a study to evaluate the power of the test used, often revealing the study's ability to detect effects that exist. This analysis helps in understanding why a study might fail to reject the null hypothesis ('no difference').</p>
+</div>
+</div>
+</div>
+<aside class="notes">
+    Post hoc power analysis often comes into play when unexpected results occur, such as failing to reject the null hypothesis when a difference was expected. This analysis provides insights into whether the test had enough power to detect a significant effect, assuming it exists.
+  </aside>
+</section>
+<!-- The Mathematics of Post Hoc Power Analysis -->
+<section>
+<div class="grid-wrapper">
+<div class="header">
+<h2>Post Hoc Power Analysis</h2>
+</div>
+<div class="content">
+<div class="grid-generic" style="grid-template-columns:1.5fr 1fr;grid-auto-rows:auto;gap:3vmin;">
+<div class="left-justify small">
+<p>Post hoc power analysis relies on three key components:</p>
+<ul>
+<li><span class="info">Observed effect size</span> (calculated from the actual data)</li>
+<li><span class="pop">Sample size</span> (n used in the study)</li>
+<li><span class="danger">Significance level</span> ($\alpha$ used in testing)</li>
+</ul>
+<p class="fragment" data-fragment-index="2">The formula used to calculate power post hoc is:</p>
+<div class="fragment" data-fragment-index="2">$$\text{Power} = \class{success}{1 - \beta} = P(T &gt; t | H_a \text{ is true})$$</div>
+<p class="fragment" data-fragment-index="3">where:</p>
+<ul class="fragment" data-fragment-index="3">
+<li>$\beta$ is the probability of a <span class="info">Type II error</span> (failing to detect a real effect)</li>
+<li>$T$ is the test statistic under the alternative hypothesis $H_a$</li>
+<li>$t$ is the critical value from the null distribution</li>
+</ul>
+</div>
+<div class="fragment" data-fragment-index="1" style="width:100%;height:50vh;border:1px solid #ccc;">
+<svg height="100%" viewbox="0 0 432 288" width="auto">
+<use xlink:href="lib/img/error-type1-type2-power-trade-off.svg#axes_1"></use>
+<use xlink:href="lib/img/error-type1-type2-power-trade-off.svg#axes_2"></use>
+<use xlink:href="lib/img/error-type1-type2-power-trade-off.svg#axes_3"></use>
+<use xlink:href="lib/img/error-type1-type2-power-trade-off.svg#axes_4"></use>
+</svg>
+</div>
+<p class="small em muted fragment" data-fragment-index="4" style="grid-column:1/3;">This calculation tells us the probability that we would have detected an effect of the observed size, given our sample size and significance level.</p>
+</div>
+</div>
+</div>
+<aside class="notes">
+    This slide introduces the mathematical formulae and components necessary for calculating statistical power after the data has been collected.
+  </aside>
+</section>
+<!-- Introduction to A Priori Power Calculation -->
+<section>
+<div class="grid-wrapper">
+<div class="header">
+<h2>A Priori Power Calculation</h2>
+</div>
+<div class="content">
+<div class="grid-generic" style="grid-template-columns:1fr;grid-auto-rows:auto;gap:1vmin;">
+<p>A priori power analysis is conducted before a study begins to ensure that it is adequately powered to detect the expected effect. This type of analysis is crucial for determining the necessary sample size to achieve a specified level of statistical power, often set at 80% to minimize Type II errors.</p>
+</div>
+</div>
+</div>
+<aside class="notes">
+    A priori power calculations are essential in planning scientific studies, ensuring that the sample size is large enough to detect meaningful effects, thereby preventing underpowered studies that might fail to identify significant differences or relationships.
+  </aside>
+</section>
+<section>
+<div class="grid-wrapper">
+<div class="header">
+<h2>What Is A Priori Power Analysis?</h2>
+</div>
+<div class="content">
+<div class="grid-generic" style="grid-template-columns:1fr;">
+<div class="framed border-info">
+<p>Power analysis determines the <strong>sample size</strong> needed to detect an effect, given:</p>
+<ul>
+<li><span class="info">Effect size</span> (e.g. difference in means)</li>
+<li><span class="success">Significance level</span> ($\alpha$, usually 0.05)</li>
+<li><span class="danger">Power</span> ($1 - \beta$, usually 0.80)</li>
+<li><span class="purple">Test type</span> (e.g. z-test, t-test, ANOVA, etc.)</li>
+</ul>
+<p class="fragment">The goal: choose <strong>n</strong> so that you have a high probability of detecting a real effect if it exists.</p>
+</div>
+</div>
+</div>
+</div>
+<!-- </section> -->
+</section>
+<section data-background-image="lib/img/bg-bendectin.png" data-background-size="cover" id="section-title-4">
+<div class="grid-wrapper">
+<div class="section-title-content" id="section-content-4">
+<div class="section-number">
+<span class="large-number">
+                  4
+                </span>
+</div>
+<div class="headlines">
+<h2 class="r-fit-text">
+<span class="em">post Hoc</span> Power Analysis
+                </h2>
+<h3>
+                  After The Fact
+                </h3>
+</div>
+</div>
+</div>
+<style>
+  #section-content-4.section-title-content {
+    background-color: rgba(240, 240, 240, 0.6) !important;
+    border-radius: 2rem !important;
+    box-shadow: 0 0 2rem 2rem rgba(240, 240, 240, 0.6) !important;
+  }
+</style>
+<aside class="notes">
+<p>Post hoc power analysis is a way to evaluate the power of a study after it has been conducted.</p>
+</aside>
+</section> <!-- End section title -->
+<section>
+<div class="grid-wrapper">
+<div class="header">
+<h2>Power Analysis: <span class="em">a posteriori</span></h2>
+</div>
+<div class="content">
+<div class="grid-generic" style="grid-template-columns:3fr 1fr;grid-auto-rows:auto;gap:1vmin;">
+<div>
+<p class="smaller quoted">In a prospective cohort study of 50,282 gravidas and their offspring, congentical malformation rates were similar in the children of over 1,000 women exposed and those not exposed to two components of Bendectin (doxylamine succinate and dicyclomine hydrochloride) during the first four lunar months of pregnancy. $\ldots$ <span class="fragment highlight-warning" data-fragment-index="1">The data presented here give no evidence that [Bendectin] taken during pregnancy are related to congenital malformations.</span> $\ldots$ <span class="fragment highlight-danger" data-fragment-index="1">Bendectin does not appear to be harmful for the fetus.</span></p>
+<p class="question bg-info-white fragment" data-fragment-index="2">What is the problem with this statement</p>
+<p class="question fragment" data-fragment-index="3">How can we test if the study had enough power to detect a difference if one existed</p>
+</div>
+<div class="tiny">
+<table class="styled-table">
+<tr class="smallest">
+<th class="left-align" rowspan="2">Malformations</th>
+<th colspan="2">Exposed (No. = 1,169)</th>
+<th colspan="2">Not exposed (No. = 49,113)</th>
+<th rowspan="2">Standardized Relative Risk</th>
+</tr>
+<tr class="smaller">
+<th>No.</th>
+<th>%</th>
+<th>No.</th>
+<th>%</th>
+</tr>
+<tr>
+<td class="italic">Uniform</td>
+<td>55</td>
+<td>4.7</td>
+<td>2,222</td>
+<td>4.5</td>
+<td>1.07</td>
+</tr>
+<tr>
+<td class="italic">Major</td>
+<td>36</td>
+<td>3.1</td>
+<td>1,357</td>
+<td>2.8</td>
+<td>1.06</td>
+</tr>
+<tr>
+<td>Central nervous</td>
+<td>7</td>
+<td>0.6</td>
+<td>259</td>
+<td>0.5</td>
+<td>1.23</td>
+</tr>
+<tr>
+<td>Cardiovascular</td>
+<td>5</td>
+<td>0.4</td>
+<td>399</td>
+<td>0.8</td>
+<td>0.61</td>
+</tr>
+<tr>
+<td>Musculoskeletal</td>
+<td>13</td>
+<td>1.1</td>
+<td>382</td>
+<td>0.8</td>
+<td>1.15</td>
+</tr>
+<tr>
+<td>Respiratory</td>
+<td>7</td>
+<td>0.6</td>
+<td>211</td>
+<td>0.4</td>
+<td>1.30</td>
+</tr>
+<tr>
+<td>Gastrointestinal</td>
+<td>12</td>
+<td>1.0</td>
+<td>289</td>
+<td>0.6</td>
+<td>1.46</td>
+</tr>
+<tr>
+<td>Hypospadias</td>
+<td>5</td>
+<td>0.9</td>
+<td>182</td>
+<td>0.7</td>
+<td>1.43</td>
+</tr>
+<tr>
+<td>Other genitourinary</td>
+<td>2</td>
+<td>0.2</td>
+<td>182</td>
+<td>0.4</td>
+<td>0.39</td>
+</tr>
+<tr>
+<td>Eye and ear</td>
+<td>2</td>
+<td>0.2</td>
+<td>119</td>
+<td>0.2</td>
+<td>0.64</td>
+</tr>
+<tr>
+<td>Syndromes</td>
+<td>3</td>
+<td>0.3</td>
+<td>112</td>
+<td>0.2</td>
+<td>1.10</td>
+</tr>
+<tr>
+<td>Tumors</td>
+<td>1</td>
+<td>0.1</td>
+<td>163</td>
+<td>0.3</td>
+<td>0.21</td>
+</tr>
+</table>
+</div>
+</div>
+</div>
+</div>
+<aside class="notes">
+<p>There are two more problems with this study we won't talk about. Eventually, and after some litigation, appeals by thousands of women, Doxylamine succinate was removed from the market, the company went to Canada where they had more legal troubles, before taking the dangerous compounds out of the drug altogether.</p>
+<ol>
+<li>In the results, the authors acknowledge high risks rates for respiratory, gastrointestinal, and central nercous system malformation, but call them "not statistically significant".</li>
+<li>The do some, frankly racist, bullshit. They use an unspecified "linear regression technique" to essentially remove non-white women from the study, essentially saying that non-white children had higher tendencies for malformations and low birth weight.</li>
+</ol>
+</aside>
+</section>
+<!-- Let's start with x2 -->
+<section>
+<div class="grid-wrapper">
+<div class="header">
+<h2>Testing The Association</h2>
+</div>
+<div class="content">
+<div class="grid-generic" style="grid-template-columns:1fr;grid-auto-rows:auto;gap:1vmin;">
+<div class="grid-generic" style="grid-template-columns:auto 1fr;grid-auto-rows:auto;gap:1vmin;">
+<div>
+<p class="left-justify strong">
+              Data:
+            </p>
+<table border="1" class="gpt-styled-table smaller">
+<thead>
+<tr style="text-align: right;">
+<th></th>
+<th>Bendectin</th>
+<th>Control</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<th>Malformed</th>
+<td>148</td>
+<td>5876</td>
+</tr>
+<tr>
+<th>Normal</th>
+<td>1021</td>
+<td>43237</td>
+</tr>
+</tbody>
+</table>
+<p class="left-justify strong">
+              Expected Table:
+            </p>
+<table border="1" class="gpt-styled-table smaller">
+<thead>
+<tr style="text-align: right;">
+<th></th>
+<th>Bendectin</th>
+<th>Control</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<th>Malformed</th>
+<td>140.05</td>
+<td>5883.95</td>
+</tr>
+<tr>
+<th>Normal</th>
+<td>1028.95</td>
+<td>43229.05</td>
+</tr>
+</tbody>
+</table>
+</div>
+<div>
+<p>
+              For 1,169 exposed and 49,113 controls:<br>$\chi^2 = 0.5247$, with 1 degree of freedom.
+            </br></p>
+<p class="fragment strong big" data-fragment-index="1">$p_{\chi^2} = 0.468$</p>
+<div style="justify-content: center;"><img alt="" class="fragment" data-fragment-index="2" src="lib/img/bendectin_chi_parametric.svg"/></div>
+</div>
+</div>
+<p class="fragment framed border-info" data-fragment-index="3">
+          If there were an association, the power of the this study to actually detect it was $\approx 11\%$.
+        </p>
+</div>
+</div>
+</div>
+<aside class="notes">
+<p>The study didn't use chi squared, instead they used logistic regression but what do you think about how the model peformed when controls out-weighed exposed by 50 to 1?</p>
+</aside>
+</section>
+<!-- Fixing The Imbalance -->
+<section>
+<div class="grid-wrapper">
+<div class="header">
+<h2>Fixing The Imbalance</h2>
+</div>
+<div class="content">
+<div class="grid-generic" style="grid-template-columns:1fr;grid-auto-rows:auto;gap:1vmin;">
+<div class="grid-generic" style="grid-template-columns:auto 1fr;grid-auto-rows:auto;gap:1vmin;">
+<div>
+<p class="left-justify strong small">
+              Original Data:
+            </p>
+<table border="1" class="gpt-styled-table">
+<thead>
+<tr style="text-align: right;">
+<th></th>
+<th>Bendectin</th>
+<th>Control</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<th>Malformed</th>
+<td>148</td>
+<td>5876</td>
+</tr>
+<tr>
+<th>Normal</th>
+<td>1021</td>
+<td>43237</td>
+</tr>
+</tbody>
+</table>
+<p class="left-justify strong small">
+              Rebalanced Data:
+            </p>
+<table border="1" class="gpt-styled-table">
+<thead>
+<tr style="text-align: right;">
+<th></th>
+<th>Bendectin</th>
+<th>Control</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<th>Malformed</th>
+<td>6218</td>
+<td>5876</td>
+</tr>
+<tr>
+<th>Normal</th>
+<td>42895</td>
+<td>43237</td>
+</tr>
+</tbody>
+</table>
+</div>
+<div>
+<p class="fragment strong smaller" data-fragment-index="1">If we assume the same risk, but scale the Bendectin group by a factor of 42.013, we get the following: $\chi^2 = 11.029,\, p=0.0009$. Resulting in a power of $\approx 91\%$.</p>
+<div style="justify-content: center;"><img alt="" class="fragment" data-fragment-index="2" src="lib/img/bendectin_chi_balanced_parametric.svg"/></div>
+</div>
+<p class="small" style="grid-column: 1 / 3;">
+            A major problem with the original data is that the number of controls far outnumbers the number of exposed, leading to a bias in the results.
+          </p>
+</div>
+</div>
+</div>
+</div>
+<aside class="notes">
+<p>The authors of the study did not directly calculate relative risk from the overall counts. Instead, they broke the groups into multiple categories, and then systematically ignored high risk categories.</p>
+</aside>
+</section>
+<!-- What about risk? -->
+<section>
+<div class="grid-wrapper">
+<div class="header">
+<h2>What About Risk?</h2>
+</div>
+<div class="content">
+<div class="grid-generic" style="grid-template-columns:1fr 3fr;grid-auto-rows:auto;gap:1vmin;">
+<div class="tiny">
+<table class="styled-table">
+<tr class="smallest">
+<th class="left-align" rowspan="2">Malformations</th>
+<th colspan="2">Exposed (No. = 1,169)</th>
+<th colspan="2">Not exposed (No. = 49,113)</th>
+<th rowspan="2">Standardized Relative Risk</th>
+</tr>
+<tr class="smaller">
+<th>No.</th>
+<th>%</th>
+<th>No.</th>
+<th>%</th>
+</tr>
+<tr class="fragment highlight-bg-warning" data-fragment-index="1">
+<td class="italic">Uniform</td>
+<td>55</td>
+<td>4.7</td>
+<td>2,222</td>
+<td>4.5</td>
+<td>1.07</td>
+</tr>
+<tr class="fragment highlight-bg-warning" data-fragment-index="1">
+<td class="italic">Major</td>
+<td>36</td>
+<td>3.1</td>
+<td>1,357</td>
+<td>2.8</td>
+<td>1.06</td>
+</tr>
+<tr class="fragment highlight-bg-danger-white" data-fragment-index="2">
+<td>Central nervous</td>
+<td>7</td>
+<td>0.6</td>
+<td>259</td>
+<td>0.5</td>
+<td>1.23</td>
+</tr>
+<tr>
+<td>Cardiovascular</td>
+<td>5</td>
+<td>0.4</td>
+<td>399</td>
+<td>0.8</td>
+<td>0.61</td>
+</tr>
+<tr class="fragment highlight-bg-warning" data-fragment-index="1">
+<td>Musculoskeletal</td>
+<td>13</td>
+<td>1.1</td>
+<td>382</td>
+<td>0.8</td>
+<td>1.15</td>
+</tr>
+<tr class="fragment highlight-bg-danger-white" data-fragment-index="2">
+<td>Respiratory</td>
+<td>7</td>
+<td>0.6</td>
+<td>211</td>
+<td>0.4</td>
+<td>1.30</td>
+</tr>
+<tr class="fragment highlight-bg-danger-white" data-fragment-index="2">
+<td>Gastrointestinal</td>
+<td>12</td>
+<td>1.0</td>
+<td>289</td>
+<td>0.6</td>
+<td>1.46</td>
+</tr>
+<tr class="fragment highlight-bg-danger-white" data-fragment-index="2">
+<td>Hypospadias</td>
+<td>5</td>
+<td>0.9</td>
+<td>182</td>
+<td>0.7</td>
+<td>1.43</td>
+</tr>
+<tr>
+<td>Other genitourinary</td>
+<td>2</td>
+<td>0.2</td>
+<td>182</td>
+<td>0.4</td>
+<td>0.39</td>
+</tr>
+<tr>
+<td>Eye and ear</td>
+<td>2</td>
+<td>0.2</td>
+<td>119</td>
+<td>0.2</td>
+<td>0.64</td>
+</tr>
+<tr class="fragment highlight-bg-warning" data-fragment-index="1">
+<td>Syndromes</td>
+<td>3</td>
+<td>0.3</td>
+<td>112</td>
+<td>0.2</td>
+<td>1.10</td>
+</tr>
+<tr>
+<td>Tumors</td>
+<td>1</td>
+<td>0.1</td>
+<td>163</td>
+<td>0.3</td>
+<td>0.21</td>
+</tr>
+</table>
+</div>
+<div>
+<p>Interestingly, the authors did not directly calculate relative risk from the overall counts. After splitting into multiple categories, they systematically ignored high risk categories.</p>
+<p class="fragment u strong" data-fragment-index="3">
+              Relative Risk
+            </p>
+<div class="fragment smaller no-hang" data-fragment-index="3">
+              $$RR = \frac{\text{Risk in Exposed Group}}{\text{Risk in Control Group}} = \frac{a/(a+b)}{c/(c+d)}$$
+              <div class="fragment smallest no-hang" data-fragment-index="4">
+<p>For the matrix:</p>
+                $$
+                \begin{array}{|c|c|c|}
+                \hline
+                &amp; \text{Exposed} &amp; \text{Not Exposed} \\
+                \hline
+                \text{Outcome Present} &amp; A &amp; C \\
+                \hline
+                \text{Outcome Absent} &amp; B &amp; D \\
+                \hline
+                \text{Total} &amp; A + B &amp; C + D \\
+                \hline
+                \end{array}
+                $$
+              </div>
+<p class="fragment" data-fragment-index="5" style="margin-top: 5px;">For the Bendectin study: $RR = \frac{148/(148+1021)}{5876/(5876+43237)} = 1.0582$ ($p = 0.4672$)</p>
+<p class="fragment strong" data-fragment-index="6">Let's run a power analysis to see if this study had enough power to detect if this was an effect.</p>
+</div>
+</div>
+</div>
+</div>
+</div>
+<aside class="notes">
+<p>Here's something interesting the authors left off. They did not directly calculate relative risk from the data, like they used the logistic regression model. Instead, they broke the groups into multiple categories, and then systematically ignored high risk categories.</p>
+</aside>
+</section>
+<!-- What About Risk? (Part 1: Setup & Steps 1-3) -->
+<section>
+<div class="grid-wrapper">
+<div class="header">
+<h2>What About Risk?</h2>
+</div>
+<div class="content">
+<div class="grid-generic" style="grid-template-columns:1fr 1fr;grid-auto-rows:auto;gap:1vmin;">
+<div class="tiny left-justify">
+<p>For a parametric power analysis of <span class="strong">relative risk</span>:</p>
+<ol>
+<li class="fragment" data-fragment-index="1">Calculate group risks and relative risk:
+              $$
+              p_{\text{exposed}} = \frac{n_{\text{malformed, exposed}}}{n_{\text{exposed}}}, \quad p_{\text{unexposed}} = \frac{n_{\text{malformed, unexposed}}}{n_{\text{unexposed}}}
+              $$
+              $$
+              RR = \frac{p_{\text{exposed}}}{p_{\text{unexposed}}}
+              $$
+            </li>
+<li class="fragment" data-fragment-index="2">Compute the standard error of $\log(RR)$:
+              $$
+              SE_{\log(RR)} = \sqrt{\frac{1 - p_{\text{exposed}}}{n_{\text{exposed}} p_{\text{exposed}}} + \frac{1 - p_{\text{unexposed}}}{n_{\text{unexposed}} p_{\text{unexposed}}}}
+              $$
+            </li>
+<li class="fragment" data-fragment-index="3">Determine the effect size:
+              $$
+              \delta = \log(RR)
+              $$
+            </li>
+</ol>
+</div>
+<div>
+<p class="smaller">Step 1: Find the risk in each group and compute their ratio (relative risk).</p>
+<p class="fragment smaller" data-fragment-index="2">Step 2: Calculate the standard error of the log-risk ratio.</p>
+<p class="fragment smaller" data-fragment-index="3">Step 3: Log-transform the relative risk to get the effect size.</p>
+</div>
+</div>
+</div>
+</div>
+<aside class="notes">
+<p>First, we're defining how to compute the metrics of interest: the group risks, the risk ratio, and the effect size via log-transform. This is necessary because the relative risk is a multiplicative measure and log-transform helps normalize it for parametric tests.</p>
+</aside>
+</section>
+<!-- What About Risk? (Part 2: Steps 4-5) -->
+<section>
+<div class="grid-wrapper">
+<div class="header">
+<h2>What About Risk?</h2>
+</div>
+<div class="content">
+<div class="grid-generic" style="grid-template-columns:1fr 1fr;grid-auto-rows:auto;gap:1vmin;">
+<div class="tiny left-justify">
+<ol start="4">
+<li class="fragment" data-fragment-index="1">Calculate the critical value based on the test direction:
+              $$
+              z_{\alpha} = \begin{cases}
+              \Phi^{-1}(1 - \alpha) &amp; \text{if } \delta &gt; 0 \text{ (one-sided)} \\
+              \Phi^{-1}(\alpha) &amp; \text{if } \delta &lt; 0 \text{ (one-sided)} \\
+              \Phi^{-1}(1 - \alpha/2) &amp; \text{two-sided}
+              \end{cases}
+              $$
+            </li>
+<li class="fragment" data-fragment-index="2">Compute the power of the test:
+              $$
+              \text{Power} = \begin{cases}
+              1 - \Phi\left(z_{\alpha} - \frac{\delta}{SE_{\log(RR)}}\right) &amp; \text{if } \delta &gt; 0 \text{ (one-sided)} \\
+              \Phi\left(z_{\alpha} - \frac{\delta}{SE_{\log(RR)}}\right) &amp; \text{if } \delta &lt; 0 \text{ (one-sided)} \\
+              \Phi\left(-z_{\alpha/2} + \frac{|\delta|}{SE_{\log(RR)}}\right) + 1 - \Phi\left(z_{\alpha/2} + \frac{|\delta|}{SE_{\log(RR)}}\right) &amp; \text{two-sided}
+              \end{cases}
+              $$
+            </li>
+</ol>
+</div>
+<div>
+<p class="smaller fragment" data-fragment-index="1">Step 4: Find the statistical cutoff ($z_{\alpha}$) for your test, based on one- or two-sided design.</p>
+<p class="smaller fragment" data-fragment-index="2">Step 5: Compute the statistical power: the chance you'd see an effect at least this large if it were real.</p>
+</div>
+</div>
+</div>
+</div>
+<aside class="notes">
+<p>The critical value ($z_{\alpha}$) is chosen according to the alternative hypothesis structure; then, the power calculation uses the standardized effect size (delta divided by its standard error) to determine the likelihood of correctly rejecting the null hypothesis.</p>
+<p>This formalizes how parametric power analysis “converts” observed effects to standard normal deviations and calculates probabilities accordingly.</p>
+</aside>
+</section>
+<!-- What About Risk? (Part 3: Results & Illustration) -->
+<section>
+<div class="grid-wrapper">
+<div class="header">
+<h2>What About Risk?</h2>
+</div>
+<div class="content">
+<div class="grid-generic" style="grid-template-columns:1fr 1fr;grid-auto-rows:auto;gap:1vmin;">
+<div>
+<p>The relative risk is 1.0582 ($p = 0.4672$).</p>
+<p class="fragment smallest" data-fragment-index="1">From power analysis, we see that the Type II Error Rate is 89%.</p>
+<p class="fragment smallest" data-fragment-index="2">The power to detect this effect is 11%.</p>
+</div>
+<div>
+<svg version="1.1" viewbox="0 0 885.6 623.27" width="100%" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+<use xlink:href="lib/img/bendectin_rr_log_parametric.svg#axes_1"></use>
+<use class="fragment" data-fragment-index="1" xlink:href="lib/img/bendectin_rr_log_parametric.svg#axes_2"></use>
+<use class="fragment" data-fragment-index="2" xlink:href="lib/img/bendectin_rr_log_parametric.svg#axes_3"></use>
+</svg>
+</div>
+</div>
+</div>
+</div>
+<aside class="notes">
+<p>One thing important to note here is that to calculate the relative risk, a multiplicative metric, we need to use a log transform to approximately normalize the data. Generally, anything that is ratiometric can be normalized by a log transform. And here the main assumptions is that we have a large enough sample size to validate the normality assumption.</p>
+<p>The power calculation uses a clever trick - by standardizing the effect size (dividing by the standard error), we can use the standard normal CDF to calculate the area under the effects distribution. This standardization transforms our effect size into z-scores, allowing us to directly compute the probability of Type II error using standard normal tables or functions.</p>
+</aside>
+<!-- </section> -->
+</section>
+<section data-background-image="lib/img/bg-impotence.png" data-background-size="cover" id="section-title-5">
+<div class="grid-wrapper">
+<div class="section-title-content" id="section-content-5">
+<div class="section-number">
+<span class="large-number">
+                  5
+                </span>
+</div>
+<div class="headlines">
+<h2 class="r-fit-text">
+<span class="em">a Priori</span> Power Analysis
+                </h2>
+<h3>
+                  Before The Fact
+                </h3>
+</div>
+</div>
+</div>
+<style>
+  #section-content-5.section-title-content {
+    background-color: rgba(240, 240, 240, 0.6) !important;
+    border-radius: 2rem !important;
+    box-shadow: 0 0 2rem 2rem rgba(240, 240, 240, 0.6) !important;
+  }
+</style>
+<aside class="notes">
+<p>Section Notes</p>
+</aside>
+</section> <!-- End section title -->
+<!-- Introduction to A Priori Power Calculation -->
+<section>
+<div class="grid-wrapper">
+<div class="header">
+<h2>A Priori</h2>
+</div>
+<div class="content">
+<div class="grid-generic" style="grid-template-columns:1fr;grid-auto-rows:auto;gap:1vmin;">
+<p>An <span class="em">a priori</span> power analysis is conducted <span class="u">before a study begins</span> to ensure that it is adequately powered to detect the expected effect. This type of analysis is crucial for determining the necessary sample size to achieve a specified level of statistical power, often set at 80% to minimize Type II errors.</p>
+</div>
+</div>
+</div>
+<aside class="notes">
+    A priori power calculations are essential in planning scientific studies, ensuring that the sample size is large enough to detect meaningful effects, thereby preventing underpowered studies that might fail to identify significant differences or relationships.
+  </aside>
+</section>
+<!-- Risk Ratio: Preventing Impotency -->
+<section>
+<div class="grid-wrapper">
+<div class="header">
+<h2>Risk Ratio</h2>
+</div>
+<div class="content">
+<div class="grid-generic left-justify" style="grid-template-columns:1fr;grid-auto-rows:auto;gap:1vmin;">
+<p>A research grup is trying to com up with a surgical technique that <span class="em">reduces</span> the risk of impotency due to prostate surgery.</p>
+<p class="fragment" data-fragment-index="1">
+        A venture capitalist involved in the project thinks interest in the project will be high if the <span class="danger">current risk is reduced by 50%</span> or more.
+      </p>
+<p class="fragment" data-fragment-index="2">
+        After some due diligence, the group has determined that the <span class="success">current risk</span> is 40%, and the target <span class="success">reduced risk</span> is 20%.
+      </p>
+<p class="fragment" data-fragment-index="3">
+        If the group's Null Hypothesis test is fixed at a <span class="danger">false positive rate</span> of 5%, what sample size will be required to detect a <span class="u">50% reduction</span> in risk with a <span class="info">false negative rate of $\beta=0.05$</span>? <span class="fragment" data-fragment-index="4">$\beta = 0.20$?</span>
+</p>
+<h4 class="fragment question" data-fragment-index="5">How do we set this up</h4>
+</div>
+</div>
+</div>
+</section>
+<!-- Slide 1: Study Setup -->
+<section data-auto-animate="">
+<div class="grid-wrapper">
+<div class="header">
+<h2>Study Setup</h2>
+</div>
+<div class="content">
+<div class="grid-generic" style="grid-template-columns:1.5fr 1fr;grid-template-rows:2fr 1fr;gap:1vmin;">
+<div class="bordered border-info" style="height:100%;">
+<p>A research group is developing a surgical technique to <span class="em">reduce</span> the risk of impotency after prostate surgery.</p>
+<ul>
+<li data-icon="" role="fa">Current risk: <span class="info">40%</span></li>
+<li data-icon="" role="fa">Target risk: <span class="success">20%</span></li>
+<li data-icon="" role="fa">Desired: <span class="warning">50% reduction</span></li>
+</ul>
+</div>
+<div class="bordered border-muted" style="height:100%;justify-items: center;">
+<img alt="Surgery Reduction Diagram" src="lib/img/impotance_setup.png" style="width:82.5%;"/>
+</div>
+<div class="bordered border-info" style="grid-column: 1 / span 2;">
+<p><span class="strong">Research Question:</span> What sample size is needed to detect this improvement with <span class="danger">low false positive</span> and <span class="info">high power</span>?</p>
+</div>
+</div>
+</div>
+</div>
+</section>
+<!-- Slide 2: Risk Ratio and Hypotheses -->
+<section data-auto-animate="">
+<div class="grid-wrapper">
+<div class="header">
+<h2>Risk Ratio and Hypotheses</h2>
+</div>
+<div class="content">
+<div class="grid-generic" style="grid-template-columns:1.5fr 1fr;grid-template-rows:2fr 1fr;gap:1vmin;">
+<div class="bordered border-success" style="height:100%;">
+<p>The <span class="strong">Relative Risk (RR)</span> compares two groups:</p>
+<p>
+            $$
+            RR = \frac{p_{\text{new}}}{p_{\text{old}}}, \quad \log(RR) = \log\left(\frac{p_{\text{new}}}{p_{\text{old}}}\right)
+            $$
+          </p>
+<ul>
+<li data-icon="" role="fa">$H_0$: No difference ($RR=1$, $\log(RR)=0$)</li>
+<li data-icon="" role="fa">$H_1$: Risk reduced ($RR &lt; 1$, $\log(RR) &lt; 0$)</li>
+</ul>
+</div>
+<div class="bordered border-muted" style="height:100%;justify-items: center;">
+<img alt="Surgery Reduction Diagram" src="lib/img/impotance_setup.png" style="width:82.5%;"/>
+</div>
+<div class="bordered border-success" style="grid-column: 1 / span 2;">
+<p><span class="muted">Relative Risk</span> measures proportional reduction: <span class="info">new</span> risk divided by <span class="danger">old</span> risk. We test whether $\log(RR)$ is significantly less than 0.</p>
+</div>
+</div>
+</div>
+</div>
+</section>
+<!-- Slide 3: Sampling Distribution -->
+<section data-auto-animate="">
+<div class="grid-wrapper">
+<div class="header">
+<h2>Sampling Distribution of log(RR)</h2>
+</div>
+<div class="content">
+<div class="grid-generic" style="grid-template-columns:1.5fr 1fr;grid-template-rows:2fr 1fr;gap:1vmin;">
+<div class="bordered border-warning" style="height:100%;">
+<p>For moderate to large $n$, $\log(RR)$ follows an approximately normal distribution:</p>
+<p>
+            $$
+            \log(RR) \sim \mathcal{N}(\log(\text{true }RR), \text{Var}(\log(RR)))
+            $$
+          </p>
+<ul>
+<li data-icon="" role="fa">Variance:
+              $$
+              \text{Var}(\log(RR)) = \frac{1 - p_{\text{new}}}{n p_{\text{new}}} + \frac{1 - p_{\text{old}}}{n p_{\text{old}}}
+              $$
+            </li>
+</ul>
+</div>
+<div class="bordered border-muted" style="height:100%;justify-items: center;">
+<img alt="Surgery Reduction Diagram" src="lib/img/impotance_setup.png" style="width:82.5%;"/>
+</div>
+<div class="bordered border-warning" style="grid-column: 1 / span 2;">
+<p><span class="strong">Key:</span> We evaluate $\log(RR)$ under the null distribution vs. the effect distribution.</p>
+</div>
+</div>
+</div>
+</div>
+</section>
+<!-- Slide 4: Critical Value and Power -->
+<section data-auto-animate="">
+<div class="grid-wrapper">
+<div class="header">
+<h2>Critical Value and Power</h2>
+</div>
+<div class="content">
+<div class="grid-generic" style="grid-template-columns:1.5fr 1fr;grid-template-rows:2fr 1fr;gap:1vmin;">
+<div class="bordered border-danger" style="height:100%;">
+<p><span class="strong">Critical Value:</span></p>
+<p>For a one-sided test with $\log(RR) &lt; 0$:
+            $$
+            z_{\alpha} = \Phi^{-1}(\alpha)
+            $$
+          </p>
+<p>For a two-sided test:
+            $$
+            z_{\alpha/2} = \Phi^{-1}(1 - \alpha/2)
+            $$
+          </p>
+<p class="muted">$\Phi^{-1}$ is the inverse normal CDF.</p>
+</div>
+<div class="bordered border-muted" style="height:100%;justify-items: center;">
+<img alt="Surgery Reduction Diagram" src="lib/img/impotance_setup.png" style="width:82.5%;"/>
+</div>
+<div class="bordered border-danger" style="grid-column: 1 / span 2;">
+<p><span class="info">Power</span> is the probability of detecting $\log(RR) &lt; 0$ under the alternative hypothesis.</p>
+</div>
+</div>
+</div>
+</div>
+</section>
+<!-- Slide 5: Power Formula Summary -->
+<section>
+<div class="grid-wrapper">
+<div class="header">
+<h2>Power Formula Summary</h2>
+</div>
+<div class="content">
+<div class="grid-generic" style="grid-template-columns:1fr;grid-template-rows:2fr 1fr;gap:1vmin;">
+<div class="bordered border-success">
+<p>The power of the test can be approximated by:</p>
+<p>
+            $$
+            \text{Power} =
+            \begin{cases}
+            \Phi\left(\frac{z_{\alpha} - \log(\text{true }RR)}{SE}\right), &amp; \text{one-sided, }\log(RR)&lt;0 \\\\
+            1 - \Phi\left(\frac{z_{1-\alpha} - \log(\text{true }RR)}{SE}\right), &amp; \text{one-sided, }\log(RR)&gt;0 \\\\
+            \Phi\left(\frac{z_{\alpha/2} - \log(\text{true }RR)}{SE}\right) + \left(1 - \Phi\left(\frac{z_{1-\alpha/2} - \log(\text{true }RR)}{SE}\right)\right), &amp; \text{two-sided}
+            \end{cases}
+            $$
+          </p>
+<ul>
+<li data-icon="" role="fa">Effect size: $\log(0.5)$ for a 50% reduction</li>
+<li data-icon="" role="fa">Variance depends on $p_{\text{new}}, p_{\text{old}}$, and $n$</li>
+</ul>
+</div>
+<div class="bordered border-success">
+<p><span class="strong">Summary:</span> Larger $n\rightarrow$ smaller $SE\rightarrow$ better ability to detect $\log(RR)&lt;0$</p>
+</div>
+</div>
+</div>
+</div>
+</section>
+<!-- Example: N=20 -->
+<section>
+<div class="grid-wrapper">
+<div class="header">
+<h2>Example: N=20 Per Group</h2>
+</div>
+<div class="content">
+<div class="grid-generic" style="grid-template-columns:1fr 1.5fr;grid-auto-rows:auto;gap:1vmin;">
+<div class="bordered border-info tiny" style="height:100%;">
+<p class="strong">Null Distribution:</p>
+<ul>
+<li>Shows distribution under $H_0$: no effect</li>
+<li>Critical value at -0.863 for $\alpha=0.05$</li>
+<li>Area to left of critical value is 5%</li>
+</ul>
+<p class="fragment" data-fragment-index="1">
+<span class="strong">Effects Distribution:</span>
+</p>
+<ul class="fragment" data-fragment-index="1">
+<li>Centered at true effect: -0.693</li>
+<li>Shows where results likely fall if $H_1$ true</li>
+<li>Same spread as null (SE=0.524)</li>
+</ul>
+<p class="fragment" data-fragment-index="2">
+<span class="strong">Type II Error ($\beta$):</span>
+</p>
+<ul class="fragment" data-fragment-index="2">
+<li>Area above critical value under $H_1$</li>
+<li>Probability of failing to reject $H_0$</li>
+<li>$\beta = 62.7\%$ with N=20</li>
+</ul>
+<p class="fragment" data-fragment-index="3">
+<span class="strong">Power ($1-\beta$):</span>
+</p>
+<ul class="fragment" data-fragment-index="3">
+<li>Area below critical value under $H_1$</li>
+<li>Probability of correctly rejecting $H_0$</li>
+<li>Power = 37.3% with N=20</li>
+</ul>
+</div>
+<div class="bordered border-info full-width" style="height:100%;align-items: center;">
+<svg version="1.1" viewbox="0 0 1432.8 856.35" width="100%" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+<use xlink:href="lib/img/RR_Power_Analysis_impotency_parametric.svg#axes_1"></use>
+<use class="fragment" data-fragment-index="1" xlink:href="lib/img/RR_Power_Analysis_impotency_parametric.svg#axes_2"></use>
+<use class="fragment" data-fragment-index="2" xlink:href="lib/img/RR_Power_Analysis_impotency_parametric.svg#axes_3"></use>
+<use class="fragment" data-fragment-index="3" xlink:href="lib/img/RR_Power_Analysis_impotency_parametric.svg#axes_4"></use>
+</svg>
+</div>
+<p class="small fragment" data-fragment-index="4" style="grid-column: 1 / 3;">With only 20 subjects per group, we have a 37.3% chance of detecting a true 50% reduction in risk.</p>
+</div>
+</div>
+</div>
+<aside class="notes">
+<p>This example shows why we need larger sample sizes. With only 20 subjects per group, even though we're looking for a large effect (50% reduction), our power is quite low at 37.3%. This means we'd miss a true effect more than 60% of the time.</p>
+<p>The large standard error (0.524) relative to the effect size (-0.693) indicates high variability, making it difficult to reliably detect the effect.</p>
+</aside>
+</section>
+<!-- Sample Size Determination -->
+<section>
+<div class="grid-wrapper">
+<div class="header">
+<h2>Required Sample Size</h2>
+</div>
+<div class="content">
+<div class="grid-generic" style="grid-template-columns:1.8fr 1fr;grid-auto-rows:auto;gap:1vmin;">
+<div class="bordered border-info" style="height:100%;">
+<p class="strong">Power Analysis Process:</p>
+<ul>
+<li class="fragment" data-fragment-index="1">Input parameters:
+              <ul>
+<li>Current risk: 40%</li>
+<li>Target risk: 20%</li>
+<li>$\alpha = 0.05$ (two-sided)</li>
+</ul>
+</li>
+<li class="fragment" data-fragment-index="2">Iteratively test different sample sizes to find:
+              <ul>
+<li>$N \approx 71$ per group for 80% power</li>
+<li>$N \approx 124$ per group for 95% power</li>
+</ul>
+</li>
+<li class="fragment" data-fragment-index="3">Power curve shows relationship between sample size and statistical power</li>
+</ul>
+</div>
+<div class="bordered border-muted no-hang" style="height:100%;display:flex;flex-direction:column;gap:1vmin;">
+<img alt="Power Analysis Animation" class="graphic" data-fragment-index="2" src="lib/img/power_animation.gif" style="width:100%;"/>
+<img alt="Power Curve" class="graphic" data-fragment-index="3" src="lib/img/power_impotence_curve.svg" style="width:100%;"/>
+</div>
+</div>
+</div>
+</div>
+<aside class="notes">
+    The power analysis reveals we need about 71 subjects per group to achieve 80% power, or 124 per group for 95% power. This illustrates how sample size requirements can increase substantially when seeking very high power levels.
+  </aside>
+</section>
+<!-- A Priori Power Analysis Summary -->
+<section>
+<div class="grid-wrapper">
+<div class="header">
+<h2>A Priori Power Analysis: Key Points</h2>
+</div>
+<div class="content">
+<div class="grid-generic" style="grid-template-columns:1fr;grid-auto-rows:auto;gap:1vmin;">
+<div class="bordered border-info">
+<h3>Essential Components</h3>
+<ul>
+<li class="fragment" data-fragment-index="1">Effect size: Expected magnitude of the difference or relationship</li>
+<li class="fragment" data-fragment-index="2">Significance level ($\alpha$): Acceptable false positive rate</li>
+<li class="fragment" data-fragment-index="3">Desired power ($1-\beta$): Probability of detecting true effects</li>
+<li class="fragment" data-fragment-index="4">Variability: Expected spread in the data</li>
+</ul>
+</div>
+<div class="bordered border-success fragment" data-fragment-index="5">
+<h3>Benefits</h3>
+<ul>
+<li>Ensures studies are adequately powered</li>
+<li>Prevents waste of resources on underpowered studies</li>
+<li>Increases likelihood of detecting true effects</li>
+<li>Required by many funding agencies and ethics committees</li>
+</ul>
+</div>
+</div>
+</div>
+</div>
+<aside class="notes">
+    A priori power analysis is a crucial step in study design. It helps researchers determine the appropriate sample size needed to detect meaningful effects while balancing practical constraints like time and resources. This process ensures that studies are neither underpowered nor wasteful of resources.
+  </aside>
+<!-- </section> -->
+</section>
+</div>
+<footer class="main-footer">
+<span>
+          Lecture 24
+        </span>
+<span style="text-align:center;">
+</span>
+<span style="text-align:right;">
+<a href="https:\\khrisgriffis.com" rel="noopener noreferrer" target="_blank">Khris Griffis ©2025</a>
+</span>
+</footer>
+</div>
+<script src="./src/reveal.js">
+</script>
+<script src="./src/plugin/notes/notes.js">
+</script>
+<script src="./src/plugin/highlight/highlight.js">
+</script>
+<script src="./src/plugin/math/math.js">
+</script>
+<script src="./src/plugin/reveal-splash/reveal-splash.js">
+</script>
+<script src="./src/plugin/vizzy-reveal/vizzy.js">
+</script>
+<script>
+      Reveal.initialize({
+              autoSlide: 0,
+              center: true,
+              controls: true,
+              controlsBackArrows: "faded",
+              controlsLayout: "bottom-right",
+              display: "block",
+              fragments: true,
+              fragmentInURL: true,
+              hash: true,
+              hideCursorTime: 5000,
+              keyboard: true,
+              mobileViewDistance: 3,
+              mouseWheel: false,
+              navigationMode: "linear",
+              overview: true,
+              pdfMaxPagesPerSlide: 1,
+              pdfSeparateFragments: false,
+              preloadIframes: null,
+              progress: false,
+              showNotes: false,
+              showSlideNumber: "print",
+              sortFragmentsOnSync: true,
+              touch: true,
+              transition: "fade",
+              transitionSpeed: "default",
+              viewDistance: 3,
+              backgroundTransition: "fade",
+              controlsTutorial: false,
+              embedded: false,
+              help: true,
+              hideInactiveCursor: true,
+              history: false,
+              loop: false,
+              previewLinks: false,
+              rtl: false,
+              shuffle: false,
+              slideNumber: false,
+              width: 1920,
+              height: 1080,
+              margin: 0.081,
+              minScale: 0.08,
+              maxScale: 1.67,
+              mathjax4: {
+                mathjax: "./src/plugin/mathjax/tex-chtml.js",
+                loader: {
+                  load: [
+                    "[tex]/html",
+                  ],
+                },
+                tex: {
+                  packages: {
+                    '[+]': [
+                      "html",
+                    ],
+                  },
+                  inlineMath: [
+                    ["$", "$"],
+                    ["\\(", "\\)"],
+                  ],
+                  displayMath: [
+                    ["$$", "$$"],
+                    ["\\[", "\\]"],
+                  ],
+                  processEscapes: true,
+                  processEnvironments: true,
+                  processRefs: true,
+                },
+                options: {
+                  skipHtmlTags: [
+                    "script",
+                    "noscript",
+                    "style",
+                    "textarea",
+                    "pre",
+                  ],
+                  enableMenu: true,
+                  menuOptions: {
+                    settings: {
+                      enrich: false,
+                      speech: false,
+                      braille: false,
+                      subtitles: false,
+                      inTabOrder: false,
+                      assistiveMml: false,
+                      showTex: true,
+                      semantics: true,
+                    },
+                    annotationTypes: {
+                      TeX: [
+                        "TeX",
+                        "LaTeX",
+                        "application/x-tex",
+                      ],
+                    },
+                  },
+                },
+                chtml: {
+                  scale: 0.8,
+                  minScale: 0.4,
+                },
+                Safe: {
+                  sizeMin: 0.4,
+                  sizeMax: 1.25,
+                },
+                output: {
+                  linebreaks: {
+                    inline: true,
+                    width: "100%",
+                    lineleading: 0.2,
+                    LinebreakVisitor: null,
+                  },
+                },
+              },
+              notes: {
+
+              },
+              highlight: {
+
+              },
+              vizzy: {
+                autoRunTransitions: true,
+                autoTransitionDelay: 100,
+                devMode: false,
+                onSlideChangedDelay: 0,
+              },
+              splash: {
+                splashImage: "lib/img/ME3040_splash.png",
+                text: "Welcome to ME3040!",
+                minimumDisplay: 2,
+              },
+            plugins: [RevealNotes, RevealHighlight, RevealMath.MathJax4, Splash, Vizzy]
+            });
+    </script>
+</body>
+</html>

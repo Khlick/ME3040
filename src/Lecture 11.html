@@ -1,0 +1,1673 @@
+<!DOCTYPE html>
+
+<html lang="en-US">
+<head>
+<meta charset="utf-8"/>
+<meta content="notranslate" name="google"/>
+<meta content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" name="viewport"/>
+<title>
+      Lecture 11 - One-Sample Tests Proportions and Means
+    </title>
+<link href="lib\favicon.png" rel="icon" type="image/x-icon"/>
+<link href="./src/css/reset.css" rel="stylesheet"/>
+<link href="./src/css/reveal.css" rel="stylesheet"/>
+<link href="./src/css/revealpack.css" rel="stylesheet"/>
+<link href="./src/theme/drG.css" id="theme" rel="stylesheet"/>
+<!-- highlight.js theme -->
+<link href="./src/theme/magula.css" id="highlight-theme" rel="stylesheet"/>
+<!-- Custom CSS -->
+<!-- Custom Scripts -->
+<!-- Print PDF and Show logic -->
+<script>
+      const params = window.location.search.replace('?', '').split('+');
+            const hasPrintPDF = params.includes('print-pdf');
+            const hasShow = params.includes('show');
+
+            const link = document.createElement('link');
+            link.rel = 'stylesheet';
+            link.type = 'text/css';
+            link.href = hasPrintPDF ? './src/css/print/pdf.css' : './src/css/print/paper.css';
+            document.head.appendChild(link);
+
+            if (hasPrintPDF && hasShow) {
+                const style = document.createElement('style');
+                style.innerHTML = `
+                    html.print-pdf .reveal .slides .pdf-page section .print-invisible,
+                    html.reveal-print .reveal .slides .pdf-page section .print-invisible {
+                        visibility: visible !important;
+                        display: block !important;
+                    }
+                `;
+                document.head.appendChild(style);
+            }
+    </script>
+<!-- Deck CSS Injections -->
+<!-- Deck Script Injections -->
+<!-- Deck Raw Injections -->
+</head>
+<body>
+<div class="reveal">
+<div class="slides">
+<section data-background-image="lib/img/mastering-exp-methods.png" id="deck-title-slide">
+<div class="title-slide background">
+<div class="headline">
+<h2 class="r-fit-text">
+                Lecture 11 - One-Sample Tests
+              </h2>
+<h3>
+                Proportions and Means
+              </h3>
+</div>
+<div class="sub-header">
+<p class="by">
+                Khris Griffis, Ph.D.
+              </p>
+</div>
+<div class="byline">
+<p class="byinfo">
+                Lecture 11
+              </p>
+<p class="byinfo">
+                CSULA: ME3040
+              </p>
+</div>
+</div>
+</section>
+<section>
+<div class="grid-wrapper">
+<div class="header">
+<h2>Today's Objectives</h2>
+</div>
+<div class="content">
+<div class="grid-generic full-width left-justify small" style="grid-template-columns: 1fr; grid-auto-rows: auto; row-gap: 5vmin">
+<div></div>
+<div class="border-bottom fragment" data-fragment-index="1">
+<p><i class="target"></i> Apply hypothesis testing to one-sample categorical and quantitative problems</p>
+</div>
+<div class="border-bottom fragment" data-fragment-index="2">
+<p><i class="target"></i> Relate test statistics to the null distribution and $p$-value</p>
+</div>
+<div class="border-bottom fragment" data-fragment-index="3">
+<p><i class="target"></i> Perform a one-sample $z$-test for a proportion (null-based standard error)</p>
+</div>
+<div class="border-bottom fragment" data-fragment-index="4">
+<p><i class="target"></i> Perform a one-sample $t$-test for a mean ($\sigma$ unknown)</p>
+</div>
+<div class="border-bottom fragment" data-fragment-index="5">
+<p><i class="target"></i> Interpret results for decision-making, considering statistical and practical significance</p>
+</div>
+<div class="border-bottom fragment" data-fragment-index="6">
+<p><i class="target"></i> Recognize that credibility is judged relative to models, and question the models themselves</p>
+</div>
+<div></div>
+</div>
+</div>
+</div>
+<aside class="notes">
+<p>Streamlined objectives emphasize the two statistical tests in Lecture 9, reinforce interpretation skills, and integrate Hoyle's perspective on model scrutiny.</p>
+</aside>
+</section>
+<!-- Slide 1: Recap – From Confidence Intervals to Hypothesis Testing -->
+<section>
+<div class="grid-wrapper">
+<div class="header"><h4>From Confidence Intervals to Hypothesis Testing</h4></div>
+<div class="content">
+<div class="grid-generic" style="grid-template-columns:2fr 1fr;grid-auto-rows:auto;gap:2vmin;">
+<div class="left-justify">
+<p><strong>Key Links</strong></p>
+<ol class="fragment small" data-fragment-index="1">
+<li>CI contains the parameter → evidence supports <em>plausibility</em> of claim.</li>
+<li>CI excludes the parameter → evidence suggests inconsistency.</li>
+<li>Hypothesis test formalizes this via $H_0$ and $H_a$.</li>
+</ol>
+</div>
+<div>
+<svg style="margin-top: 0; margin-bottom: 0;margin-left:auto;margin-right:auto;" viewbox="-5 5 432 280" width="100%">
+<use xlink:href="lib/img/stress_prob_zdists_null.svg#axes_1"></use>
+<use xlink:href="lib/img/stress_prob_zdists_null.svg#axes_2"></use>
+<use xlink:href="lib/img/stress_prob_zdists_null.svg#axes_3"></use>
+<use xlink:href="lib/img/stress_prob_zdists_null.svg#axes_4"></use>
+</svg>
+</div>
+<div class="fragment" data-fragment-index="3" style="grid-column:1/3;">
+<p><strong>Big Picture</strong></p>
+<ul>
+<li>Confidence Intervals (CIs) quantify uncertainty around a sample statistic.</li>
+<li>Hypothesis Testing asks: <em>Is my data consistent with a specific claim about the population?</em></li>
+<li>Both rely on sampling distributions.</li>
+</ul>
+</div>
+</div>
+</div>
+</div>
+<aside class="notes">
+<p>Emphasize that CIs and hypothesis testing are deeply connected. In CI terms, we check if the hypothesized value lies inside the range; in hypothesis testing, we check if the observed statistic lies in the extreme tail area under $H_0$.</p>
+<p>Use the graphic to point out the null distribution, tail areas, and how they map to p-value interpretation.</p>
+</aside>
+</section>
+<!-- Slide 2: Core Concepts & Misconceptions -->
+<section>
+<div class="grid-wrapper">
+<div class="header"><h2>Core Concepts &amp; Misconceptions</h2></div>
+<div class="content">
+<div class="grid-generic left-justify" style="grid-template-columns:1fr;grid-auto-rows:auto;gap:2vmin;">
+<div>
+<p><strong>Core Concepts</strong></p>
+<ul>
+<li class="emoji-cloudface">$H_0$: no effect/difference; starting assumption.</li>
+<li class="emoji-target">$H_a$: effect/difference exists; what we aim to support.</li>
+<li class="emoji-dice"><em>p-value</em>: probability of result <span class="em">at least</span> as extreme as observed, if $H_0$ is true.</li>
+<li class="emoji-ruler">Decision Rule: compare p-value to $\alpha$ (or check CI overlap).</li>
+</ul>
+<p><strong>Common Misunderstandings</strong></p>
+<ul>
+<li class="emoji-neutralface">p-value $\neq$ probability $H_0$ is true.</li>
+<li class="emoji-disappointedface">Failing to reject $H_0$ $\neq$ effect is non-existent.</li>
+<li class="emoji-anguishedface">Statistical significance $\neq$ practical importance.</li>
+</ul>
+</div>
+</div>
+</div>
+</div>
+<aside class="notes">
+<p><strong>Why it matters:</strong> These ideas underpin the one-sample tests we're about to cover - both for categorical proportions and quantitative means.</p>
+<p>Stress that students must differentiate statistical evidence from practical decision-making, as we'll integrate decision context into the hypothesis testing workflow.</p>
+</aside>
+<!-- </section> -->
+</section>
+<section data-background-image="lib/img/bg-mice-contemplation.png" data-background-size="cover" id="section-title-1">
+<div class="grid-wrapper">
+<div class="section-title-content" id="section-content-1">
+<div class="section-number">
+<span class="large-number">
+                  1
+                </span>
+</div>
+<div class="headlines">
+<h2 class="r-fit-text">
+                  Recap
+                </h2>
+<h3>
+                  Confidence Intervals And Null Hypothesis
+                </h3>
+</div>
+</div>
+</div>
+<style>
+  #section-content-1.section-title-content {
+    background-color: rgba(240, 240, 240, 0.6) !important;
+    border-radius: 2rem !important;
+    box-shadow: 0 0 2rem 2rem rgba(240, 240, 240, 0.6) !important;
+  }
+</style>
+<aside class="notes">
+<p>Section Notes</p>
+</aside>
+</section> <!-- End section title -->
+<!-- Confidence Intervals -->
+<section>
+<div class="grid-wrapper">
+<div class="header">
+<h2>Confidence Intervals</h2>
+</div>
+<div class="content">
+<div class="grid-generic" style="grid-template-columns:9fr 4fr;grid-auto-rows:auto;gap:1vmin;">
+<div class="left-justify">
+<p class="framed border-muted">
+            The <span class="danger">sampling distribution</span> of a statistic tends towards a normal distribution around the population parameter. This allows us to quantify the <span class="success">likelihood</span> of a sample statistic's proximity to the <span class="pop">true population parameter</span>.
+          </p>
+<p class="small">
+            For normally distributed statistics, the formulaic estimate of the parameter is $\pm 1.96\times SE$ of the statistic.
+          </p>
+<p class="quoted small">
+            The <span class="strong">confidence interval</span> quantifies the <span class="bg-danger-light">uncertainty</span> associated with estimating the parameter.
+          </p>
+<p class="sided border-success smaller em">
+            Uncertainty is expressed in "confidence intervals". It acknowledges that the exact value of the parameter (which is <span class="danger strong">fixed</span>) is unknown and might not be precisely determined from a sample.
+          </p>
+<p class="framed border-danger danger fragment">
+            Confidence intervals relate the sample statistic to the population parameter!
+          </p>
+</div>
+<div class="full-width">
+<img class="no-margin" src="lib/img/sampling-confidence-intervals.svg" style="width:100%;"/>
+</div>
+</div>
+</div>
+</div>
+<aside class="notes">
+<p>Statistics within the interval mean, every time you conduct a new identical experiment, the statistic is expected to be within the interval. Again, you have 1 sample and this method relies on the CLT, normality, and assumes you do not deviate any way and have a huge sample size!</p>
+<p>While we typically will use 95% for our confidence intervals, it is common to see other intervals, such as 90 or 99%.</p>
+<p>Where does this 1.96 come from?</p>
+</aside>
+</section>
+<!-- Deriving a Statistical Model for Hypothesis Testing -->
+<section>
+<div class="grid-wrapper">
+<div class="header">
+<h2>Choose A Model</h2>
+</div>
+<div class="content">
+<div class="grid-generic" style="display: grid; grid-template-columns: 1fr; grid-auto-rows: auto; gap: 2vmin;">
+<!-- Explanation Text -->
+<div class="small sided border-info left-justify">
+<p>To test a hypothesis, we first select a <strong>null model</strong> for the <span class="warning">sampling distribution</span> of the <span class="strong">parameter</span> (like Normal ($Z$), t, or $\chi^2$), then compare our sample data against this distribution under the assumption of <span class="danger">no difference</span> between the parameter and the statistic.</p>
+</div>
+<!-- Key Steps -->
+<div class="smaller no-hang">
+<ul>
+<li>We calculate the test statistic based on sample data, e.g., $\delta$, $Z$, $t$, etc..</li>
+<li>We assume the sample follows a specific distribution under $H_0$.</li>
+<li><span class="highlight-warning">We calculate the likelihood of observing the sample under the null distribution.</span> <span class="danger">p-value!</span></li>
+<li>If this likelihood is sufficiently low$^*$ (below a threshold defined by $\alpha$), we reject $H_0$.</li>
+</ul>
+</div>
+<!-- Bottom Panel: Distribution Plots -->
+<div>
+<img alt="Probability Distributions for Hypothesis Testing" class="wide-graphic" src="lib/img/statistical-distributions.svg"/>
+<p class="smallest em muted">* We'll learn later why this thresholding is a dangerous practice.</p>
+</div>
+</div>
+</div>
+</div>
+<aside class="notes">
+<p>In this slide, explain how we mathematically derive the hypothesis test model by selecting an appropriate distribution. The wide graphic at the bottom shows the most common continuous distributions used for hypothesis testing.</p>
+<p>But, what is a p-value?</p>
+</aside>
+</section>
+<!-- Tailedness in Hypothesis Testing -->
+<section>
+<div class="grid-wrapper">
+<div class="header">
+<h2>Tailedness in Hypothesis Testing</h2>
+<p class="small em">Determining effects in one direction (<i role="skunk"></i>) or both (<i role="skunk"></i><i role="skunk"></i>)!</p>
+</div>
+<div class="content">
+<div class="grid-generic" style="display: grid; grid-template-columns: 1.2fr 1fr; grid-auto-rows: auto; gap: 2vmin;">
+<div class="small">
+<!-- One-Tailed Test -->
+<div class="small framed border-danger no-hang fragment" data-fragment-index="1">
+<h4>One-Tailed Test</h4>
+<p>Used when we're interested if the <span class="pop">test statistic ($\delta$)</span> is significantly greater than or less than the Null Hypothesis ($H_0$).</p>
+<p>It specifies the direction of the effect: 
+              <ul>
+<li><strong>Right-tailed</strong> test: $\delta \gg H_0$.</li>
+<li><strong>Left-tailed</strong> test: $\delta \ll H_0$.</li>
+</ul>
+</p>
+</div>
+<!-- Two-Tailed Test -->
+<div class="small framed border-info fragment" data-fragment-index="2">
+<h4>Two-Tailed Test</h4>
+<p>Used when we're interested in whether the <span class="pop">test statistic ($\delta$)</span> is different from $H_0$, <span class="em">without specifying the direction</span> of the difference.</p>
+<p>Use it to test for <span class="em">any</span> significant difference.</p>
+</div>
+</div>
+<!-- Diagram -->
+<div class="img full-width">
+<svg class="full-width" viewbox="0 0 432 312">
+<use xlink:href="lib/img/tailedness-diagram.svg#axes_1"></use>
+<use class="fragment current-visible" data-fragment-index="1" xlink:href="lib/img/tailedness-diagram.svg#axes_2"></use>
+<use class="fragment" data-fragment-index="2" xlink:href="lib/img/tailedness-diagram.svg#axes_3"></use>
+</svg>
+</div>
+</div>
+</div>
+</div>
+<aside class="notes">
+<p>Now we have our model, we need to choose a tailedness</p>
+<p>Explain when each test is appropriate. Use the diagram to clarify the visual difference between one- and two-tailed tests.</p>
+</aside>
+<!-- </section> -->
+</section>
+<section data-background-image="lib/img/bg-mice-ci-3.png" data-background-size="cover" id="section-title-2">
+<div class="grid-wrapper">
+<div class="section-title-content" id="section-content-2">
+<div class="section-number">
+<span class="large-number">
+                  2
+                </span>
+</div>
+<div class="headlines">
+<h2 class="r-fit-text">
+                  Types Of Errors
+                </h2>
+<h3>
+                  An Interlude
+                </h3>
+</div>
+</div>
+</div>
+<style>
+  #section-content-2.section-title-content {
+    background-color: rgba(240, 240, 240, 0.6) !important;
+    border-radius: 2rem !important;
+    box-shadow: 0 0 2rem 2rem rgba(240, 240, 240, 0.6) !important;
+  }
+</style>
+<aside class="notes">
+<p>Section Notes</p>
+</aside>
+</section> <!-- End section title -->
+<!-- Introduction to Power -->
+<section>
+<div class="grid-wrapper">
+<div class="header">
+<h2>Types Of Inference</h2>
+</div>
+<div class="content">
+<div class="grid-generic" style="grid-template-columns:1fr 1fr;grid-auto-rows:auto;gap:5vmin;">
+<div class="full-width"> <!-- LEFT -->
+<div class="full-width framed border-danger bg-danger-light">
+<h4 class="danger-dark">
+              Hypothesis testing ($\alpha$ level)
+            </h4>
+</div>
+<div class="full-width left-justify big">
+<p>
+<i class="fas fa-arrow-circle-right danger"></i>
+              Hypothesis tests and p-values are most useful when you want to <span class="danger">test hypotheses about population parameters</span>.
+            </p>
+<p>
+<i class="fas fa-arrow-circle-right danger"></i>
+              p-values quantify the <span class="danger">strength of evidence against the null hypothesis</span>.
+            </p>
+</div>
+</div>
+<div class="full-width"> <!-- RIGHT -->
+<div class="framed border-info bg-info-light">
+<h4 class="info-dark">
+              $1-\alpha$ confidence intervals
+            </h4>
+</div>
+<div class="full-width left-justify big">
+<p>
+<i class="fas fa-arrow-circle-right info"></i>
+              Confidence intervals are most useful when you want to <span class="info">estimate population parameters</span>.
+            </p>
+<p>
+<i class="fas fa-arrow-circle-right info"></i>
+              Confidence intervals give you a <span class="info">range of plausible values</span> for your parameter.
+            </p>
+</div>
+</div>
+<div class="full-width" style="grid-column:1/3;">
+<p class="em">
+            Note: Usually <span class="danger">$\alpha$=0.05</span>.
+          </p>
+</div>
+</div>
+</div>
+</div>
+<aside class="notes">
+<p>
+      Sir Ronald Fisher introduced the concept of the 0.05 level as a cut-off point for statistical significance, but he did not intend for it to become as definitive and universally applied as it has become in contemporary research. Fisher suggested that a p-value of 0.05 was a convenient threshold to consider a result sufficiently rare under the null hypothesis, thereby justifying its rejection.
+    </p>
+</aside>
+</section>
+<!-- The History of the Alpha Level in Hypothesis Testing -->
+<section>
+<div class="grid-wrapper">
+<div class="header">
+<h2>The History of the Alpha Level in Hypothesis Testing</h2>
+</div>
+<div class="content">
+<div class="grid-generic" style="grid-template-columns:1fr 1fr;grid-auto-rows:auto;gap:1vmin;">
+<div>
+<p class="left-justify small fragment" data-fragment-index="1">
+              The <span class="danger">alpha level of 0.05</span>, popularized by <span class="em">R.A. Fisher</span> in the 1920s, was suggested as a <span class="pop">convenient threshold</span> indicating an outcome would occur by chance only <span class="strong">1 in 20 times</span> under the null hypothesis.
+            </p>
+<div class="note-script fragment box-width" data-fragment-index="3">
+<p>
+                It is convenient to take this point as a limit in judging whether a deviation is to be considered significant or not.
+              </p>
+<p class="right-justify">-Sir Ronald Fisher</p>
+</div>
+</div>
+<div class="fragment" data-fragment-index="2">
+<p class="left-justify small">
+              Despite being <span class="em">arbitrary</span>, the 0.05 level became widely adopted for balancing <span class="danger">Type I</span> and <span class="danger">Type II</span> errors across scientific disciplines.
+            </p>
+<p class="left-justify small">
+              Modern researchers often challenge this standard, advocating for <span class="info">confidence intervals</span> and <span class="pop">Bayesian methods</span> instead.
+            </p>
+</div>
+</div>
+</div>
+</div>
+<aside class="notes">
+<p>
+        Discuss the origin and adoption of the 0.05 significance level. Highlight the ongoing debate about its appropriateness and the potential impact on research quality and reproducibility. Encourage students to think critically about the tools and conventions in statistical testing.
+      </p>
+</aside>
+</section>
+<!-- Pitfalls -->
+<section>
+<div class="grid-wrapper">
+<div class="header">
+<h2>Formal Hypothesis Testing</h2>
+</div>
+<div class="content">
+<div class="grid-generic" style="grid-template-columns:1fr;grid-auto-rows:auto;gap:5vmin;">
+<p class="sided border-danger">
+          Hypothesis testing is very powerful, as it helps shed light on <span class="danger">whether an observed effect could be real</span> or just due to random chance.
+        </p>
+<p class="sided border-pop">
+          However, statistical significance <span class="u-pop">is not foolproof</span>, and <span class="pop">it is possible to make the wrong decision</span>, rejecting a true null hypothesis or not rejecting a false null hypothesis.
+        </p>
+<p class="question">
+          What common pitfalls are associated with formal hypothesis testing
+        </p>
+<p class="question">
+           What factors influence the chances of these errors occurring
+        </p>
+</div>
+</div>
+</div>
+</section>
+<!-- Types Of Errors -->
+<style>
+  #er-table td {
+    text-align: center; /* Centers content horizontally */
+    vertical-align: middle; /* Centers content vertically */
+    font-size: 120%;
+  }
+</style>
+<section data-auto-animate="">
+<div class="grid-wrapper">
+<div class="header">
+<h2>Types Of Significance Testing Errors</h2>
+</div>
+<div class="content">
+<div class="grid-generic" style="grid-template-columns:1fr 1fr;grid-auto-rows:auto;gap:5vmin;">
+<div class="box-width" data-id="stay-put" style="grid-column:1/3;align-self:start;justify-self:center;">
+<p class="left-justify u em">
+            Errors can, and do, happen!
+          </p>
+<ul class="small left-justify">
+<li>A <span class="danger">Type I</span> error is rejecting a true null (false positive)</li>
+<li>A <span class="danger">Type II</span> error is not rejecting a false null (false negative)</li>
+</ul>
+</div>
+<div data-id="do-change" style="grid-column:1/3;">
+<table id="er-table">
+<tbody>
+<tr>
+<td class="border-nobottom"></td>
+<td class="border-nobottom"></td>
+<td colspan="2"><span class="strong">Decision</span></td>
+</tr>
+<tr>
+<td class="border-nobottom"></td>
+<td class="border-right"></td>
+<td class="border-right bg-warning-light">Reject H$_0$</td>
+<td class="border-right bg-info-light">Do not reject H$_0$</td>
+</tr>
+<tr class="border-nobottom">
+<td class="border-nobottom border-right" rowspan="2">
+<span class="strong">Truth</span>
+</td>
+<td class="border-right bg-info-light">
+                  H$_0$ true
+                </td>
+<td class="border-right">
+<span class="danger"><i class="fas fa-exclamation-triangle"></i> Type I</span> error
+                </td>
+<td class="border-right">
+<i class="far fa-smile fa-2x"></i>
+</td>
+</tr>
+<tr class="border-nobottom">
+<td class="border-right border-bottom bg-warning-light">H$_0$ false</td>
+<td class="border-right border-bottom"><i class="far fa-smile fa-2x"></i></td>
+<td class="border-right border-bottom"><span class="danger"><i class="fas fa-exclamation-triangle"></i> Type II</span> error</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+</div>
+</div>
+</section>
+<section data-auto-animate="">
+<div class="grid-wrapper">
+<div class="header">
+<h2>Types Of Significance Testing Errors</h2>
+</div>
+<div class="content">
+<div class="grid-generic" style="grid-template-columns:1fr;grid-auto-rows:auto;gap:5vmin;">
+<div class="box-width" data-id="stay-put" style="align-self:start;justify-self:center;">
+<p class="left-justify u em">
+            Errors can, and do, happen!
+          </p>
+<ul class="small left-justify">
+<li>A <span class="danger">Type I</span> error is rejecting a true null (false positive)</li>
+<li>A <span class="danger">Type II</span> error is not rejecting a false null (false negative)</li>
+</ul>
+</div>
+<div class="q3-width" data-id="do-change" style="align-self:start;justify-self:center;">
+<img src="lib/img/type1-type2-error.svg" width="100%"/>
+</div>
+</div>
+</div>
+</div>
+</section>
+<section>
+<div class="grid-wrapper">
+<div class="header">
+<h2>Balancing $\alpha$ and $\beta$: A Trade-Off</h2>
+</div>
+<div class="content">
+<div class="grid-generic" style="grid-template-columns:1fr;grid-auto-rows:auto;gap:3vmin;">
+<p class="sided border-muted small left-justify">
+          Lowering $\alpha$ reduces the chance of a <span class="strong">Type I error</span> but increases the risk of a <span class="strong">Type II error</span>, and vice versa.
+        </p>
+<p class="em left-justify">
+          Choosing $\alpha$ and $\beta$ is about the <span class="strong">costs and consequences</span> of errors.
+        </p>
+<ul class="small">
+<li><span class="strong">High stakes for false positives</span> (e.g., approving an unsafe medical device) → choose smaller $\alpha$.</li>
+<li><span class="strong">High stakes for false negatives</span> (e.g., missing a defect in a critical part) → aim to reduce $\beta$.</li>
+<li class="fragment info" data-fragment-index="1">In engineering, balance depends on safety, cost, and performance requirements.</li>
+</ul>
+<p class="fragment framed border-info bigger center-justify" data-fragment-index="2">
+<span class="excited-text"><i class="fire"></i><i class="fire"></i></span> This is why context — <span class="danger">not convention</span> — should drive your choice of significance levels. <span class="excited-text"><i class="fire"></i><i class="fire"></i></span>
+</p>
+</div>
+</div>
+</div>
+<aside class="notes">
+<p>
+      Use short anecdotes: e.g., "If you're testing for cracks in an airplane wing, missing a crack (Type II) could be catastrophic — you'd accept more false alarms (Type I) to avoid it."
+    </p>
+<p>
+      In contrast, for costly recalls, you may tolerate a slightly higher $\beta$ to avoid too many unnecessary recalls.
+    </p>
+</aside>
+<!-- </section> -->
+</section>
+<section data-background-image="lib/img/bg-apocalypse.png" data-background-size="cover" id="section-title-3">
+<div class="grid-wrapper">
+<div class="section-title-content" id="section-content-3">
+<div class="section-number">
+<span class="large-number">
+                  3
+                </span>
+</div>
+<div class="headlines">
+<h2 class="r-fit-text">
+                  Hypothesis Testing
+                </h2>
+<h3>
+                  Z-Test: Population Variance Known
+                </h3>
+</div>
+</div>
+</div>
+<style>
+  #section-content-3.section-title-content {
+    background-color: rgba(240, 240, 240, 0.6) !important;
+    border-radius: 2rem !important;
+    box-shadow: 0 0 2rem 2rem rgba(240, 240, 240, 0.6) !important;
+  }
+</style>
+<aside class="notes">
+<p>Section Notes</p>
+</aside>
+</section> <!-- End section title -->
+<!-- NHST One-Sample Overview -->
+<section>
+<div class="grid-wrapper">
+<div class="header">
+<h2>NHST: One Sample</h2>
+</div>
+<div class="content">
+<div class="grid-generic" style="grid-template-columns:1fr;grid-template-rows:auto 1fr;gap:5px;">
+<div>
+<p>
+            In a one-sample (of size N) null hypothesis test, we aim to determine if a sample 
+            could have originated from a <span class="danger">population with a specific 
+              parameter value</span>.
+          </p>
+</div>
+<div class="grid-generic" style="grid-template-columns:1fr 1fr;grid-template-rows:1fr;gap:5px;">
+<div class="grid-generic fragment" data-fragment-index="1" style="grid-template-columns:1fr;grid-auto-rows:auto;gap:5px;">
+<p class="sided-no-bg border-pop" style="text-align:left;">
+              For <span class="pop">categorical samples</span>, the comparison is 
+              typically against a <span class="info">null chance model </span> with a known success rate, 
+              e.g., <span class="em">Binomial Distribution</span>.
+            </p>
+<svg viewbox="0 0 432 288" width="80%">
+<use xlink:href="lib/img/recap-nhst-sampling-distribution-one-sample.svg#axes_1"></use>
+</svg>
+</div>
+<div class="fragment small" data-fragment-index="2" style="text-align:left;">
+<p class="sided-no-bg border-pink">
+              In <span class="pink u">quantitative samples</span>, a reliable null sampling 
+                distribution requires a specific model or strong assumptions.
+            </p>
+<p class="fragment fade-left" data-fragment-index="3">
+<i class="brain"></i>
+              Consider a manufacturing process that claims to produce parts with a mean length of $\mu=10$cm. We want to test if a sample of parts matches this claim.
+            </p>
+<p class="fragment fade-up" data-fragment-index="4">
+<i class="lightbulb"></i> If we know the population standard deviation, we can use the normal distribution to determine 
+              how likely our sample mean ($\bar{x}$) would be if the process truly produces parts with $\mu=10$cm.
+            </p>
+</div>
+</div>
+</div>
+</div>
+</div>
+<aside class="notes">
+<p>If you have a single sample, you will be given the "population" parameters to test against.</p>
+<p>Actually, you're usually given something that represents 'historical' data.</p>
+<p>Sometimes you will not be given all the population data, let's look on the next slide.</p>
+</aside>
+</section>
+<!-- Z-Test -->
+<section>
+<div class="grid-wrapper">
+<div class="header">
+<h2>Z - test: Known Population Variance</h2>
+</div>
+<div class="content">
+<div class="grid-generic" style="grid-template-columns:1fr;grid-auto-rows:auto;gap:1vmin;">
+<div class="no-hang">
+<p>When the population parameters ($\mu,\, \sigma$) are known, the z-test is used to determine if there's a significant difference between the sample mean ($\bar{x}$) and the population mean ($\mu$).</p>
+<div class="grid-generic" style="grid-template-columns:1fr 1fr;grid-auto-rows:auto;gap:1vmin;">
+<div>
+<ul>
+<li><strong>$\bar{x}$</strong> is the sample mean.</li>
+<li><strong>$\mu$</strong> is the population mean.</li>
+<li><strong>$\sigma$</strong> is the population standard deviation.</li>
+<li class="strong">$\frac{\sigma}{\sqrt{N}}$ is the standard error ($\text{SE}_{\mu}$) of $\mu$</li>
+<li><strong>$N$</strong> is the sample size.</li>
+</ul>
+</div>
+<div class="bigger">$$Z = \frac{\bar{x} - \mu}{\frac{\sigma}{\sqrt{N}}}$$</div>
+</div>
+<p class="em framed border-info small fragment" data-fragment-index="0">
+            If the population variance is not given, we must use a different approach: <span class="info">t-test</span>.
+          </p>
+<p class="framed border-pop small fragment" data-fragment-index="1">
+            We compare $Z$ to the <span class="danger">critical range</span> of the <span class="warning">population's sampling distribution</span> to decide whether to reject the null hypothesis. <span class="info fragment" data-fragment-index="2">Typically, this is the set at a point $1-\alpha$.</span>
+</p>
+</div>
+</div>
+</div>
+</div>
+<aside class="notes">
+<p>Z-Test compares means assuming they come from the same underlying distribution, like comparing Z-scores.</p>
+<p>If both sample and population have the same sampling distribution, Z represents the standardized difference between means.</p>
+<p><strong>This lets us find the probability of getting our sample mean from the population distribution.</strong></p>
+<p>Alpha (typically 0.05) sets the cutoff for statistical significance, corresponding to 95% CI of N(0,1).</p>
+</aside>
+</section>
+<section>
+<div class="grid-wrapper">
+<div class="header no-hang">
+<h2>One Sample <span class="em">CI Testing</span></h2>
+<p class="small">Null Hypothesis Significance Testing with Known Population Std Dev</p>
+</div>
+<div class="content">
+<div class="grid-generic" style="grid-template-columns:4.5fr 5.25fr;grid-auto-rows:auto;gap:1vmin;">
+<div class="framed smallest left-justify">
+<p>
+            The stress endurance limit of <span class="strong">material A</span> is normally distributed with a mean ($\mu$) of 300 MPa and a standard deviation ($\sigma$) of 50 MPa.
+          </p>
+<p class="fragment em smaller" data-fragment-index="1">
+            You collect a sample ($N=30$) of an <span class="danger">unidentified material</span>, which have a mean stress endurance limit of ($\bar{x}=350\, \text{MPa}$) and a standard deviation ($s=120\, \text{MPa}$).
+          </p>
+<p class="fragment" data-fragment-index="2">Calculate the 95% confidence interval using the sample standard deviation.</p>
+<p class="fragment" data-fragment-index="2">$CI_{\bar{x}} = \class{print-invisible}{350 \pm 1.96 \cdot (\frac{120}{\sqrt{30}})= 350\; (\class{info}{307.1},\, \class{info}{392.9})}$</p>
+<p class="fragment question" data-fragment-index="3">What is the <span class="em">liklihood</span> that <span class="strong">A</span> is your unknown material</p>
+<p class="fragment" data-fragment-index="4">Since $\sigma$ is <span class="glow-info">known</span>, we use $\sigma$ to approximate the sampling distribution of the population:</p>
+<p class="fragment" data-fragment-index="5">$CI_{\mu} = \class{print-invisible}{300 \pm 1.96 \cdot (\frac{50}{\sqrt{30}})= 300\; (\class{danger}{282.1},\, \class{danger}{317.9})}$</p>
+<p class="fragment strong question space-h" data-fragment-index="6">Do our sampling distributions overlap</p>
+<p class="fragment strong question space-h" data-fragment-index="7">Does our sample's 95% confidence interval contain $\mu$</p>
+</div>
+<div>
+<svg style="margin-top: 0; margin-bottom: 0;margin-left:auto;margin-right:auto;" viewbox="-5 5 432 280" width="100%">
+<use xlink:href="lib/img/stress_prob_sampling.svg#axes_1"></use>
+<use class="fragment" data-fragment-index="1" xlink:href="lib/img/stress_prob_sampling.svg#axes_2"></use>
+<use class="fragment" data-fragment-index="2" xlink:href="lib/img/stress_prob_sampling.svg#axes_3"></use>
+<use class="fragment" data-fragment-index="5" xlink:href="lib/img/stress_prob_sampling.svg#axes_4"></use>
+<use class="fragment" data-fragment-index="5" xlink:href="lib/img/stress_prob_sampling.svg#axes_5"></use>
+</svg>
+</div>
+</div>
+</div>
+</div>
+<aside class="notes">
+<p>Note, there is no known standard deviation for the population (material A).</p>
+<p>What does this confidence interval tell us? Not likely the sample is material A, but how unlikely?</p>
+<p>What is the null hypothesis? What is the alternate? 1 or two-tailed?</p>
+<p>The orange shaded region is the 5% cutoff range, where a two-tailed null hypothesis test would equal 0.05.</p>
+<p>Let's calculate our p-value using the standard Z table.</p>
+</aside>
+</section>
+<section>
+<div class="grid-wrapper">
+<div class="header no-hang">
+<p class="small">Null Hypothesis Significance Testing with Known Population Std Dev</p>
+</div>
+<div class="content">
+<div class="grid-generic" style="grid-template-columns:4.5fr 5.5fr;grid-auto-rows:auto;gap:1vmin;">
+<div class="framed smallest no-hang">
+<p class="left-justify">
+            $\mu=300\,\text{MPa}$, $\sigma=50\,\text{MPa}$, $\bar{x}=350\,\text{MPa}$, $N=30$, $s=120\,\text{MPa}$
+          </p>
+<p class="question">How likely is <span class="strong">A</span> your unknown material</p>
+<p class="fragment left-justify" data-fragment-index="1">The Population ($\mathcal{Z}(\mu)$) is $\mathcal{N}(300,\frac{50}{\sqrt{30}}) \rightarrow \class{danger}{\mathcal{N}(0,1)}$.</p>
+<p class="fragment left-justify" data-fragment-index="2">Use $\sigma$ for Z-statistic: $Z = \frac{\bar{x} - \mu}{\sigma / \sqrt{N}}$</p>
+<p class="fragment left-justify" data-fragment-index="2">Substitute values: $Z_{\bar{x}} = \class{print-invisible}{\frac{350 - 300}{50 / \sqrt{30}}=\class{info}{5.48}}$</p>
+<p class="fragment left-justify" data-fragment-index="4">State your statistical hypotheses:</p>
+<p class="fragment left-justify" data-fragment-index="5">$H_0:$ <span class="fragment" data-fragment-index="5">$\mathcal{Z}(\bar{x}) = \mathcal{Z}(\mu)$</span><span class="fragment" data-fragment-index="6">, $H_a:$ </span><span class="fragment print-invisible" data-fragment-index="6">$\bar{x}\neq \mu\therefore \text{ two-tailed p-value}$.</span></p>
+<p class="fragment left-justify" data-fragment-index="7">
+            Set an <span class="strong">$\alpha$</span> level (=0.05); is $Z_{\bar{x}}$ <span class="excited-text warning">more extreme</span>?
+          </p>
+<p class="fragment left-justify" data-fragment-index="10">
+            But how significant? <span class="fragment success" data-fragment-index="11">Integrate $H_0$ that are more centrally extreme than $Z_{\bar{x}}$.</span>
+</p>
+<p class="fragment left-justify" data-fragment-index="12">Calculate the two-tailed p-value:<br/>$p = \int_{-\infty}^{-|Z_{\bar{x}}|}Z_{\mu}dx + \int_{|Z_{\bar{x}}|}^{\infty}Z_{\mu}dx = 4.32\times 10^{-8}$</p>
+<p class="fragment left-justify" data-fragment-index="13">Conclusion: <span class="fragment print-invisible" data-fragment-index="14">Reject $H_0$ → Statistically Significant!</span></p>
+<p class="fragment left-justify em smaller print-invisible" data-fragment-index="14">There is strong statistical evidence to reject the hypothesis that your unknown material is Sample A.</p>
+</div>
+<div>
+<svg style="margin-top: 0; margin-bottom: 0;margin-left:auto;margin-right:auto;" viewbox="-5 5 432 280" width="100%">
+<use class="fragment" data-fragment-index="1" xlink:href="lib/img/stress_prob_zdists_null.svg#axes_1"></use>
+<use class="fragment" data-fragment-index="8" xlink:href="lib/img/stress_prob_zdists_null.svg#axes_2"></use>
+<use class="fragment" data-fragment-index="3" xlink:href="lib/img/stress_prob_zdists_null.svg#axes_3"></use>
+<use class="fragment" data-fragment-index="3" xlink:href="lib/img/stress_prob_zdists_null.svg#axes_4"></use>
+<use class="fragment" data-fragment-index="2" xlink:href="lib/img/stress_prob_zdists_null.svg#axes_5"></use>
+<use class="fragment" data-fragment-index="3" xlink:href="lib/img/stress_prob_zdists_null.svg#axes_6"></use>
+<use class="fragment" data-fragment-index="8" xlink:href="lib/img/stress_prob_zdists_null.svg#axes_7"></use>
+<use class="fragment" data-fragment-index="5" xlink:href="lib/img/stress_prob_zdists_null.svg#axes_8"></use>
+<use class="fragment" data-fragment-index="12" xlink:href="lib/img/stress_prob_zdists_null.svg#axes_9"></use>
+</svg>
+</div>
+</div>
+</div>
+</div>
+<aside class="notes">
+</aside>
+</section>
+<section>
+<div class="grid-wrapper">
+<div class="header no-hang">
+<p class="small">Null Hypothesis Significance Testing with Known Population Std Dev</p>
+</div>
+<div class="content">
+<div class="grid-generic" style="grid-template-columns:4.5fr 5.5fr;grid-auto-rows:auto;gap:1vmin;">
+<div class="framed smallest no-hang">
+<p class="left-justify">
+<strong>MATLAB code for one-sample Z-test:</strong>
+</p>
+<div class="space-h-sm small">
+<pre class="lang-matlab"><code data-trim="">
+% Given values, assume the sample is in materials
+mu = 300;                   % Population mean (MPa)
+sigma = 50;                 % Population std dev (MPa)
+xbar = mean(materials);     % Sample mean (MPa)
+N = length(materials);      % Sample size
+s = std(materials);         % Sample std dev (not used for Z-test)
+alpha = 0.05;               % Significance level
+
+% Calculate standard error
+se = sigma / sqrt(N);
+
+% Compute Z statistic
+Z = (xbar - mu) / se;
+
+% Two-tailed p-value
+p = 2 * (1 - normcdf(abs(Z)));
+
+% Display results
+fprintf('Z = %.2f\n', Z);
+fprintf('p-value = %.2e\n', p);
+
+% Decision at alpha = 0.05
+if p &lt; alpha
+    disp('Reject H0: Statistically significant difference.');
+else
+    disp('Fail to reject H0: No significant difference.');
+end
+            </code></pre>
+</div>
+<p class="left-justify small">
+<strong>Summary:</strong><br/>
+            $H_0$: $\bar{x} = \mu$ (no difference)<br/>
+            $H_a$: $\bar{x} \neq \mu$ (two-tailed test)<br/>
+            $Z = 5.48$, $p \approx 4.32 \times 10^{-8}$<br/>
+            Conclusion: Reject $H_0$; strong evidence that the sample mean differs from the population mean.
+          </p>
+</div>
+<div>
+<svg style="margin-top: 0; margin-bottom: 0;margin-left:auto;margin-right:auto;" viewbox="-5 5 432 280" width="100%">
+<use xlink:href="lib/img/stress_prob_zdists_null.svg#axes_1"></use>
+<use xlink:href="lib/img/stress_prob_zdists_null.svg#axes_2"></use>
+<use xlink:href="lib/img/stress_prob_zdists_null.svg#axes_3"></use>
+<use xlink:href="lib/img/stress_prob_zdists_null.svg#axes_4"></use>
+<use xlink:href="lib/img/stress_prob_zdists_null.svg#axes_5"></use>
+<use xlink:href="lib/img/stress_prob_zdists_null.svg#axes_6"></use>
+<use xlink:href="lib/img/stress_prob_zdists_null.svg#axes_7"></use>
+<use xlink:href="lib/img/stress_prob_zdists_null.svg#axes_8"></use>
+<use xlink:href="lib/img/stress_prob_zdists_null.svg#axes_9"></use>
+</svg>
+</div>
+</div>
+</div>
+</div>
+<aside class="notes">
+<p>This is the same as the previous slide, but with the MATLAB code.</p>
+</aside>
+<!-- </section> -->
+</section>
+<section data-background-image="lib/img/bg-university-buildings.png" data-background-size="cover" id="section-title-4">
+<div class="grid-wrapper">
+<div class="section-title-content" id="section-content-4">
+<div class="section-number">
+<span class="large-number">
+                  4
+                </span>
+</div>
+<div class="headlines">
+<h2 class="r-fit-text">
+                  Hypothesis Testing
+                </h2>
+<h3>
+                  Bootstrap One-Sample
+                </h3>
+</div>
+</div>
+</div>
+<style>
+  #section-content-4.section-title-content {
+    background-color: rgba(240, 240, 240, 0.6) !important;
+    border-radius: 2rem !important;
+    box-shadow: 0 0 2rem 2rem rgba(240, 240, 240, 0.6) !important;
+  }
+</style>
+<aside class="notes">
+<p>Section Notes</p>
+</aside>
+</section> <!-- End section title -->
+<!-- UCLA Salaries -->
+<section>
+<div class="grid-wrapper">
+<div class="header">
+<h2>Salaries At A Big University</h2>
+</div>
+<div class="content">
+<div class="grid-generic" style="grid-template-columns:1fr;grid-auto-rows:auto;gap:1vmin;">
+<p>From <a href="https://ucannualwage.ucop.edu/wage/" rel="noopener noreferrer" target="_blank">the internet</a>, we have the following data on salaries of employees at <span class="danger as-code smaller">&lt;Institution&gt;</span> in 2023:</p>
+<div class="grid-generic" style="grid-template-columns:2fr 1.2fr;grid-auto-rows:auto;gap:5vmin;">
+<div class="full-width">
+<svg viewbox="0 0 713 388" width="100%">
+<use xlink:href="lib/img/ucla_salaries_histogram.svg#axes_1"></use>
+<use xlink:href="lib/img/ucla_salaries_histogram.svg#axes_2"></use>
+<use xlink:href="lib/img/ucla_salaries_histogram.svg#axes_3"></use>
+</svg>
+</div>
+<div>
+<p><span class="strong">Population</span> salary parameters:</p>
+<p><span class="ucla-darkest-gold big">$\mu=\$94{,}416$</span>,</p>
+<p><span class="ucla-darkest-blue big">$M=\$78{,}922$</span>.</p>
+<p class="small left-justify">Your colleague gives you 50 salaries from <span class="warning em">A</span> University's employees.</p>
+<p class="small left-justify info-light">Consider, you're trying to determine if your sample of salaries came from <span class="pop em">This</span> University's employees.</p>
+<p class="smaller left-justify question bg-danger-white fragment">How likely did my sample come from <span class="as-code">Institution</span></p>
+</div>
+</div>
+</div>
+</div>
+</div>
+<aside class="notes">
+<p>How would you describe this population?</p>
+<p>Which central tendency descriptor would be closer to the most frequent salary?</p>
+</aside>
+</section>
+<!-- The Experiment -->
+<section>
+<div class="grid-wrapper">
+<div class="header">
+<h2>Confidence Interval Testing</h2>
+</div>
+<div class="content">
+<div class="grid-generic" style="grid-template-columns:2fr 1.5fr;grid-auto-rows:auto;gap:1vmin;">
+<div style="display:grid;gap:1vmin;justify-items: center;">
+<svg version="1.1" viewbox="0 0 1073 425" width="75%" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+<use xlink:href="lib/img/salaries_select_median_resamples_swarm.svg#axes_1"></use>
+<use class="fragment" data-autoslide="1000" data-fragment-index="2" xlink:href="lib/img/salaries_select_median_resamples_swarm.svg#axes_2"></use>
+<use class="fragment" data-autoslide="800" data-fragment-index="3" xlink:href="lib/img/salaries_select_median_resamples_swarm.svg#axes_3"></use>
+<use class="fragment" data-autoslide="800" data-fragment-index="4" xlink:href="lib/img/salaries_select_median_resamples_swarm.svg#axes_4"></use>
+<use class="fragment" data-autoslide="800" data-fragment-index="5" xlink:href="lib/img/salaries_select_median_resamples_swarm.svg#axes_5"></use>
+</svg>
+<svg version="1.1" viewbox="0 0 711 388" width="100%" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+<use class="fragment" data-fragment-index="6" xlink:href="lib/img/salaries_boot_samples_swarm_with_medians.svg#axes_1"></use>
+<use xlink:href="lib/img/salaries_boot_samples_swarm_with_medians.svg#axes_2"></use>
+<use class="fragment current-visible" data-fragment-index="0" xlink:href="lib/img/salaries_boot_samples_swarm_with_medians.svg#axes_3"></use>
+<use class="fragment current-visible" data-fragment-index="1" xlink:href="lib/img/salaries_boot_samples_swarm_with_medians.svg#axes_3"></use>
+<use class="fragment current-visible" data-fragment-index="2" xlink:href="lib/img/salaries_boot_samples_swarm_with_medians.svg#axes_4"></use>
+<use class="fragment current-visible" data-fragment-index="3" xlink:href="lib/img/salaries_boot_samples_swarm_with_medians.svg#axes_5"></use>
+<use class="fragment current-visible" data-fragment-index="4" xlink:href="lib/img/salaries_boot_samples_swarm_with_medians.svg#axes_6"></use>
+<use class="fragment current-visible" data-fragment-index="5" xlink:href="lib/img/salaries_boot_samples_swarm_with_medians.svg#axes_7"></use>
+<use class="fragment current-visible" data-fragment-index="6" xlink:href="lib/img/salaries_boot_samples_swarm_with_medians.svg#axes_3"></use>
+<use class="fragment current-visible" data-fragment-index="6" xlink:href="lib/img/salaries_boot_samples_swarm_with_medians.svg#axes_4"></use>
+<use class="fragment current-visible" data-fragment-index="6" xlink:href="lib/img/salaries_boot_samples_swarm_with_medians.svg#axes_5"></use>
+<use class="fragment current-visible" data-fragment-index="6" xlink:href="lib/img/salaries_boot_samples_swarm_with_medians.svg#axes_6"></use>
+<use class="fragment current-visible" data-fragment-index="6" xlink:href="lib/img/salaries_boot_samples_swarm_with_medians.svg#axes_7"></use>
+<use class="fragment" data-fragment-index="7" xlink:href="lib/img/salaries_boot_samples_swarm_with_medians.svg#axes_8"></use>
+</svg>
+</div>
+<div class="small left-justify">
+<p>You sample 50 salaries: <span class="onyx">$m=\$81,062.50$</span>.</p>
+<p class="fragment" data-fragment-index="1">You <span class="pop">simulate</span> <span class="strong">$B$</span> experiments <span class="warning em">by resampling the original sample with replacement</span>.</p>
+<p class="fragment small" data-fragment-index="2">Resample 1: <span class="lavender">$m=\$88{,}622.50$</span></p>
+<p class="fragment small" data-fragment-index="3">Resample 2: <span class="skyblue">$m=\$68{,}282.00$</span></p>
+<p class="fragment small" data-fragment-index="4">Resample 3: <span class="coral">$m=\$78{,}680.50$</span></p>
+<p class="fragment small" data-fragment-index="5"><span class="strong big">…</span></p>
+<p class="fragment small" data-fragment-index="5">Resample B: <span class="crimson">$m=\$93{,}578.50$</span></p>
+<p class="fragment small em" data-fragment-index="6">
+            The median salary was calculated to be 
+            <span class="strong">$\$81{,}062\ (\$59{,}048,\,\$106{,}599)$</span> (percentile bootstrap).
+          </p>
+<p class="fragment small em success" data-fragment-index="7">
+            Does the population median ($M=\$78{,}922$) fall within the <span class="pop">95% CI</span>?
+          </p>
+<p class="fragment small question bg-info-white" data-fragment-index="8">
+            If all we know about the population is the median salary, how can we test if our sample came from the population
+          </p>
+</div>
+</div>
+</div>
+</div>
+<aside class="notes">
+<p>To answer the questions of how we can test it, we need to point out that we want to use a distribution free approach, meaning we don't really care about "summarizing" the spread of the distribution.</p>
+</aside>
+</section>
+<!-- Null Hypothesis Simulation -->
+<section>
+<div class="grid-wrapper">
+<div class="header">
+<h2>Null Hypothesis Simulation</h2>
+</div>
+<div class="content">
+<div class="grid-generic" style="grid-template-columns:1.5fr 1fr;grid-auto-rows:auto;gap:1vmin;">
+<div class="left-justify small" style="height:100%;">
+<p class="sided border-danger">Let's assume that the sample's variability represents the population varaibility to some extent.</p>
+<p class="sided border-warning fragment" data-fragment-index="1">The question we want to answer is: How likely is it that my sample median is the same as the population median?</p>
+<p class="fragment" data-fragment-index="2">Now we can specify our null and alternative hypothesis:</p>
+<div class="fragment" data-fragment-index="2">
+<p class="strong">Null Hypothesis ($H_0$):</p>
+<p class="strong">$H_0:\; M = m\, \&amp;\, H_a:\; M \neq m$ <span class="fragment success" data-fragment-index="3">$\leftarrow$ Two-Tailed Test!</span></p>
+</div>
+</div> <!-- Left -->
+<div style="height:100%;">
+<img alt="Null Hypothesis Simulation" class="fragment full-width image" data-fragment-index="6" src="lib/img/salaries_bootstrap_median_null_distribution.svg"/>
+</div> <!-- Right -->
+<div class="grid-generic framed border-pop fragment smaller left-justify" data-fragment-index="4" style="grid-template-columns:1fr;grid-auto-rows:auto;gap:1vmin;grid-column:1/3;">
+<p class="fragment" data-fragment-index="4">
+          Let's impose $m = M$ by centering our sample at $M$: $X_i = x_i - (m-M)$. <span class="fragment pop" data-fragment-index="5">We can now sample from this centered sample.</span>
+</p>
+<p class="fragment" data-fragment-index="6">
+          Our observed difference ($m - M$) is $\$2{,}140.50$ (95% CI: $-\$19{,}874.00,\$26{,}910.12$). Our p-value is the average number of null simulations at least as <span class="excited-text">extreme</span> as our observed difference: $p = 0.6594$.
+        </p>
+<p class="fragment" data-fragment-index="7">
+          At the $\alpha = 0.05$ significance level, we do not have sufficient evidence to conclude that the sample median differs significantly from the population median. This suggests our sample could have reasonably come from this population.
+        </p>
+</div>
+</div>
+</div>
+</div>
+<aside class="notes">
+<p>Note that we will discuss this 95% CI on the difference in a later lecture.</p>
+</aside>
+</section>
+<!-- Null Hypothesis Simulation -->
+<section>
+<div class="grid-wrapper">
+<div class="header">
+<h2>Null Hypothesis Simulation</h2>
+</div>
+<div class="content">
+<div class="grid-generic" style="grid-template-columns:1.5fr 1fr;grid-auto-rows:auto;gap:1vmin;">
+<div class="left-justify small" style="height:100%;">
+<div class="space-h-sm smaller fragment" data-fragment-index="1">
+<pre class="lang-matlab"><code data-trim="">
+% Assume x is your sample, M is the population median
+m = median(x);
+n = numel(x);
+x_centered = x - (m - M); % Center sample at M
+
+B = 10000; % Number of bootstrap samples
+boot_medians = zeros(B,1);
+for b = 1:B
+    resample = x_centered(randi(n, n, 1));  % Resample under null
+    boot_medians(b) = median(resample) - M; % Bootstrap stat under null
+end
+
+obs_diff = m - M;
+p = (sum(abs(boot_medians) &gt;= abs(obs_diff)) + 1) / (B + 1);
+            </code></pre>
+</div>
+<p class="fragment smaller em" data-fragment-index="5"><i class="lightbulb"></i> This code estimates the p-value as the proportion of bootstrap medians at least as extreme as the observed difference.</p>
+</div>
+<div style="height:100%;">
+<img alt="Null Hypothesis Simulation" class="full-width image" src="lib/img/salaries_bootstrap_median_null_distribution.svg"/>
+</div> <!-- Right -->
+<div class="smaller left-justify" style="grid-column:1/3;">
+<p class="sided border-danger">We can use a bootstrap approach in MATLAB to simulate the null hypothesis that the sample median equals the population median.</p>
+<p class="fragment" data-fragment-index="2">The steps are:</p>
+<ol class="small">
+<li class="fragment" data-fragment-index="2">Center the sample so its median matches the hypothesized population median.</li>
+<li class="fragment" data-fragment-index="3">Resample (with replacement) from this centered sample many times, each time computing the median.</li>
+<li class="fragment" data-fragment-index="4">Compare the observed difference to the distribution of simulated differences to estimate the p-value.</li>
+</ol>
+</div>
+</div>
+</div>
+</div>
+<aside class="notes">
+<p>Explain the boot_medians(b) = median(resample) - M; line, what is the model we're trying to simulate?</p>
+<p>The model is the differnece between m and M is 0, so we simulate a distribution of m = M then calculate the statistic of m_boot - M → 0</p>
+</aside>
+<!-- </section> -->
+</section>
+<section data-background-image="lib/img/bg-bioprinting.png" id="section-title-5">
+<div class="grid-wrapper">
+<div class="section-title-content" id="section-content-5">
+<div class="section-number">
+<span class="large-number">
+                  5
+                </span>
+</div>
+<div class="headlines">
+<h2 class="r-fit-text">
+                  Hypothesis Testing
+                </h2>
+<h3>
+                  Z-Test For Proportions
+                </h3>
+</div>
+</div>
+</div>
+<style>
+  #section-content-5.section-title-content {
+    background-color: rgba(240, 240, 240, 0.6) !important;
+    border-radius: 2rem !important;
+    box-shadow: 0 0 2rem 2rem rgba(240, 240, 240, 0.6) !important;
+  }
+</style>
+<aside class="notes">
+<p>Section Notes</p>
+</aside>
+</section> <!-- End section title -->
+<!-- Example: Bioprinted Tissue Scaffold Cell Viability -->
+<section>
+<div class="grid-wrapper">
+<div class="header"><h3>Example: Bioprinted Tissue Scaffold Cell Viability</h3></div>
+<div class="content">
+<div class="grid-generic" style="grid-template-columns:2.5fr 1fr;grid-auto-rows:auto;gap:2vmin;">
+<!-- Left column: text -->
+<div class="left-justify">
+<p><strong>Background</strong></p>
+<p>Bioprinting uses additive manufacturing to produce 3D tissue scaffolds seeded with living cells. 
+          A critical quality metric is <strong>cell viability</strong>, the proportion of cells remaining alive after printing.</p>
+<p class="fragment" data-fragment-index="0"><strong>Scenario</strong></p>
+<ul class="fragment" data-fragment-index="0">
+<li>Manufacturer claims: 95% cell viability</li>
+<li>Sample size: $n = 1783$ cells examined</li>
+<li>Observed viability: $x = 1673$ cells alive</li>
+</ul>
+<p class="fragment question small" data-fragment-index="1"> Is there statistical evidence that the true viability is lower than the claimed 95%</p>
+</div>
+<!-- Right column: placeholder image -->
+<div style="display:flex;justify-content:center;align-items:center;">
+<img alt="Bioprinting cell viability example" class="image" src="lib/img/cell-culture.png" style="max-width:100%;height:auto;"/>
+</div>
+<div style="grid-column:1/3;">
+<p class="fragment u strong" data-fragment-index="2">
+            State our statistical hypotheses:
+          </p>
+<div class="fragment" data-fragment-index="3">
+            $\data{fragment-index=3}{\class{fragment}{H_0: \hat{p} \class{print-invisible}{= 0.95}}} \quad \data{fragment-index=4}{\class{fragment}{H_a: \hat{p} \class{print-invisible}{&lt; 0.95}}}$
+             <span class="fragment warning" data-fragment-index="5">← One-Tailed Test!</span>
+</div>
+</div>
+</div>
+</div>
+</div>
+<aside class="notes">
+<p>Important: Here we are sampling the cells without raplacement, but the printing process lays down millions of cells, so in this case the sample is small relative to the population. Normally, you'd want to be able to sample with replacement.</p>
+</aside>
+</section>
+<section>
+<div class="grid-wrapper">
+<div class="header"><h3>Example: Bioprinted Tissue Scaffold Cell Viability</h3></div>
+<div class="content">
+<div class="grid-generic" style="grid-template-columns:1fr 1fr;grid-auto-rows:auto;gap:2vmin;">
+<!-- Left column: explanation -->
+<div class="left-justify">
+<p class="small">Test whether the observed proportion differs from a claimed value, using a null-based standard error.</p>
+<div class="grid-generic smaller" style="grid-template-columns:1fr 1fr;grid-auto-rows:auto;gap:1vmin;">
+<div class="fragment" data-fragment-index="1" style="display:grid;place-items:center;">
+<img alt="Bioprinting cell viability pie chart" class="image" src="lib/img/bioprint-proportions-pie.svg" style="width:90%"/>
+</div>
+<div class="fragment" data-fragment-index="1">
+<p><strong>Given</strong></p>
+<ul>
+<li>$n = 1783$, $x = 1673$</li>
+<li>$\hat{p} = 0.9383$</li>
+<li>$p_0 = 0.9500$</li>
+<li class="small">SE$_{\text{null}} = \sqrt{p_0(1 - p_0)/n} = \sqrt{0.95(1 - 0.95)/1783} = 0.005161$</li>
+</ul>
+</div>
+<div class="fragment" data-fragment-index="2">
+<p><strong>Hypotheses</strong></p>
+<ul>
+<li>$H_0$: $\hat{p} = p_0 = 0.95$</li>
+<li>$H_a$: $\hat{p} &lt; 0.95$</li>
+<li class="fragment" data-fragment-index="3">Null Model: $Z$ ↠</li>
+</ul>
+</div>
+<div class="fragment" data-fragment-index="3">
+<svg viewbox="0 0 298 172" width="100%" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+<use xlink:href="lib/img/bioprint-null-z.svg#axes_1"></use>
+<use class="fragment" data-fragment-index="4" xlink:href="lib/img/bioprint-null-z.svg#axes_2"></use>
+<use class="fragment" data-fragment-index="6" xlink:href="lib/img/bioprint-null-z.svg#axes_3"></use>
+</svg>
+</div>
+</div>
+</div>
+<!-- Right column: calculation steps -->
+<div>
+<div class="fragment small" data-fragment-index="0">
+<p class="strong">Test Statistic</p>
+<div>
+              $$
+              Z_{\hat{p}} = \frac{\hat{p} - p_0}{\sqrt{p_0(1 - p_0)/n}}
+              $$
+            </div>
+<div class="fragment" data-fragment-index="4">
+              $$
+              Z_{\hat{p}} = \frac{0.9383 - 0.9500}{0.005161} = -2.0523
+              $$
+            </div>
+</div>
+<div class="fragment sided border-info bg-info-alpha-02 left-justify small" data-fragment-index="5">
+<p>We can calculate the $p$-value as the area under the null distribution to the left of $Z = -2.0523$.</p>
+<p class="fragment" data-fragment-index="6">$p = \int_{-\infty}^{-2.0523} \frac{1}{\sqrt{2\pi}} e^{-z^2/2} \, dz = 0.02007$</p>
+</div>
+<div class="fragment framed border-success center-justify small" data-fragment-index="7">
+<p>
+<strong>Decision</strong> ($\alpha = 0.05$)
+            </p>
+<p class="left-justify">
+              Since $p = 0.02 &lt; \alpha = 0.05$, we reject $H_0$ at the 5% significance level. We have sufficient evidence to conclude that the true proportion of successful bioprints is less than 95%.
+            </p>
+</div>
+</div>
+</div>
+</div>
+</div>
+<aside class="notes">
+<p>Walk students through substituting the sample proportion and null proportion into the formula, using the null-based standard error. Highlight that the negative Z reflects that $\hat{p}$ is less than $p_0$, and the one-tailed p-value supports rejecting $H_0$ at the 5% level.</p>
+<p>How do you think the p-value would change if we had just a handful more cells alive? What if we had a few more cells dead?</p>
+<p>We will talk about the sensitiviity of the p-value at the end of the lecture.</p>
+</aside>
+<!-- </section> -->
+</section>
+<section data-background-image="lib/img/bg-temp-study.png" data-background-size="cover" id="section-title-6">
+<div class="grid-wrapper">
+<div class="section-title-content" id="section-content-6">
+<div class="section-number">
+<span class="large-number">
+                  6
+                </span>
+</div>
+<div class="headlines">
+<h2 class="r-fit-text">
+                  Hypothesis Testing
+                </h2>
+<h3>
+                  Z-Test: Population Variance Unknown
+                </h3>
+</div>
+</div>
+</div>
+<style>
+  #section-content-6.section-title-content {
+    background-color: rgba(240, 240, 240, 0.6) !important;
+    border-radius: 2rem !important;
+    box-shadow: 0 0 2rem 2rem rgba(240, 240, 240, 0.6) !important;
+  }
+</style>
+<aside class="notes">
+<p>Section Notes</p>
+</aside>
+</section> <!-- End section title -->
+<!-- Setup -->
+<section>
+<div class="grid-wrapper">
+<div class="header"><h3>Is <span class="s-quote">Normal</span> Body Temperature $37^\circ\text{C}$?</h3></div>
+<div class="content">
+<div class="grid-generic" style="grid-template-columns: 2fr 1fr; gap: 3vmin;">
+<!-- Left column -->
+<div class="left-justify">
+<p>Since the 19th century, $37.0^\circ\text{C}$ ($98.6^\circ\text{F}$) has been widely accepted as the <span class="s-quote">normal</span> human body temperature.</p>
+<p class="fragment" data-fragment-index="0">But… is this number still accurate for healthy adults today?</p>
+<p class="small fragment sided border-info" data-fragment-index="1">In 1868, Carl Wunderlich established the axiom that normal body temperature is $37.0^\circ\text{C}$ ($98.6^\circ\text{F}$) based on millions of readings from thousands of patients.</p>
+<p class="small fragment sided border-warning" data-fragment-index="2">
+<span class="warning">Mackowiak, Wasserman, and Levine (1992) argued that Wunderlich's standards needed re-examination</span>, noting that his methods were outdated, required long equilibration times, and used different measurement sites than modern practice. <span class="info">They suspected <span class="s-quote">normal</span> body temperature is likely lower than $37.0^\circ\text{C}$.</span>
+</p>
+<p class="fragment question" data-fragment-index="3">How do we test this claim</p>
+</div>
+<!-- Right column -->
+<div style="display: flex; justify-content: center; align-items: center;">
+<img alt="Thermometer" class="image framed border-muted" src="lib/img/bodytemp_setup_graphic.png" style="max-width: 80%;"/>
+</div>
+</div>
+</div>
+</div>
+<aside class="notes">
+<p>Introduce the long-standing belief in 37C. Frame the question as a testable claim. Emphasize that we'll follow the process from design to statistical decision.</p>
+</aside>
+</section>
+<section>
+<div class="grid-wrapper">
+<div class="header"><h3>Is <span class="s-quote">Normal</span> Body Temperature $37^\circ\text{C}$?</h3></div>
+<div class="content">
+<div class="grid-generic" style="grid-template-columns:2.5fr 1fr;grid-auto-rows:auto;gap:3vmin;">
+<!-- Left column: logical steps -->
+<div class="left-justify small">
+<p class="question small">How do we test the claim that normal body temperature is lower than $37.0^\circ\text{C}$</p>
+<ol class="small">
+<li class="fragment" data-fragment-index="0"><span class="strong">Collect Data</span> — From <span class="u">130 healthy adults</span>, measure body temperature using modern digital thermometers.</li>
+<li class="fragment" data-fragment-index="1">
+<span class="strong">Visualize the data</span>
+<span class="fragment" data-fragment-index="2"> — Compute sample statistics: 
+              The sample mean temperature is $36.81^\circ\text{C}$ $(36.73^\circ\text{C}, 36.87^\circ\text{C})$ and the standard deviation is $0.42^\circ\text{C}$.
+            </span>
+</li>
+<li class="fragment" data-fragment-index="3"><span class="strong">State Hypotheses</span> — 
+              $H_0: \bar{x} = \mu_0 = 37.0^\circ\text{C}$ vs. $H_a: \bar{x} &lt; \mu_0\ \leftarrow\ \class{info}{\text{one-tailed!}}$</li>
+<li class="fragment" data-fragment-index="4"><span class="strong">Select Null Model</span> — Use the <em>t</em>-distribution since $\sigma$ is unknown and $n$ is moderate ⇒ $H_0 \stackrel{\mathrm{def}}{=} T\sim f_t(129)$.</li>
+<li class="fragment" data-fragment-index="5"><span class="strong">Calculate Test Statistic</span> — $$t = \frac{\bar{x} - \mu_0}{\underbrace{s/\sqrt{n}}_{\class{pop}{\text{SE}}}}$$ <span class="fragment" data-fragment-index="6">$= \class{print-invisible}{t = \frac{36.8 - 37.0}{0.42/\sqrt{130}} = -5.455}$,</span><span class="fragment danger" data-fragment-index="7">$p = \int_{-\infty}^{-5.455} f_{t_{129}}(x)\,dx = 1.21\times 10^{-7}$</span></li>
+<li class="fragment" data-fragment-index="8"><span class="strong">Draw Conclusions</span> — With a very small p-value ($p &lt; 0.001$), we reject $H_0$ and conclude there is strong evidence that the true mean body temperature is lower than $37.0^\circ\text{C}$ in modern healthy adults.</li>
+</ol>
+</div>
+<!-- Right column: figure placeholders -->
+<div class="fragment" data-fragment-index="1">
+<div class="fragment" data-fragment-index="1" style="margin-bottom:2vmin;">
+<svg version="1.1" viewbox="0 0 443 514" width="100%" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+<use class="fragment" data-fragment-index="1" xlink:href="lib/img/bodytemp-data.svg#axes_1"></use>
+<use class="fragment" data-fragment-index="1" xlink:href="lib/img/bodytemp-data.svg#axes_2"></use>
+<use class="fragment" data-fragment-index="1" xlink:href="lib/img/bodytemp-data.svg#axes_3"></use>
+<use class="fragment" data-fragment-index="2" xlink:href="lib/img/bodytemp-data.svg#axes_4"></use>
+<use class="fragment" data-fragment-index="2" xlink:href="lib/img/bodytemp-data.svg#axes_5"></use>
+</svg>
+</div>
+<div class="fragment" data-fragment-index="2">
+<svg version="1.1" viewbox="0 0 298 172" width="100%" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+<use class="fragment" data-fragment-index="4" xlink:href="lib/img/bodytemp-null-t.svg#axes_1"></use>
+<use class="fragment" data-fragment-index="6" xlink:href="lib/img/bodytemp-null-t.svg#axes_2"></use>
+<use class="fragment" data-fragment-index="7" xlink:href="lib/img/bodytemp-null-t.svg#axes_3"></use>
+</svg>
+</div>
+</div>
+</div>
+</div>
+</div>
+<aside class="notes">
+<p>Highlight how they matched the hypothesis test design to the claim, chose the correct null model, and ensured proper data collection. Mention why the <em>t</em>-distribution is used and how the test statistic connects to the shaded p-value region.</p>
+</aside>
+</section>
+<section>
+<div class="grid-wrapper">
+<div class="header">
+<h2>One-Sample <span class="em">t</span>-Test</h2>
+</div>
+<div class="content">
+<div class="grid-generic" style="grid-template-columns:1fr 1fr;gap:3vmin;">
+<!-- Left column: explanation -->
+<div class="left-justify">
+<p><span class="strong">Purpose</span></p>
+<p>Test whether the sample mean $\bar{x}$ differs from a hypothesized value $\mu_0$ when the population standard deviation $\sigma$ is unknown.</p>
+<p><span class="strong">When to Use</span></p>
+<ul class="small">
+<li>Quantitative variable</li>
+<li>Sample is random and independent</li>
+<li>Population $\sigma$ is unknown</li>
+<li>Population is approximately normal (or $n$ large)</li>
+</ul>
+<p><span class="strong">Test Statistic</span></p>
+<p>
+            $$
+            t = \frac{\bar{x} - \mu_0}{s / \sqrt{n}}, \quad df = n - 1
+            $$
+          </p>
+</div>
+<!-- Right column: interpretation -->
+<div class="left-justify">
+<p><span class="strong">Interpreting $t$</span></p>
+<ul class="small">
+<li>$t$ measures how many <span class="em">standard errors</span> the sample mean is from $\mu_0$.</li>
+<li>Large $|t|$ $\rightarrow$ stronger evidence against $H_0$.</li>
+<li>Sign of $t$ shows direction: negative means $\bar{x} &lt; \mu_0$, positive means $\bar{x} &gt; \mu_0$.</li>
+</ul>
+<p><span class="strong">Decision Rule</span></p>
+<ul class="small">
+<li>Find $p$-value from $t$ and $df$.</li>
+<li>If $p &lt; \alpha$, reject $H_0$.</li>
+<li>Otherwise, fail to reject $H_0$.</li>
+</ul>
+</div>
+</div>
+</div>
+</div>
+<aside class="notes">
+<p>Point out that the t-distribution is wider than the normal for small samples, reflecting extra uncertainty from estimating $\sigma$. Remind students: large magnitude $t$ = far from $\mu_0$ in SE units.</p>
+</aside>
+<!-- </section> -->
+</section>
+<section data-background-image="lib/img/onesample-wrapup.png" data-background-size="contain" id="section-title-7">
+<div class="grid-wrapper">
+<div class="section-title-content" id="section-content-7">
+<div class="section-number">
+<span class="large-number">
+                  7
+                </span>
+</div>
+<div class="headlines">
+<h2 class="r-fit-text">
+                  One-Sample Tests
+                </h2>
+<h3>
+                  What Next?
+                </h3>
+</div>
+</div>
+</div>
+<style>
+  #section-content-7.section-title-content {
+    background-color: rgba(240, 240, 240, 0.6) !important;
+    border-radius: 2rem !important;
+    box-shadow: 0 0 2rem 2rem rgba(240, 240, 240, 0.6) !important;
+  }
+  #section-content-7.section-title-content .section-number {
+    display: none;
+  }
+</style>
+<aside class="notes">
+<p>Section Notes</p>
+</aside>
+</section> <!-- End section title -->
+<section>
+<div class="grid-wrapper">
+<div class="header">
+<h2>From One Sample to Many</h2>
+</div>
+<div class="content">
+<div class="grid-generic left-justify" style="grid-template-columns:1fr;grid-auto-rows:auto;gap:3vmin;">
+<p><span class="strong">What we've learned in one-sample tests:</span></p>
+<ul>
+<li>Frame $H_0$ and $H_a$ around a single population parameter.</li>
+<li>Pick the correct null model (z or t) based on what's known about $\sigma$.</li>
+<li>Use the sampling distribution to judge how unusual your sample statistic is under $H_0$.</li>
+<li>Connect p-values and confidence intervals to decision-making.</li>
+</ul>
+<p class="em">So far, our focus has been on <u>one group at a time</u>.</p>
+<p>But often, our real questions involve <span class="strong">comparing two groups</span> to see if they differ.</p>
+</div>
+</div>
+</div>
+<aside class="notes">
+<p>Briefly summarize what one-sample testing accomplishes. Then pivot: most real-world comparisons involve at least two samples, so our framework will evolve to address that.</p>
+</aside>
+</section>
+<section>
+<div class="grid-wrapper">
+<div class="header">
+<h2>Next: Comparing Two Samples</h2>
+</div>
+<div class="content">
+<div class="grid-generic" style="grid-template-columns:2fr 1fr;gap:3vmin;">
+<!-- Left column: concepts -->
+<div class="left-justify">
+<p><span class="strong">Key questions:</span></p>
+<ul class="small">
+<li class="fragment" data-fragment-index="0">How do we model the <span class="em">difference</span> between two sample means or proportions? What assumptions are needed?</li>
+<li class="fragment" data-fragment-index="1">What does the sampling distribution of the difference look like? How does sample size affect it?</li>
+<li class="fragment" data-fragment-index="2">When do we use parametric vs non-parametric tests? What are the tradeoffs in power and robustness?</li>
+<li class="fragment" data-fragment-index="3">How do we compare two proportions? What special considerations arise with categorical data?</li>
+</ul>
+<p class="em framed border-black pad-v pad-h center-justify fragment" data-fragment-index="4">And… why are some visualizations more misleading than others? What should we look for?</p>
+<p class="fragment" data-fragment-index="6">
+            We'll learn more in the next lectures. Read Sections 10.1-10.2.1, 10.6-10.7, and 18.4 from Vidakovic's book beforehand.
+          </p>
+</div>
+<!-- Right column: placeholder graphic -->
+<div class="grid-generic" style="grid-template-columns:1fr;grid-auto-rows:auto;gap:2vmin;width: 95%;">
+<div style="grid-row:1;justify-self:center;width:100%;">
+<img alt="Two sample comparison graphic" src="lib/img/bodytemp-swarm-simple.png" style="width:100%;"/>
+</div>
+<div class="fragment" data-fragment-index="4" style="grid-row:2;justify-self:center;width:100%;position:relative;">
+<img alt="Bargraph example to avoid" src="lib/img/bodytemp-bar-simple.png" style="width:100%;"/>
+<div class="fragment" data-fragment-index="5">
+<style>
+                .cross-out-image {
+                  position: absolute;
+                  top: 0;
+                  left: 0;
+                  width: 100%;
+                  height: 100%;
+                  pointer-events: none;
+                  background: linear-gradient(to bottom right, transparent 45%, red 47%, red 53%, transparent 55%);
+                }
+              </style>
+<div class="cross-out-image"></div>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+<aside class="notes">
+<p>Introduce the logic of comparing groups and that the test statistic will now be based on the difference in sample statistics. Mention variance assumptions and visualizing the raw data instead of summary bars.</p>
+</aside>
+<!-- </section> -->
+</section>
+<section>
+<div class="grid-wrapper">
+<div class="header">
+<h2>Summary and Takeaways</h2>
+</div>
+<div class="content">
+<div class="grid-generic" style="grid-template-columns:1fr;grid-auto-rows:auto;gap:1vmin;">
+<div class="sided border-info">
+<ul class="no-hang small">
+<li class="fragment" data-fragment-index="1"><span class="strong">Confidence intervals and hypothesis tests</span> are complementary inferential tools, both relying on sampling distributions to assess uncertainty and evidence.</li>
+<li class="fragment" data-fragment-index="2">A <span class="strong">null hypothesis</span> ($H_0$) represents no effect or difference, while the <span class="strong">alternative hypothesis</span> ($H_a$) represents the effect or difference of interest.</li>
+<li class="fragment" data-fragment-index="3">The <span class="pop">p-value</span> is the probability of observing a result at least as extreme as the one obtained, assuming $H_0$ is true; it measures compatibility with $H_0$, not its truth.</li>
+<li class="fragment" data-fragment-index="4">Choice of <span class="info">one-tailed</span> vs. <span class="info">two-tailed</span> tests depends on whether direction of effect is specified in advance.</li>
+<li class="fragment" data-fragment-index="5">Testing procedure: define $H_0$ and $H_a$, choose significance level $\alpha$, select null model, compute test statistic, and compare via critical values or p-values.</li>
+<li class="fragment" data-fragment-index="6">Examples covered discrete (binomial), continuous (z-test), and non-parametric (bootstrap) approaches, all leading to conclusions on whether data are consistent with $H_0$.</li>
+<li class="fragment" data-fragment-index="7">Failing to reject $H_0$ does not prove it true, it indicates insufficient evidence to conclude otherwise at the chosen $\alpha$ level.</li>
+</ul>
+</div>
+<div class="fragment sided border-success em" data-fragment-index="8">
+<p>
+          The key is not just to compute p-values or intervals, but to interpret them in context — selecting the right model, understanding the assumptions, and making evidence-based decisions.
+        </p>
+</div>
+</div>
+</div>
+</div>
+<aside class="notes">
+<p>
+    This wrap-up connects confidence intervals, null hypothesis significance testing, and p-values through real examples. Students should recognize when to use parametric, non-parametric, and simulation-based methods, and how to interpret results without overstating certainty.
+  </p>
+</aside>
+</section>
+</div>
+<footer class="main-footer">
+<span>
+          Lecture 11
+        </span>
+<span style="text-align:center;">
+</span>
+<span style="text-align:right;">
+<a href="https:\\khrisgriffis.com" rel="noopener noreferrer" target="_blank">Khris Griffis ©2025</a>
+</span>
+</footer>
+</div>
+<script src="./src/reveal.js">
+</script>
+<script src="./src/plugin/notes/notes.js">
+</script>
+<script src="./src/plugin/highlight/highlight.js">
+</script>
+<script src="./src/plugin/math/math.js">
+</script>
+<script src="./src/plugin/reveal-splash/reveal-splash.js">
+</script>
+<script src="./src/plugin/vizzy-reveal/vizzy.js">
+</script>
+<script>
+      Reveal.initialize({
+              autoSlide: 0,
+              center: true,
+              controls: true,
+              controlsBackArrows: "faded",
+              controlsLayout: "bottom-right",
+              display: "block",
+              fragments: true,
+              fragmentInURL: true,
+              hash: true,
+              hideCursorTime: 5000,
+              keyboard: true,
+              mobileViewDistance: 3,
+              mouseWheel: false,
+              navigationMode: "linear",
+              overview: true,
+              pdfMaxPagesPerSlide: 1,
+              pdfSeparateFragments: false,
+              preloadIframes: null,
+              progress: false,
+              showNotes: false,
+              showSlideNumber: "print",
+              sortFragmentsOnSync: true,
+              touch: true,
+              transition: "fade",
+              transitionSpeed: "default",
+              viewDistance: 3,
+              backgroundTransition: "fade",
+              controlsTutorial: false,
+              embedded: false,
+              help: true,
+              hideInactiveCursor: true,
+              history: false,
+              loop: false,
+              previewLinks: false,
+              rtl: false,
+              shuffle: false,
+              slideNumber: false,
+              width: 1920,
+              height: 1080,
+              margin: 0.081,
+              minScale: 0.08,
+              maxScale: 1.67,
+              mathjax4: {
+                mathjax: "./src/plugin/mathjax/tex-chtml.js",
+                loader: {
+                  load: [
+                    "[tex]/html",
+                  ],
+                },
+                tex: {
+                  packages: {
+                    '[+]': [
+                      "html",
+                    ],
+                  },
+                  inlineMath: [
+                    ["$", "$"],
+                    ["\\(", "\\)"],
+                  ],
+                  displayMath: [
+                    ["$$", "$$"],
+                    ["\\[", "\\]"],
+                  ],
+                  processEscapes: true,
+                  processEnvironments: true,
+                  processRefs: true,
+                },
+                options: {
+                  skipHtmlTags: [
+                    "script",
+                    "noscript",
+                    "style",
+                    "textarea",
+                    "pre",
+                  ],
+                  enableMenu: true,
+                  menuOptions: {
+                    settings: {
+                      enrich: false,
+                      speech: false,
+                      braille: false,
+                      subtitles: false,
+                      inTabOrder: false,
+                      assistiveMml: false,
+                      showTex: true,
+                      semantics: true,
+                    },
+                    annotationTypes: {
+                      TeX: [
+                        "TeX",
+                        "LaTeX",
+                        "application/x-tex",
+                      ],
+                    },
+                  },
+                },
+                chtml: {
+                  scale: 0.8,
+                  minScale: 0.4,
+                },
+                Safe: {
+                  sizeMin: 0.4,
+                  sizeMax: 1.25,
+                },
+                output: {
+                  linebreaks: {
+                    inline: true,
+                    width: "100%",
+                    lineleading: 0.2,
+                    LinebreakVisitor: null,
+                  },
+                },
+              },
+              notes: {
+
+              },
+              highlight: {
+
+              },
+              vizzy: {
+                autoRunTransitions: true,
+                autoTransitionDelay: 100,
+                devMode: false,
+                onSlideChangedDelay: 0,
+              },
+              splash: {
+                splashImage: "lib/img/ME3040_splash.png",
+                text: "Welcome to ME3040!",
+                minimumDisplay: 2,
+              },
+            plugins: [RevealNotes, RevealHighlight, RevealMath.MathJax4, Splash, Vizzy]
+            });
+    </script>
+</body>
+</html>

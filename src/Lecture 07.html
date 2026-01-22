@@ -1,0 +1,893 @@
+<!DOCTYPE html>
+
+<html lang="en-US">
+<head>
+<meta charset="utf-8"/>
+<meta content="notranslate" name="google"/>
+<meta content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" name="viewport"/>
+<title>
+      Lecture 07 - Descriptive Statistics and Visualizations Part 2
+    </title>
+<link href="lib\favicon.png" rel="icon" type="image/x-icon"/>
+<link href="./src/css/reset.css" rel="stylesheet"/>
+<link href="./src/css/reveal.css" rel="stylesheet"/>
+<link href="./src/css/revealpack.css" rel="stylesheet"/>
+<link href="./src/theme/drG.css" id="theme" rel="stylesheet"/>
+<!-- highlight.js theme -->
+<link href="./src/theme/magula.css" id="highlight-theme" rel="stylesheet"/>
+<!-- Custom CSS -->
+<!-- Custom Scripts -->
+<!-- Print PDF and Show logic -->
+<script>
+      const params = window.location.search.replace('?', '').split('+');
+            const hasPrintPDF = params.includes('print-pdf');
+            const hasShow = params.includes('show');
+
+            const link = document.createElement('link');
+            link.rel = 'stylesheet';
+            link.type = 'text/css';
+            link.href = hasPrintPDF ? './src/css/print/pdf.css' : './src/css/print/paper.css';
+            document.head.appendChild(link);
+
+            if (hasPrintPDF && hasShow) {
+                const style = document.createElement('style');
+                style.innerHTML = `
+                    html.print-pdf .reveal .slides .pdf-page section .print-invisible,
+                    html.reveal-print .reveal .slides .pdf-page section .print-invisible {
+                        visibility: visible !important;
+                        display: block !important;
+                    }
+                `;
+                document.head.appendChild(style);
+            }
+    </script>
+<!-- Deck CSS Injections -->
+<!-- Deck Script Injections -->
+<!-- Deck Raw Injections -->
+</head>
+<body>
+<div class="reveal">
+<div class="slides">
+<section data-background-image="lib/img/visual-display-information.webp" id="deck-title-slide">
+<div class="title-slide background">
+<div class="headline">
+<h2 class="r-fit-text">
+                Lecture 07 - Descriptive
+              </h2>
+<h3>
+                Statistics and Visualizations
+              </h3>
+<h3>
+                Part 2
+              </h3>
+</div>
+<div class="sub-header">
+<p class="by">
+                Khris Griffis, Ph.D.
+              </p>
+</div>
+<div class="byline">
+<p class="byinfo">
+                CSULA: ME3040
+              </p>
+</div>
+</div>
+</section>
+<section>
+<!-- <section> -->
+<div class="grid-wrapper">
+<div class="header">
+<h2>Today's Objectives</h2>
+</div>
+<div class="content">
+<div class="grid-generic box-width left-justify" style="
+          grid-template-columns: 1fr;
+          grid-auto-rows: auto;
+          row-gap: 2vmin;
+          align-items: center;
+        ">
+<div></div>
+<div class="border-bottom fragment" data-fragment-index="1">
+<p><i class="target"></i> Recap the central moments: mean and variance, and see how they describe data distributions.</p>
+</div>
+<div class="border-bottom fragment" data-fragment-index="2">
+<p><i class="target"></i> Explore a MATLAB demo using the cars dataset to compute and interpret statistical descriptions.</p>
+</div>
+<div class="border-bottom fragment" data-fragment-index="3">
+<p><i class="target"></i> Examine advanced measures of spread, including quantiles and Tukey's five-number summary (for boxplots).</p>
+</div>
+<div class="border-bottom fragment" data-fragment-index="4">
+<p><i class="target"></i> Look at additional data visualizations for distributions and understand their interpretation.</p>
+</div>
+<div></div>
+</div>
+</div>
+</div>
+<aside class="notes">
+<p>Today, we'll recap the central moments (mean and variance), work through a MATLAB demo with the cars dataset, and introduce advanced measures of spread like quantiles and Tukey's five-number summary. We'll also look at various data visualizations to deepen our understanding of distributions.</p>
+</aside>
+<!-- </section> -->
+</section>
+<section data-background-image="lib/img/bg_ps200_6.jpg" data-background-size="cover" id="section-title-1">
+<div class="grid-wrapper">
+<div class="section-title-content" id="section-content-1">
+<div class="section-number">
+<span class="large-number">
+                  1
+                </span>
+</div>
+<div class="headlines">
+<h2 class="r-fit-text">
+                  Central Moments
+                </h2>
+<h3>
+                  A Brief Recap
+                </h3>
+</div>
+</div>
+</div>
+<style>
+  #section-content-1.section-title-content {
+    background-color: rgba(240, 240, 240, 0.6) !important;
+    border-radius: 2rem !important;
+    box-shadow: 0 0 2rem 2rem rgba(240, 240, 240, 0.6) !important;
+  }
+</style>
+<aside class="notes">
+<p>Recall, we have data and we want to describe what they look like and how they are distributed.</p>
+<p>Understanding the distribution of data helps us summarize large datasets, identify patterns, detect outliers, and make informed decisions. It allows us to choose appropriate statistical methods, compare groups, and communicate findings clearly.</p>
+<p>Let's breifly recap what the central moments are.</p>
+</aside>
+</section> <!-- End section title -->
+<!-- Central Tendency -->
+<section>
+<div class="grid-wrapper">
+<div class="header">
+<h2>Central Tendency</h2>
+</div>
+<div class="content">
+<div class="grid-generic smallest" style="grid-template-columns:1.5fr 1fr;grid-auto-rows:auto;gap:2vmin;">
+<div>
+<p>
+<span class="strong em">Central tendency</span> describes the "center" or typical value of a dataset's distribution.
+            The three most common measures are:
+          </p>
+<ul>
+<li><span class="info em">Mean</span> (arithmetic average)</li>
+<li><span class="danger em">Median</span> (middle value)</li>
+<li><span class="success em">Mode</span> (most frequent value)</li>
+</ul>
+<p class="left-justify sided border-info">
+            Each measure gives a different perspective on the data's "center" and can be affected differently by the shape of the distribution and outliers.
+          </p>
+<img alt="Mean, Median, Mode illustration" src="lib/img/mean-median-mode.svg" width="100%"/>
+</div>
+<div class="no-hang">
+<h4 class="info">Mean</h4>
+<p class="big">$$\bar{x} = \frac{1}{N}\sum_{i=1}^{N}x_i$$</p>
+<ul>
+<li>Balances all values</li>
+<li>Sensitive to outliers</li>
+<li>Best for symmetric distributions</li>
+</ul>
+<h4 class="danger">Median</h4>
+<p class="big">Middle value</p>
+<ul>
+<li>Robust to outliers</li>
+<li>Divides data into two equal halves</li>
+<li>Best for skewed distributions</li>
+</ul>
+<h4 class="success" style="margin-top:1em;">Mode</h4>
+<p class="big">Most frequent value</p>
+<ul>
+<li>Can be used for categorical data</li>
+<li>May be multiple modes</li>
+<li>Shows the "peak" of the distribution</li>
+</ul>
+</div>
+</div>
+</div>
+</div>
+</section>
+<!-- Central Variability -->
+<section>
+<div class="grid-wrapper">
+<div class="header">
+<h2>Central Variability</h2>
+</div>
+<div class="content">
+<div class="grid-generic smallest" style="grid-template-columns:2fr 1fr 1fr;grid-auto-rows:auto;gap:2vmin;">
+<div class="small grid-justify-center full-height">
+<p>
+<span class="strong em">Central variability</span> quantifies how much values in a dataset deviate from the <span class="info">mean</span> or expected value: <span class="info">variance</span> and <span class="success">standard deviation</span>.
+          </p>
+<ul class="fragment" data-fragment-index="1">
+<li>
+<span class="info em">Variance</span> ($\mathrm{Var}(X)$): The average squared deviation from the mean.
+            </li>
+<li>
+<span class="success em">Standard deviation</span> ($\sigma$): The square root of the variance, giving a measure in the same units as the data.
+            </li>
+</ul>
+<p class="fragment" data-fragment-index="1">
+            These measures describe the <span class="u">spread</span> or <span class="u">dispersion</span> of a probability distribution, and their formulas depend on the type of distribution:
+          </p>
+<svg class="fragment framed" data-fragment-index="2" version="1.1" viewbox="0 0 857 694" width="80%" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+<use xlink:href="lib/img/central_variability_comparison.svg#axes_1"></use>
+<use class="fragment" data-fragment-index="3" xlink:href="lib/img/central_variability_comparison.svg#axes_2"></use>
+<use class="fragment" data-fragment-index="4" xlink:href="lib/img/central_variability_comparison.svg#axes_3"></use>
+<use class="fragment" data-fragment-index="5" xlink:href="lib/img/central_variability_comparison.svg#axes_4"></use>
+</svg>
+</div>
+<div class="full-height">
+<div class="fragment" data-fragment-index="2">
+<h4 class="info">Normal Distribution</h4>
+<p class="big">$$\mathrm{Var}(X) = \sigma^2$$</p>
+<ul>
+<li>Variance is a parameter of the distribution</li>
+<li>Standard deviation $\sigma$ describes the typical distance from the mean</li>
+</ul>
+</div>
+<div class="fragment" data-fragment-index="3">
+<h4 class="warning" style="margin-top:1em;">Student's t-Distribution</h4>
+<ul>
+<li>Variance depends on degrees of freedom ($\nu$):</li>
+<li class="small">$$\mathrm{Var}(X) = \frac{\nu}{\nu-2} \quad (\nu &gt; 2)$$</li>
+<li>Heavier tails than normal; variance is undefined for $\nu \leq 2$</li>
+</ul>
+</div>
+</div>
+<div class="full-height">
+<div class="fragment" data-fragment-index="4">
+<h4 class="success">Poisson Distribution</h4>
+<ul>
+<li>Variance equals the mean ($\lambda$):</li>
+<li class="big">$$\mathrm{Var}(X) = \lambda$$</li>
+<li>Spread increases as the average rate increases</li>
+</ul>
+</div>
+<div class="fragment" data-fragment-index="5">
+<h4 class="danger" style="margin-top:1em;">Exponential Distribution</h4>
+<ul>
+<li>Variance is the square of the mean:</li>
+<li class="big">$$\mathrm{Var}(X) = \frac{1}{\lambda^2}$$</li>
+<li>Describes time between random events</li>
+</ul>
+</div>
+</div>
+</div>
+</div>
+</div>
+<aside class="notes">
+<p>
+<span class="strong">Summary:</span> Variance and standard deviation are <span class="u">central to understanding the spread</span> of any probability distribution. Their exact formulas and interpretations depend on the distribution's shape and parameters. For more details, see <span class="ref">@central-variability.html</span> and the referenced distribution slides.
+    </p>
+</aside>
+<!-- </section> -->
+</section>
+<section>
+<!-- MATLAB Demo -->
+<div class="grid-wrapper">
+<div class="header">
+<h2>MATLAB Demo</h2>
+<p>Central Tendency &amp; Variability</p>
+</div>
+<div class="content">
+<div class="grid-generic print-invisible" style="grid-template-columns:1fr 1fr 1fr;grid-auto-rows:auto;gap:2vmin;">
+<div class="left-justify smallest">
+<ul>
+<li><strong>Mean:</strong> Arithmetic average of the data.</li>
+<li><strong>Median:</strong> Middle value when sorted.</li>
+<li><strong>Mode:</strong> Most frequent value.</li>
+<li><strong>Variance:</strong> Average squared deviation from mean.</li>
+<li><strong>Standard Deviation:</strong> Square root of variance.</li>
+<li><strong>Median Absolute Deviation (MAD):</strong> Median of absolute deviations from median.</li>
+<li><strong>Mean Absolute Deviation (MeanAD):</strong> Mean of absolute deviations from mean.</li>
+<li><strong>Weighted Mean:</strong> Mean with weights for each value.</li>
+<li><strong>Coefficient of Variation (CV):</strong> Std. dev. divided by mean.</li>
+</ul>
+</div>
+<div class="space-h-sm small">
+<pre class="lang-matlab"><code data-trim="">
+% Example data
+collected_data = [4, 7, 6, 3, 9, 5, 8, 6, 7, 5];
+
+% Mean
+mu = mean(collected_data);
+
+% Median
+med = median(collected_data);
+
+% Mode
+mo = mode(collected_data);
+
+% Variance
+v = var(collected_data);
+
+% Standard deviation
+s = std(collected_data);</code></pre>
+</div>
+<div class="space-h-sm small">
+<pre class="lang-matlab"><code data-trim="">
+% Median absolute deviation
+mad_val = mad(collected_data, 1);
+
+% Mean absolute deviation
+meanad = mean(abs(collected_data - mu));
+
+% Weighted mean (example weights)
+weights = [1 2 1 1 1 1 1 1 1 1];
+wmean = sum(collected_data .* weights) / sum(weights);
+
+% Coefficient of variation
+cv = s / mu;</code></pre>
+</div>
+</div>
+</div>
+</div>
+</section>
+<section data-background-image="lib/img/dataviz.png" id="section-title-2">
+<div class="grid-wrapper">
+<div class="section-title-content" id="section-content-2">
+<div class="section-number">
+<span class="large-number">
+                  2
+                </span>
+</div>
+<div class="headlines">
+<h2 class="r-fit-text">
+                  Extended Measures Of Spread
+                </h2>
+<h3>
+                  Ways To Describe Intervals And Ranges
+                </h3>
+</div>
+</div>
+</div>
+<style>
+  #section-content-2.section-title-content {
+    background-color: rgba(240, 240, 240, 0.6) !important;
+    border-radius: 2rem !important;
+    box-shadow: 0 0 2rem 2rem rgba(240, 240, 240, 0.6) !important;
+  }
+</style>
+<aside class="notes">
+<p>Aside from Variance and Standard Deviation, we can use other measures of spread to communicate properties of the data distribution.</p>
+</aside>
+</section> <!-- End section title -->
+<!-- The Range -->
+<section>
+<div class="grid-wrapper">
+<div class="header">
+<h2>The Range</h2>
+</div>
+<div class="content">
+<div class="grid-generic" style="grid-template-columns:1fr;grid-auto-rows:auto;gap:1vmin;">
+<p class="quoted">
+          The <span class="danger">range</span> gives you the most basic information about the spread of a dataset. It is calculated by the (arithmetic) <span class="u-danger">difference between the lowest and highest data value</span>.
+        </p>
+<svg style="margin-top: 1%;" viewbox="0 0 239.5 81" width="75%">
+<use xlink:href="lib/img/min-max-range.svg#minmax"></use>
+<use class="fragment" xlink:href="lib/img/min-max-range.svg#range"></use>
+</svg>
+</div>
+</div>
+</div>
+</section>
+<!-- Percentiles -->
+<section>
+<div class="grid-wrapper">
+<div class="header">
+<h2>Percentiles</h2>
+</div>
+<div class="content">
+<div class="grid-generic" style="grid-template-columns:1fr;grid-auto-rows:auto;gap:1vmin;">
+<p class="quoted just-justify">
+          The <span class="danger">$k^{\text{th}}$ percentile</span> is a value in
+          the dataset that has $k\%$ of the data values at or below it and $(100 - k)\%$
+          of the data values at or above it.
+        </p>
+<div class="grid-generic" style="grid-template-columns:5.5fr 4.5fr;grid-auto-rows:auto;gap:1vmin;">
+<div>
+<svg viewbox="0 0 576 252" width="100%">
+<use xlink:href="lib/img/quartiles.svg#axes_1"></use>
+</svg>
+</div>
+<div class="small left-justify">
+<p>
+<span class="u em">Note:</span> <br/>
+              Here our dataset contains 40 data points.
+              So each data point correspond to $\frac{100}{40}=2.5\%$ of the data.
+            </p>
+<p class="sided border-info">A "quantile" is simply the fractional position, i.e., $\frac{k}{100\%}$.</p>
+</div>
+</div>
+</div>
+</div>
+</div>
+</section>
+<!-- Understanding Quantiles -->
+<section>
+<div class="grid-wrapper">
+<div class="header">
+<h2>Understanding Quantiles</h2>
+</div>
+<div class="content">
+<div class="grid-generic" style="grid-template-columns:1fr;grid-auto-rows:auto;gap:1vmin;">
+<p class="quoted">Quantiles are values that mark where specific proportions of your data fall below.</p>
+<p>
+          The quantile function is generally defined as:
+          $\class{success}{Q_{i}(p) = (1 - \gamma)x_{j} + \gamma x_{j+1}}$,
+          <br>where $j = \lfloor k \rfloor$ for $k = np + m$ and $\gamma = k - j$.
+        </br></p>
+<p class="small">
+          For quantile method 8 (unbiased median), the quantile function is defined as<br/>
+          \(Q_{8}(p) = (1 - \gamma)x_{j} + \gamma x_{j+1}\), <br/>where
+          \(j=\lfloor k \rfloor\), \(m = \frac{p + 1}{3}\), \(k = np + m\), and
+          \(\gamma = k - j\).
+        </p>
+<p class="tiny muted right-justify">Reference: Hyndman and Fan (1996) for a detailed explanation on quantile types and their applications.</p>
+<div class="grid-generic full-width smaller" style="grid-template-columns:1fr 1fr;grid-auto-rows:auto;gap:1vmin;">
+<div>
+<p class="left-justify">Given dataset: <span class="small">\([-0.977, -0.151, -0.103, 0.4, 0.411, 0.95, 0.979, 1.764, 1.868, 2.241]\)</span></p>
+<div>
+<p>Calculating the median from $Q_8(\class{danger}{0.5})$:</p>
+<p>\(Q_{8}(\class{danger}{0.5}) = (1 - \class{pop}{\gamma}) x_{\class{info}{5}} + \class{pop}{\gamma}x_{\class{info}{5}+1} = (1-\class{pop}{0.5}) 0.411 + (\class{pop}{0.5})0.95 = 0.6805\)</p>
+</div>
+<p class="small">
+              Calculating the median as the midpoint of the middle 2 elements:<br/>
+              $ m = \frac{0.411 + 0.95}{2} = 0.6805$
+            </p>
+</div>
+<div class="small">
+<ul>
+<li class="emoji-check">\(n = 10\)</li>
+<li class="emoji-check">\(p = \class{danger}{0.5}\)</li>
+<li class="emoji-check">\(m = \frac{p + 1}{3} = \frac{0.50 + 1}{3} = \frac{1.5}{3} = 0.5\)</li>
+<li class="emoji-check">\(k = np + m = 10 \times 0.50 + 0.5 = 5.5\)</li>
+<li class="emoji-check">\(j = \lfloor k \rfloor = \lfloor 5.5 \rfloor = \class{info}{5}\)</li>
+<li class="emoji-check">\(\gamma = k - j = 5.5 - 5 = \class{pop}{0.5}\)</li>
+</ul>
+</div>
+</div>
+</div>
+</div>
+</div>
+<aside class="notes">
+<p>Quantiles are essential in understanding the distribution of data.</p>
+<p>There are several methods or types for quantile calculation, we will use type 8, an unbiased median estimator</p>
+<p>
+      What is the data space (units) of the quantile function? The same as the data.
+      That is, we get a location in the dataset where the pth fraction of the number of data points falls below.
+    </p>
+<p><strong>
+        How does this relate to the normal distribution?
+      </strong>
+      We can use a similar approach and map our data points to the cdf values of the normal distribution. 
+      To do that, we need another function.
+    </p>
+</aside>
+</section>
+<!-- Interquartile Range -->
+<section>
+<div class="grid-wrapper">
+<div class="header">
+<h2>Interquartile Range</h2>
+</div>
+<div class="content">
+<div class="grid-generic" style="grid-template-columns:1fr;grid-auto-rows:auto;gap:1vmin;">
+<p class="quoted">
+          The median divides the data into two equal halves (it is the $50^{th}$ percentile). If we divide each of those halves again, we obtain two additional statistics known as the <span class="danger">first (Q1) and third (Q3) quartiles</span>, which are the $25^{th}$ and $75^{th}$ percentiles.
+        </p>
+<div class="grid-generic" style="grid-template-columns:5.5fr 4.5fr;grid-auto-rows:auto;gap:1vmin;">
+<div class="left-justify">
+<p>
+<span class="u">Interquartile range:</span> <span class="span">$\textrm{IQR} = Q3 - Q1$</span>
+</p>
+<img src="lib/img/quartiles.svg" width="100%"/>
+</div>
+<div>
+<p class="smaller">
+              A value is considered an <span class="info">outlier</span> if it is:
+            </p>
+<div class="framed border-info">
+<p>Smaller than $Q1-1.5\times IQR$</p>
+<p>or</p>
+<p>Larger than $Q3+1.5\times IQR$</p>
+</div>
+<div class="full-width smallest fragment" data-fragment-index="1">
+<p class="u">MATLAB Code</p>
+<pre class="lang-matlab"><code data-trim="">
+data = [-0.977, -0.151, -0.103, 0.4, 0.411, 0.95, 0.979, 1.764, 1.868, 2.241];
+Q1 = quantile(data, 0.25, 'method', 8);
+Q3 = quantile(data, 0.75, 'method', 8);
+IQR = Q3 - Q1;
+outliers = data(data &lt; Q1 - 1.5 * IQR | data &gt; Q3 + 1.5 * IQR);
+disp(outliers);
+              </code>                
+              </pre>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+<aside class="notes">
+<p>To objectively identify outliers in a dataset, we consider measures of location
+      and spread to determine when a value significantly deviates from typical cases.
+      A common approach involves using quartiles and the interquartile range (IQR).
+      Typically, most data points fall within approximately 1.5 times the IQR from the
+      quartiles. This method helps in assessing whether a value, such as a notably
+      high lifespan, is an outlier by comparing it against this standard.
+    </p>
+<p>Why do we care about summaries of the data? There are other kinds of ranges.</p>
+</aside>
+</section>
+<!-- Outliers -->
+<section>
+<div class="grid-wrapper">
+<div class="header">
+<h2>Outliers</h2>
+</div>
+<div class="content">
+<div class="grid-generic" style="grid-template-columns:1fr;grid-auto-rows:auto;gap:1vmin;">
+<p class="quoted bigger">
+        An outlier is an <span class="danger">observed value that is notably distinct</span> from the other values in a dataset. Usually, an outlier is <span class="u-danger">much larger or much smaller</span> than the rest of the data values.
+      </p>
+<img class="graphic" src="lib/img/outlier.svg" style="height: 500px;"/>
+</div>
+</div>
+</div>
+<aside class="notes">
+<p>
+    Anomaly.
+    <br/>
+    We'll see later in the class how to detect, represent and deal with outliers.
+    <br/>
+    But you already see here that outliers are important, and shouldn't be ignored.
+    <br/>
+    They store information that can help better understand your dataset.
+  </p>
+</aside>
+</section>
+<!-- Calculations -->
+<section>
+<div class="grid-wrapper">
+<div class="header">
+<p class="em smaller">Calculate the 1st and 3rd <span class="info">quartiles</span> of the following dataset:</p>
+</div>
+<div class="content">
+<div class="grid-generic" style="grid-template-columns:1fr;grid-auto-rows:auto;gap:1vmin;">
+<p class="smaller as-code">[0.411, 1.868, -0.151, 0.95, -0.977, 2.241, 0.979, -0.103, 0.4, 1.764]</p>
+<p class="fragment smallest" data-fragment-index="1">
+<span class="u">Sort the data:</span> <span class="as-code fragment" data-fragment-index="2">[-0.977, <span class="fragment highlight-info-strong" data-fragment-index="5">-0.151</span>, <span class="fragment highlight-success-strong" data-fragment-index="7">-0.103</span>, 0.400, 0.411, 0.950, 0.979, <span class="fragment highlight-pop-strong" data-fragment-index="16">1.764</span>, <span class="fragment highlight-warning-strong" data-fragment-index="17">1.868</span>, 2.241]</span>
+</p>
+<div class="grid-generic" style="grid-template-columns:1fr 1fr;grid-auto-rows:auto;gap:1vmin;">
+<div class="left-justify smaller fragment" data-fragment-index="3">
+<p>Calculate the 1st Quartile:</p>
+<ul>
+<li class="emoji-check">\(p = 0.25\)</li>
+<li class="emoji-check">\(n = 10\)</li>
+<li class="emoji-check">\(m = \frac{p + 1}{3} = \frac{0.25 + 1}{3} = 0.417\)</li>
+<li class="emoji-check">\(k = np + m = 10 \times 0.25 + 0.417 = 2.917\)</li>
+<li class="emoji-check">\(j = \lfloor k \rfloor = \lfloor 2.917 \rfloor = 2\)</li>
+<li class="emoji-check">\(\gamma = k - j = 2.917 - 2 = 0.917\)</li>
+<li class="emoji-check">\((1-\gamma) = 1 - 0.917 = 0.083\)</li>
+<li class="emoji-check fragment" data-fragment-index="4">\(\class{info}{\text{x}_{j}\text{ (data[j-1])}} = -0.151\)</li>
+<li class="emoji-check fragment" data-fragment-index="6">\(\class{success}{\text{x}_{j+1}\text{ (data[j])}} = -0.103\)</li>
+<li class="emoji-check fragment" data-fragment-index="8">\(Q(0.25) = (1-\gamma)\text{x}_{j} + \gamma\text{x}_{j+1} = -0.107\)</li>
+</ul>
+</div>
+<div class="left-justify smaller fragment" data-fragment-index="3">
+<p>Calculate the 3rd Quartile:</p>
+<ul>
+<li class="emoji-check fragment" data-fragment-index="9">\(p = \class{print-invisible}{0.75}\)</li>
+<li class="emoji-check fragment" data-fragment-index="10">\(n = \class{print-invisible}{10}\)</li>
+<li class="emoji-check fragment" data-fragment-index="11">\(m = \frac{p + 1}{3} = \class{print-invisible}{\frac{0.75 + 1}{3} = 0.583}\)</li>
+<li class="emoji-check fragment" data-fragment-index="12">\(k = np + m = \class{print-invisible}{10 \times 0.75 + 0.583 = 8.083}\)</li>
+<li class="emoji-check fragment" data-fragment-index="13">\(j = \lfloor k \rfloor = \class{print-invisible}{\lfloor 8.083 \rfloor = 8}\)</li>
+<li class="emoji-check fragment" data-fragment-index="14">\(\gamma = k - j = \class{print-invisible}{8.083 - 8 = 0.083}\)</li>
+<li class="emoji-check fragment" data-fragment-index="15">\((1-\gamma) = \class{print-invisible}{1 - 0.083 = 0.917}\)</li>
+<li class="emoji-check fragment" data-fragment-index="16">\(\class{pop}{\text{x}_{j}\text{ (data[j-1])}} = \class{print-invisible}{1.764}\)</li>
+<li class="emoji-check fragment" data-fragment-index="17">\(\class{warning}{\text{x}_{j+1}\text{ (data[j])}} = \class{print-invisible}{1.868}\)</li>
+<li class="emoji-check fragment" data-fragment-index="18">\(Q(0.75) = (1-\gamma)\text{x}_{j} + \gamma\text{x}_{j+1} = \class{print-invisible}{1.773}\)</li>
+</ul>
+</div>
+<p class="fragment info" data-fragment-index="19" style="grid-column:1/3;">
+          Note the weighting ($\gamma$ and $(1-\gamma)$) of the data points for each of the quartile calculations.
+        </p>
+</div>
+</div>
+</div>
+</div>
+<!-- </section> -->
+</section>
+<section data-background-image="lib/img/dataviz.png" id="section-title-3">
+<div class="grid-wrapper">
+<div class="section-title-content" id="section-content-3">
+<div class="section-number">
+<span class="large-number">
+                  3
+                </span>
+</div>
+<div class="headlines">
+<h2 class="r-fit-text">
+                  Visualizing Data
+                </h2>
+<h3>
+                  Graphical Exploration Of Quantitative Information
+                </h3>
+</div>
+</div>
+</div>
+<style>
+  #section-content-3.section-title-content {
+    background-color: rgba(240, 240, 240, 0.6) !important;
+    border-radius: 2rem !important;
+    box-shadow: 0 0 2rem 2rem rgba(240, 240, 240, 0.6) !important;
+  }
+</style>
+<aside class="notes">
+<p>Section Notes</p>
+</aside>
+</section> <!-- End section title -->
+<section>
+<div class="grid-wrapper">
+<div class="header">
+<h2>Displaying the data: Boxplot</h2>
+</div>
+<div class="content">
+<p class="sided small left-justify">
+        A boxplot is a graphical display of the
+        <span class="danger">five number summary</span> for a quantitative variable.
+        It shows the general shape of the distribution, identifies the middle 50% of
+        the data, and highlights any outliers.
+      </p>
+<div class="box-width" style="display:flex;flex-direction:row;display:flex;text-align:center;justify-content:center;">
+<div class="half-width">
+<img src="lib/img/boxplot-general.svg" width="100%"/>
+</div>
+<div class="half-width">
+<p class="u em">A boxplot includes:
+            <ul style="font-size:80%;">
+<li>A box stretching from <span class="orange">Q1</span> to <span class="orange">Q3</span></li>
+<li>A line that divides the box drawn at the <span class="orange">median</span></li>
+<li>A line from each quartile to the <span class="orange">most extreme data value</span> <span class="u-orange">that is not an outlier</span>. (if no outliers minimum and maximum)</li>
+<li>Each <span class="orange">outlier</span> plotted individually</li>
+</ul>
+</p>
+</div>
+</div>
+</div>
+</div>
+</section>
+<section>
+<div class="grid-wrapper">
+<div class="header">
+<h2>Displaying the data: Boxplot v. Histogram</h2>
+</div>
+<div class="content">
+<div class="grid-generic" style="grid-template-columns:1fr 1fr;grid-auto-rows:auto;gap:1vmin;align-items:center;">
+<div>
+<img src="lib/img/boxplot-ex.svg" width="100%">
+</img></div>
+<div>
+<img src="lib/img/boxplot-ex-distributions.svg" width="100%">
+</img></div>
+</div>
+</div>
+</div>
+</section>
+<!-- Show the data is best -->
+<section>
+<div class="grid-wrapper">
+<div class="header">
+<h2>Showing The Data Is Best</h2>
+</div>
+<div class="content">
+<div class="grid-generic" style="grid-template-columns:6fr 2fr;grid-auto-rows:auto;gap:1vmin;align-items:center;">
+<div>
+<img class="framed" src="lib/img/boxplots-samestats.gif" width="100%"/>
+<img class="framed" src="lib/img/boxplots-violin-samestats.gif" width="100%"/>
+</div>
+<div class="smallest">
+<p class="s-quote left-justify">
+            Same Stats, Different Graphs:
+            Generating Datasets with Varied Appearance and
+            Identical Statistics through Simulated Annealing
+          </p>
+<p class="right-justify smaller strong">Justin Matejka and George Fitzmaurice,</p>
+<p class="right-justify muted smaller">
+            ACM SIGCHI Conference on Human Factors in Computing System (2017) 
+          </p>
+</div>
+</div>
+</div>
+</div>
+<!-- </section> -->
+</section>
+<section>
+<!-- Summary -->
+<div class="grid-wrapper">
+<div class="header">
+<h2>Summary and Takeaways</h2>
+</div>
+<div class="content">
+<div class="grid-generic" style="grid-template-columns:1fr;grid-auto-rows:auto;gap:1vmin;">
+<div class="sided border-info">
+<ul class="no-hang">
+<li><span class="strong">Visualizations</span> help convert raw data into meaningful summaries. Start with dot plots and use histograms or KDEs when the sample size grows.</li>
+<li><span class="strong">Descriptive statistics</span> like mean, median, mode, range, IQR, variance, and standard deviation summarize location and spread.</li>
+<li><span class="strong">Robust statistics</span> such as MAD and trimmed mean provide better insight when data have outliers or long tails.</li>
+<li><span class="strong">Shape matters</span>. Skewness and kurtosis help identify asymmetry and peakedness in distributions.</li>
+<li><span class="strong">Boxplots and histograms</span> give different views of the same data. Combine visual and numeric summaries for best understanding.</li>
+</ul>
+</div>
+<div class="fragment sided border-success" data-fragment-index="1">
+<p><span class="strong">Key Message:</span> Match the method to the shape. The average is not always a good representation of a typical value.</p>
+</div>
+</div>
+</div>
+</div>
+</section>
+</div>
+<footer class="main-footer">
+<span>
+          Lecture 07
+        </span>
+<span style="text-align:center;">
+</span>
+<span style="text-align:right;">
+<a href="https:\\khrisgriffis.com" rel="noopener noreferrer" target="_blank">Khris Griffis ©2024</a>
+</span>
+</footer>
+</div>
+<script src="./src/reveal.js">
+</script>
+<script src="./src/plugin/notes/notes.js">
+</script>
+<script src="./src/plugin/highlight/highlight.js">
+</script>
+<script src="./src/plugin/math/math.js">
+</script>
+<script src="./src/plugin/reveal-splash/reveal-splash.js">
+</script>
+<script src="./src/plugin/vizzy-reveal/vizzy.js">
+</script>
+<script>
+      Reveal.initialize({
+              autoSlide: 0,
+              center: true,
+              controls: true,
+              controlsBackArrows: "faded",
+              controlsLayout: "bottom-right",
+              display: "block",
+              fragments: true,
+              fragmentInURL: true,
+              hash: true,
+              hideCursorTime: 5000,
+              keyboard: true,
+              mobileViewDistance: 3,
+              mouseWheel: false,
+              navigationMode: "linear",
+              overview: true,
+              pdfMaxPagesPerSlide: 1,
+              pdfSeparateFragments: false,
+              preloadIframes: null,
+              progress: false,
+              showNotes: false,
+              showSlideNumber: "print",
+              sortFragmentsOnSync: true,
+              touch: true,
+              transition: "fade",
+              transitionSpeed: "default",
+              viewDistance: 3,
+              backgroundTransition: "fade",
+              controlsTutorial: false,
+              embedded: false,
+              help: true,
+              hideInactiveCursor: true,
+              history: false,
+              loop: false,
+              previewLinks: false,
+              rtl: false,
+              shuffle: false,
+              slideNumber: false,
+              width: 1920,
+              height: 1080,
+              margin: 0.081,
+              minScale: 0.08,
+              maxScale: 1.67,
+              mathjax4: {
+                mathjax: "./src/plugin/mathjax/tex-chtml.js",
+                loader: {
+                  load: [
+                    "[tex]/html",
+                  ],
+                },
+                tex: {
+                  packages: {
+                    '[+]': [
+                      "html",
+                    ],
+                  },
+                  inlineMath: [
+                    ["$", "$"],
+                    ["\\(", "\\)"],
+                  ],
+                  displayMath: [
+                    ["$$", "$$"],
+                    ["\\[", "\\]"],
+                  ],
+                  processEscapes: true,
+                  processEnvironments: true,
+                  processRefs: true,
+                },
+                options: {
+                  skipHtmlTags: [
+                    "script",
+                    "noscript",
+                    "style",
+                    "textarea",
+                    "pre",
+                  ],
+                  enableMenu: true,
+                  menuOptions: {
+                    settings: {
+                      enrich: false,
+                      speech: false,
+                      braille: false,
+                      subtitles: false,
+                      inTabOrder: false,
+                      assistiveMml: false,
+                      showTex: true,
+                      semantics: true,
+                    },
+                    annotationTypes: {
+                      TeX: [
+                        "TeX",
+                        "LaTeX",
+                        "application/x-tex",
+                      ],
+                    },
+                  },
+                },
+                chtml: {
+                  scale: 0.8,
+                  minScale: 0.4,
+                },
+                Safe: {
+                  sizeMin: 0.4,
+                  sizeMax: 1.25,
+                },
+                output: {
+                  linebreaks: {
+                    inline: true,
+                    width: "100%",
+                    lineleading: 0.2,
+                    LinebreakVisitor: null,
+                  },
+                },
+              },
+              notes: {
+
+              },
+              highlight: {
+
+              },
+              vizzy: {
+                autoRunTransitions: true,
+                autoTransitionDelay: 100,
+                devMode: false,
+                onSlideChangedDelay: 0,
+              },
+              splash: {
+                splashImage: "lib/img/ME3040_splash.png",
+                text: "Welcome to ME3040!",
+                minimumDisplay: 2,
+              },
+            plugins: [RevealNotes, RevealHighlight, RevealMath.MathJax4, Splash, Vizzy]
+            });
+    </script>
+</body>
+</html>

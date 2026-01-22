@@ -1,0 +1,1602 @@
+<!DOCTYPE html>
+
+<html lang="en-US">
+<head>
+<meta charset="utf-8"/>
+<meta content="notranslate" name="google"/>
+<meta content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" name="viewport"/>
+<title>
+      Lecture 06 - Descriptive Statistics and Visualizations Part 1
+    </title>
+<link href="lib\favicon.png" rel="icon" type="image/x-icon"/>
+<link href="./src/css/reset.css" rel="stylesheet"/>
+<link href="./src/css/reveal.css" rel="stylesheet"/>
+<link href="./src/css/revealpack.css" rel="stylesheet"/>
+<link href="./src/theme/drG.css" id="theme" rel="stylesheet"/>
+<!-- highlight.js theme -->
+<link href="./src/theme/magula.css" id="highlight-theme" rel="stylesheet"/>
+<!-- Custom CSS -->
+<!-- Custom Scripts -->
+<!-- Print PDF and Show logic -->
+<script>
+      const params = window.location.search.replace('?', '').split('+');
+            const hasPrintPDF = params.includes('print-pdf');
+            const hasShow = params.includes('show');
+
+            const link = document.createElement('link');
+            link.rel = 'stylesheet';
+            link.type = 'text/css';
+            link.href = hasPrintPDF ? './src/css/print/pdf.css' : './src/css/print/paper.css';
+            document.head.appendChild(link);
+
+            if (hasPrintPDF && hasShow) {
+                const style = document.createElement('style');
+                style.innerHTML = `
+                    html.print-pdf .reveal .slides .pdf-page section .print-invisible,
+                    html.reveal-print .reveal .slides .pdf-page section .print-invisible {
+                        visibility: visible !important;
+                        display: block !important;
+                    }
+                `;
+                document.head.appendChild(style);
+            }
+    </script>
+<!-- Deck CSS Injections -->
+<!-- Deck Script Injections -->
+<!-- Deck Raw Injections -->
+</head>
+<body>
+<div class="reveal">
+<div class="slides">
+<section data-background-image="lib/img/visual-display-information.webp" id="deck-title-slide">
+<div class="title-slide background">
+<div class="headline">
+<h2 class="r-fit-text">
+                Lecture 06 - Descriptive
+              </h2>
+<h3>
+                Statistics and Visualizations
+              </h3>
+<h3>
+                Part 1
+              </h3>
+</div>
+<div class="sub-header">
+<p class="by">
+                Khris Griffis, Ph.D.
+              </p>
+</div>
+<div class="byline">
+<p class="byinfo">
+                CSULA: ME3040
+              </p>
+</div>
+</div>
+</section>
+<section>
+<!-- <section> -->
+<div class="grid-wrapper">
+<div class="header">
+<h2>Today's Objectives</h2>
+</div>
+<div class="content">
+<div class="grid-generic box-width left-justify" style="
+          grid-template-columns: 1fr;
+          grid-auto-rows: auto;
+          row-gap: 2vmin;
+          grid-align-items: center;
+        ">
+<div class="border-bottom fragment" data-fragment-index="1">
+<p><i class="target"></i> Describe the shape, central tendency, and variability of data distributions using statistical measures.</p>
+</div>
+<div class="border-bottom fragment" data-fragment-index="2">
+<p><i class="target"></i> Compare measures of spread, such as range, interquartile range, variance, and standard deviation.</p>
+</div>
+<div class="border-bottom fragment" data-fragment-index="3">
+<p><i class="target"></i> Recognize data symmetry, skewness, and understand their impact on interpreting data.</p>
+</div>
+<div class="border-bottom fragment success" data-fragment-index="4">
+<p><i class="target"></i> Key Focus: Using statistical measures to describe and interpret data distributions.</p>
+</div>
+</div>
+</div>
+</div>
+<aside class="notes">
+<p>The learning objectives for today's lecture cover understanding key statistical measures, comparing measures of spread, and applying these concepts to real-world examples, enhancing students' ability to describe and interpret data distributions effectively.</p>
+</aside>
+<!-- </section> -->
+</section>
+<section data-background-image="lib/img/bg_ps200_6.jpg" id="section-title-1">
+<div class="grid-wrapper">
+<div class="section-title-content" id="section-content-1">
+<div class="section-number">
+<span class="large-number">
+                  1
+                </span>
+</div>
+<div class="headlines">
+<h2 class="r-fit-text">
+                  From Data To Information
+                </h2>
+<h3>
+                  Viewing The Distribution
+                </h3>
+</div>
+</div>
+</div>
+<style>
+  #section-content-1.section-title-content {
+    background-color: rgba(240, 240, 240, 0.6) !important;
+    border-radius: 2rem !important;
+    box-shadow: 0 0 2rem 2rem rgba(240, 240, 240, 0.6) !important;
+  }
+</style>
+<aside class="notes">
+<p>We've talked a lot about probability distributions, and how they are used to describe the behavior of random variables.</p>
+<p>Now, we'll talk about how we can use these distributions to describe the behavior of a sample of data.</p>
+</aside>
+</section> <!-- End section title -->
+<!-- Goal of Statistics -->
+<section>
+<div class="grid-wrapper">
+<div class="header">
+<h2>Statistical Purpose</h2>
+</div>
+<div class="content">
+<div class="grid-generic" style="grid-template-columns:1fr;grid-template-rows:auto 1fr;gap:5px;justify-items:center;">
+<div>
+<p>
+<i class="arrowr"></i> To answer a question about a population (of data).
+          </p>
+<div class="bordered rounded border-dashed">
+<p class="small" style="text-align:justify;text-justify:inter-word;">
+              In a perfect world, we would have access to the full 
+              <span class="info">population</span> so we would be able to answer the question 
+              based on data collected on all the <span class="u">observational units</span> 
+              of the population. We would know the value of the 
+              <span class="info">true parameter</span> we are interested in.
+            </p>
+</div>
+<p>
+            But usually we just have <span class="danger">one sample</span>.
+          </p>
+</div>
+<div class="grid-generic" style="grid-template-columns:1fr 2fr;grid-auto-rows:auto;gap:1vmin;">
+<div>
+<p class="left-justify">
+              Statistics is about using a <span class="danger">sample</span>, or many samples,
+            </p>
+<p class="left-justify">
+              to make <span class="warning">inferences</span> about the <span class="info">population</span> parameters.
+            </p>
+</div>
+<div style="justify-content:center;">
+<svg class="graphic" style="height:55vh;" viewbox="0 0 864 432">
+<use xlink:href="lib/img/inferences.svg#figure_1"></use>
+<use xlink:href="lib/img/inferences.svg#figure_2"></use>
+<use xlink:href="lib/img/inferences.svg#figure_3"></use>
+<use xlink:href="lib/img/inferences.svg#figure_4"></use>
+</svg>
+</div>
+</div>
+</div>
+</div>
+</div>
+<aside class="notes">
+<p>Recall that our purpose, in statistics, is to gain some insight into the world by taking finite samples.</p>
+<p>From here on, will define and reiterate what we mean by the population.</p>
+<p>In the most abstract sense, the population is the set of all possible outcomes of an experimental measurement.</p>
+<p>As we go, we will give concrete examples of statistics and inferences, but it is always leading back to the distribution of the population.</p>
+</aside>
+</section>
+<!-- Describing A Dataset -->
+<section>
+<div class="grid-wrapper">
+<div class="header">
+<h2>Describing A Dataset</h2>
+</div>
+<div class="content">
+<div class="grid-generic" style="grid-template-columns:1fr 1fr;grid-auto-rows:auto;gap:1vmin;">
+<div class="big" style="grid-column:1/3;">
+<p>
+            When describing a dataset, we generally consider the following three questions:
+          </p>
+</div>
+<div style="height:100%;">
+<!-- LEFT -->
+<ul class="normal down-2">
+<li>What is the general <span class="pop">shape</span> of the data?</li>
+<li>Where are the data values <span class="pop">centered</span>?</li>
+<li>How do the data <span class="pop">vary</span>?</li>
+</ul>
+<p class="sided border-pop left-justify">These are all aspects of what we call the <span class="success">distribution</span> of the data.</p>
+</div>
+<div style="height:100%">
+<!-- RIGHT -->
+<svg viewbox="0 50 576 200" width="100%">
+<use xlink:href="lib/img/dotplot-distribution.svg#axes_1"></use>
+</svg>
+</div>
+<p class="sided border-warning fragment left-justify em small" style="grid-column: 1/3;">We use some simple arithmetic to describe these aspects of the data, but be careful - this requires making assumptions about what the data distribution represents.</p>
+<p class="fragment bg-info-light question" style="grid-column: 1/3;">
+          How do we visualize the distribution of the data
+        </p>
+</div>
+</div>
+</div>
+<aside class="notes">
+<p>To gain insight into the poulation (world), we have to think about the distribution of the sample, and how we can summarize it. Of course, we will make some assumptions about the distribution of the sample, and we will use the sample to make inferences about the population.</p>
+<p class="strong">But first, how do we visualize the distribution of the sample?</p>
+</aside>
+</section>
+<!-- Construction of a Histogram -->
+<section>
+<div class="grid-wrapper">
+<div class="header">
+<h2>Visualizing The Distribution</h2>
+<p>
+        A <span class="info">dotplot</span> is a common way to visualize the shape of a <span class="u-info">moderately sized</span> dataset.
+      </p>
+</div>
+<div class="content">
+<div class="grid-generic" style="grid-template-columns:1fr;grid-auto-rows:auto;gap:1vmin;">
+<div>
+<table class="tiny">
+<thead>
+<tr>
+<th class="bg-muted">Species</th>
+<th class="bg-muted">Longevity</th>
+<th class="bg-muted">Species</th>
+<th class="bg-muted">Longevity</th>
+<th class="bg-muted">Species</th>
+<th class="bg-muted">Longevity</th>
+<th class="bg-muted">Species</th>
+<th class="bg-muted">Longevity</th>
+<th class="bg-muted">Species</th>
+<th class="bg-muted">Longevity</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Baboon</td>
+<td>20</td>
+<td>Chimpanzee</td>
+<td>20</td>
+<td>Fox</td>
+<td>7</td>
+<td>Leopard</td>
+<td>12</td>
+<td>Rabbit</td>
+<td>5</td>
+</tr>
+<tr>
+<td>Black bear</td>
+<td>18</td>
+<td>Chipmunk</td>
+<td>6</td>
+<td>Giraffe</td>
+<td>10</td>
+<td>Lion</td>
+<td>15</td>
+<td>Rhinoceros</td>
+<td>15</td>
+</tr>
+<tr>
+<td>Grizzly bear</td>
+<td>25</td>
+<td>Cow</td>
+<td>15</td>
+<td>Goat</td>
+<td>8</td>
+<td>Monkey</td>
+<td>15</td>
+<td>Sea lion</td>
+<td>12</td>
+</tr>
+<tr>
+<td>Polar bear</td>
+<td>20</td>
+<td>Deer</td>
+<td>8</td>
+<td>Gorilla</td>
+<td>20</td>
+<td>Moose</td>
+<td>12</td>
+<td>Sheep</td>
+<td>12</td>
+</tr>
+<tr>
+<td>Beaver</td>
+<td>5</td>
+<td>Dog</td>
+<td>12</td>
+<td>Guinea Pig</td>
+<td>4</td>
+<td>Mouse</td>
+<td>3</td>
+<td>Squirrel</td>
+<td>10</td>
+</tr>
+<tr>
+<td>Buffalo</td>
+<td>15</td>
+<td>Donkey</td>
+<td>12</td>
+<td>Hippopotamus</td>
+<td>25</td>
+<td>Opossum</td>
+<td>1</td>
+<td>Tiger</td>
+<td>16</td>
+</tr>
+<tr>
+<td>Camel</td>
+<td>12</td>
+<td>Elephant</td>
+<td>40</td>
+<td>Horse</td>
+<td>20</td>
+<td>Pig</td>
+<td>10</td>
+<td>Wolf</td>
+<td>5</td>
+</tr>
+<tr>
+<td>Cat</td>
+<td>12</td>
+<td>Elk</td>
+<td>15</td>
+<td>Kangaroo</td>
+<td>7</td>
+<td>Puma</td>
+<td>12</td>
+<td>Zebra</td>
+<td>15</td>
+</tr>
+</tbody>
+</table>
+</div>
+<div class="grid-generic box-width" style="grid-template-columns:6.5fr 4.5fr;grid-auto-rows:auto;gap:1vmin;">
+<div>
+<svg class="fragment" data-fragment-index="1" viewbox="0 65 360 216" width="100%">
+<use xlink:href="lib/img/mammals-longevity-dotplot.svg#axes_1"></use>
+</svg>
+</div>
+<p class="fragment framed" data-fragment-index="1">
+<span class="u">Note:</span><br/> 
+            For this particular dataset, values are integers and can be easily stacked.
+          </p>
+</div>
+</div>
+</div>
+</div>
+</section>
+<!-- Dotplot -->
+<section>
+<div class="grid-wrapper">
+<div class="header">
+<h2>The Dotplot</h2>
+</div>
+<div class="content">
+<p>
+        For small datasets, directly showing raw data points with summary statistics is optimal.
+      </p>
+<div class="full-width" style="justify-items:center;">
+<svg viewbox="0 42 576 216" width="75%">
+<use xlink:href="lib/img/dotplot-distribution.svg#axes_1"></use>
+<!-- <use xlink:href="lib/img/dotplot-distribution.svg#axes_2"></use> -->
+<use xlink:href="lib/img/dotplot-distribution.svg#axes_3"></use>
+<!-- <use xlink:href="lib/img/dotplot-distribution.svg#axes_4"></use> -->
+</svg>
+</div>
+</div>
+</div>
+<aside class="notes">
+<p>
+      Average temperature on April 14th for the 21 years ending in 2015 is given in Table 2.20 for Des Moines, Iowa, and San Francisco, California.
+    </p>
+</aside>
+</section>
+<!-- A Better Option: Beeswarm -->
+<section>
+<div class="grid-wrapper">
+<div class="header">
+<h2>The Beeswarm</h2>
+<p class="sided border-info left-justify tiny">A Beeswarm is like a dot plot, it shows the distribution of the sample adjusting for when points may overlap.</p>
+</div>
+<div class="content">
+<div class="grid-generic" style="grid-template-columns:1fr;grid-auto-rows:auto;gap:1vmin;">
+<vizzy data-src="lib/interactive/dotplot-beeswarm.html" data-style="height:100%;width:100%;" style="height:720px;width:100%;"></vizzy>
+</div>
+</div>
+</div>
+</section>
+<!-- From Dotplot To Histogram -->
+<section>
+<div class="grid-wrapper">
+<div class="header">
+<h2>From Dotplot To Histogram</h2>
+</div>
+<div class="content">
+<div class="grid-generic" style="grid-template-columns:1fr 1fr;grid-auto-rows:auto;gap:1vmin;">
+<div style="grid-column:1/3;">
+<p>
+            When data points overlap or are numerous, a <span class="danger">histogram</span> is more effective than a dotplot. It groups similar values into bins and shows their frequencies, revealing the data's distribution.
+          </p>
+</div>
+<vizzy data-src="lib/interactive/histogram-from-dotplot.html" style="width:100%;height:50vh;"></vizzy>
+<div>
+<p class="small em u">
+            Process to construct a histogram
+          </p>
+<p class="fragment left-justify" data-fragment-index="1">
+<span class="strong circled-bg-muted">1</span> Define "boundaries" (they form <span class="info u-info">bins</span>)
+          </p>
+<p class="fragment left-justify" data-autoslide="750" data-fragment-index="2">
+<span class="strong circled-bg-info">2</span> Count the number of elements
+          </p>
+<p class="fragment left-justify" data-fragment-index="3">
+<span class="strong circled-bg-info">3</span> Plot the counts as a bar chart
+          </p>
+</div>
+<p class="fragment" data-fragment-index="4" style="grid-column:1/3;">
+<i class="fas fa-arrow-circle-right danger"></i> A histogram lets you discover the underlying <span class="danger">frequency distribution</span> (shape) of a set of data.
+        </p>
+</div>
+</div>
+</div>
+</section>
+<!-- Histogram Characteristics -->
+<section>
+<div class="grid-wrapper">
+<div class="header">
+<h2>Histogram Characteristics</h2>
+</div>
+<div class="content">
+<div class="grid-generic box-width" style="grid-template-columns:1fr 2.5fr;grid-auto-rows:auto;gap:1vmin;">
+<div class="left-justify">
+<p>
+<i class="fas fa-exclamation-triangle danger"></i> Histograms can be sensitive to parameter choices!
+          </p>
+<p class="down-8">
+            In particular the 
+            <ul>
+<li><span class="u-danger">bin <span class="danger">width</span></span></li>
+<li> and <span class="u-danger">bin <span class="danger">offset</span></span></li>
+</ul>
+            can drastically change the histogram overall look.
+          </p>
+</div>
+<vizzy data-src="lib/interactive/histogram-parameters.html" style="width:100%;height:80vh;"></vizzy>
+</div>
+</div>
+</div>
+</section>
+<!-- Kernel Density Estimate -->
+<section>
+<div class="grid-wrapper">
+<div class="header">
+<h2>Kernel Density Estimate</h2>
+</div>
+<div class="content">
+<div class="grid-generic" style="grid-template-columns:1fr 1.2fr;grid-auto-rows:auto;gap:1vmin;">
+<div class="left-justify">
+<p>
+            The histogram estimates the underlying distribution by counting how many values fall into bins.
+          </p>
+<p class="fragment" data-fragment-index="1">
+            The <span class="em">Kernel Density Estimate (KDE)</span> smooths the shape by placing a kernel (e.g., Gaussian) at each data point.
+          </p>
+<p class="fragment" data-fragment-index="5">
+            These kernels are summed to form a continuous curve that approximates the sample's probability density function.
+          </p>
+</div>
+<div class="full-width" style="justify-content:center;height:100%;">
+<svg height="100%" version="1.1" viewbox="0 0 576 432" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+<use xlink:href="lib/img/kde_single_bw.svg#axes_6"></use>
+<use class="fragment" data-fragment-index="1" xlink:href="lib/img/kde_single_bw.svg#axes_1"></use>
+<use class="fragment" data-fragment-index="2" xlink:href="lib/img/kde_single_bw.svg#axes_3"></use>
+<use class="fragment" data-fragment-index="3" xlink:href="lib/img/kde_single_bw.svg#axes_4"></use>
+<use class="fragment" data-fragment-index="4" xlink:href="lib/img/kde_single_bw.svg#axes_5"></use>
+<use class="fragment" data-fragment-index="5" xlink:href="lib/img/kde_single_bw.svg#axes_2"></use>
+</svg>
+</div>
+<div class="grid-generic" style="grid-template-columns: 1fr 1fr 1fr;grid-column:1/3;">
+<p class="fragment sided border-pink" data-fragment-index="6">Kernels overlap smoothly</p>
+<p class="fragment sided border-pink" data-fragment-index="7">No arbitrary bin edges</p>
+<p class="fragment sided border-pink" data-fragment-index="8">Sensitive to <span class="danger">bandwidth</span> selection</p>
+</div>
+</div>
+</div>
+</div>
+</section>
+<!-- KDE Bandwidth Focus -->
+<section>
+<div class="grid-wrapper">
+<div class="header">
+<h2>KDE: Bandwidth and Smoothness</h2>
+</div>
+<div class="content">
+<div class="grid-generic" style="grid-template-columns:1fr 2fr; grid-auto-rows:auto; gap:2vmin;">
+<div class="left-justify small">
+<p>
+            A kernel distribution is a <span class="em">nonparametric</span> estimate of the underlying probability density function (pdf) of a random variable.
+          </p>
+<p class="fragment" data-fragment-index="1">
+            The kernel estimator is defined by:
+          </p>
+<p class="fragment small code" data-fragment-index="1">
+            $$\hat{f}_h(x) = \frac{1}{n h} \sum_{i=1}^{n} w_i K\left( \frac{x - x_i}{h} \right)$$
+          </p>
+<p class="fragment small" data-fragment-index="2">
+            where $x_i$ are the data, $K(\cdot)$ is the kernel function, and <span class="em">$h$</span> is the bandwidth controlling smoothness.
+          </p>
+<p class="fragment small" data-fragment-index="3">
+            Smaller $h$ → more responsive, jagged curve (less smoothing)<br>
+            Larger $h$ → overly smooth, may hide features.
+          </br></p>
+</div>
+<vizzy data-src="lib/interactive/histogram-kde.html" style="width:100%;height:75vh;"></vizzy>
+</div>
+</div>
+</div>
+</section>
+<!-- MATLAB Demo -->
+<section>
+<div class="grid-wrapper">
+<div class="header">
+<h2>MATLAB Demo</h2>
+</div>
+<div class="content">
+<div class="grid-generic print-invisible" style="grid-template-columns:2fr 1.25fr;grid-auto-rows:auto;gap:2vmin;">
+<div class="left-justify small">
+<ol>
+<li>
+<strong>Create a new folder:</strong> On your Desktop, make a new folder named <code>ME3040</code>.
+          </li>
+<li>
+<strong>Open MATLAB</strong> and set your current directory to this new <code>ME3040</code> folder.
+          </li>
+<li>
+<strong>Create a new script:</strong> In MATLAB, make a new script. Name it <code>YOURNAME_L06_visualizations.m</code>.<br/>
+<span class="small">For future lectures, use the format: <code>NAME_L##_topic.m</code> (e.g., <code>Smith_L07_regression.m</code>).</span>
+</li>
+<li>
+<strong>Open your script</strong> and add a publish-friendly header as shown.
+          </li>
+</ol>
+</div>
+<div>
+<div class="space-h-sm small">
+<pre class="lang-matlab"><code data-trim="">
+%% ME3040 • Data Visualization
+% And Descriptive Statistics
+%%% Lecture 6
+% Khris Griffis, PhD
+%
+% _Date: September 10, 2025_
+%
+          </code></pre>
+</div>
+</div>
+</div>
+</div>
+</div>
+<!-- </section> -->
+</section>
+<section data-background-image="lib/img/bg_ps200_05.webp" id="section-title-2">
+<div class="grid-wrapper">
+<div class="section-title-content" id="section-content-2">
+<div class="section-number">
+<span class="large-number">
+                  2
+                </span>
+</div>
+<div class="headlines">
+<h2 class="r-fit-text">
+                  Descriptive Statistics
+                </h2>
+<h3>
+                  Summarizing Data
+                </h3>
+</div>
+</div>
+</div>
+<style>
+  #section-content-2.section-title-content {
+    background-color: rgba(240, 240, 240, 0.6) !important;
+    border-radius: 2rem !important;
+    box-shadow: 0 0 2rem 2rem rgba(240, 240, 240, 0.6) !important;
+  }
+</style>
+<aside class="notes">
+<p>Section Notes</p>
+</aside>
+</section> <!-- End section title -->
+<!-- Shape -->
+<section>
+<div class="grid-wrapper">
+<div class="header">
+<h2>Shape</h2>
+</div>
+<div class="content">
+<div class="grid-generic" style="grid-template-columns:1fr;grid-auto-rows:auto;gap:1vmin;">
+<div>
+<svg style="margin-left: auto; margin-right: auto;" viewbox="0 42 576 216" width="75%">
+<use xlink:href="lib/img/dotplot-distribution.svg#axes_1"></use>
+<use class="fragment" xlink:href="lib/img/dotplot-distribution.svg#axes_2"></use>
+</svg>
+</div>
+</div>
+</div>
+</div>
+<aside class="notes">
+<p>
+      When we talk about the shape, we generally mean the shape of the envelope, if a histogram,
+      or the shape of the density function.
+    </p>
+</aside>
+</section>
+<!-- General Shape Of A Distribution  -->
+<section>
+<div class="grid-wrapper">
+<div class="header">
+<h2>General Shape Of A Distribution</h2>
+</div>
+<div class="content">
+<div class="grid-generic" style="grid-template-columns:1fr;grid-auto-rows:auto;gap:1vmin;">
+<ul>
+<li>
+            A <span class="warning strong">symmetric</span> distribution is one in which the left and right hand sides of the distribution are roughly equally balanced.
+          </li>
+<li class="fragment" data-fragment-index="1">
+            A <span class="info strong">skewed</span> (asymmetric) distribution 
+            is one in which there is no such equal balance.
+            <span class="u-info highlight-info fragment" data-fragment-index="2">Right-skewness</span> refers to a longer right tail,
+            while <span class="u-danger highlight-danger fragment" data-fragment-index="3">left-skewness</span> correspond to a
+            longer left tail.
+          </li>
+<li class="fragment" data-fragment-index="4">
+            A <span class="success strong">uniform</span> distribution is a specific symmetric distribution in which all outcomes are equally likely.
+          </li>
+</ul>
+<div class="box-width">
+<svg style="margin-top: 0;" viewbox="0 0 720 216" width="85%">
+<use xlink:href="lib/img/distribution-shape.svg#axes_1"></use>
+<use class="fragment" data-fragment-index="2" xlink:href="lib/img/distribution-shape.svg#axes_2"></use>
+<use class="fragment" data-fragment-index="3" xlink:href="lib/img/distribution-shape.svg#axes_3"></use>
+<use class="fragment" data-fragment-index="4" xlink:href="lib/img/distribution-shape.svg#axes_4"></use>
+<use class="fragment" data-fragment-index="5" xlink:href="lib/img/distribution-shape.svg#axes_5"></use>
+</svg>
+</div>
+</div>
+</div>
+</div>
+<aside class="notes">
+<p>Note that I'm drawing these all as continuous examples, but the same holds true if these were histograms (discretized)</p>
+</aside>
+</section>
+<!-- Example: Distributions -->
+<section>
+<div class="grid-wrapper">
+<div class="header">
+<h2>Example: Distributions</h2>
+</div>
+<div class="content">
+<div class="grid-generic box-width" style="grid-template-columns:1fr 1fr;grid-auto-rows:auto;gap:1vmin;">
+<div style="height:100%">
+<h4>Internet access in the world</h4>
+<img src="lib/img/distribution-internet-coverage.svg" width="100%"/>
+</div>
+<div style="height:100%">
+<h4>Time between Old Faithful geyser eruptions</h4>
+<img src="lib/img/distribution-old-faithful.svg" width="100%"/>
+</div>
+</div>
+</div>
+</div>
+<!-- </section> -->
+</section>
+<section>
+<!-- Central Tendency -->
+<!-- <section> -->
+<div class="grid-wrapper">
+<div class="header">
+<h2>Central Tendency</h2>
+</div>
+<div class="content">
+<div class="grid-generic" style="grid-template-columns:1fr;grid-auto-rows:auto;gap:1vmin;">
+<div>
+<svg style="margin-left: auto; margin-right: auto;" viewbox="0 42 576 216" width="75%">
+<use xlink:href="lib/img/dotplot-distribution.svg#axes_1"></use>
+<use xlink:href="lib/img/dotplot-distribution.svg#axes_2"></use>
+<use class="fragment" xlink:href="lib/img/dotplot-distribution.svg#axes_3"></use>
+</svg>
+</div>
+</div>
+</div>
+</div>
+<aside class="notes">
+<p>
+      When we talk about the central tendency, we refer to the point where the probability mass, or density, function is greatest.
+    </p>
+</aside>
+</section>
+<!-- The Mean -->
+<section>
+<div class="grid-wrapper">
+<div class="header">
+<h2>The Mean</h2>
+</div>
+<div class="content">
+<div class="grid-generic" style="grid-template-columns:1fr 1fr;grid-auto-rows:auto;gap:1vmin;">
+<div>
+<!-- LEFT -->
+<p>The arithmetic mean is generally calculated as:</p>
+<p class="big info">$$\bar{x}=\frac{1}{N}\sum_{i=1}^{N}x_i$$</p>
+<p>
+            Calculation:
+            $$\begin{aligned}
+            \bar{x} &amp;=\frac{x_{1}+x_{2}+...+x_{n}}{n} \\
+            &amp;=\frac{\textrm{sum of all the observations}}{\textrm{number of observations}}
+            \end{aligned}$$
+          </p>
+<p class="left-justify smaller">
+            Read: "ex-bar", we can see that it represents the sum of a random variable
+            when all values carry <span class="danger">equal weights</span> $(\frac{1}{N})$.
+          </p>
+</div>
+<div class="left-justify fragment" data-fragment-index="1">
+<!-- RIGHT -->
+<p>
+            We can generalize for <span class="warning em">unequal weights</span>.
+          </p>
+<p>
+            Let $w(x|a)=\sum_i^n x_i==a$ be an indicator of value $a$, and $\sum_{b \in S} w(b|S_x)$ is the sum of all
+            possible weights in the set, $S_x$.
+          </p>
+<p>
+            Then $p(x) = \frac{w(x)}{\sum_{b \in S_x} w(b)}$
+            is the <span class="info em">weight of value X</span>.
+          </p>
+<p>
+            Thus, the <span class="success">Weighted Mean</span>, aka <span class="em">Weighted Sum</span> of random variable $X$
+            is: <span class="success">$$\bar{x}_w = \sum_{i=1}^{N}x_i p(x_i)$$</span>
+</p>
+</div>
+</div>
+</div>
+</div>
+<aside class="notes">
+<p>An indicator function is a function that counts the number of occurrences.</p>
+<p>
+      Looks familiar! We also call this the first central moment, the expected value of the random variable.
+    </p>
+</aside>
+</section>
+<!-- The Median -->
+<section>
+<div class="grid-wrapper">
+<div class="header">
+<h2>The Median</h2>
+</div>
+<div class="content">
+<div class="grid-generic full-width" style="grid-template-columns:1fr;grid-auto-rows:auto;gap:1vmin;">
+<div>
+<p>
+            The <span class="danger">median</span> of an <span class="u-danger">ordered</span> set of data values is:
+          </p>
+<ul>
+<li>The average of the middle 2 values (for an even number of entries)</li>
+<li>The middle entry (for an odd number of entries)</li>
+</ul>
+</div>
+<div class="grid-generic box-width" style="grid-template-columns:6fr 4fr;grid-auto-rows:auto;gap:1vmin;align-items:center;">
+<svg viewbox="0 0 239.5 54" width="100%">
+<use xlink:href="lib/img/median.svg#median1"></use>
+</svg>
+<p class="warning" data-fragment-index="2">
+            mean of $(\frac{n}{2})^{th}$ and $(\frac{n}{2}+1)^{th}$ observations
+          </p>
+<svg viewbox="0 54 239.5 54" width="100%">
+<use xlink:href="lib/img/median.svg#median2"></use>
+</svg>
+<p class="warning"> $(\frac{n+1}{2})^{th}$ observation</p>
+</div>
+</div>
+</div>
+</div>
+<aside class="notes">
+<p>
+      Note that the weight of the two values in the middle are equal.
+    </p>
+<p>
+      Sometimes referred to as a measure of location as it tells us where the data are.
+      <br/>
+      Median is the value which occupies the middle position when all the observations are arranged in an ascending/descending order. It divides the frequency distribution exactly into two halves. Fifty percent of observations in a distribution have scores at or below the median. Hence median is the 50th percentile.[2] Median is also known as "positional average"
+      <br/>
+      To find the median, your numbers have to be listed in numerical order from smallest to largest, so you may have to rewrite your list before you can find the median.
+    </p>
+</aside>
+</section>
+<!-- The Mode -->
+<section>
+<div class="grid-wrapper">
+<div class="header">
+<h2>The Mode</h2>
+</div>
+<div class="content">
+<div class="grid-generic" style="grid-template-columns:1fr;grid-auto-rows:auto;gap:1vmin;">
+<p class="left-justify em">
+          The <span class="danger">mode</span> is the value that occurs most often in the dataset. If no value in the dataset is repeated, then there is no mode.
+        </p>
+<p class="down-3">
+          What is the mode in the dataset below?
+        </p>
+<table class="normal">
+<tr>
+<td>4</td>
+<td class="fragment highlight-bg-warning" data-fragment-index="1">5</td>
+<td>9</td>
+<td class="fragment highlight-bg-warning" data-fragment-index="1">5</td>
+<td>11</td>
+<td>7</td>
+<td class="fragment highlight-bg-warning" data-fragment-index="1">5</td>
+<td>3</td>
+<td>7</td>
+<td>8</td>
+<td>6</td>
+<td class="fragment highlight-bg-warning" data-fragment-index="1">5</td>
+<td>12</td>
+</tr>
+</table>
+<div class="grid-generic fragment" style="grid: template columns 1fr 1fr;grid-auto-rows:auto;gap:1vmin;">
+<div style="justify-items:end;">
+<img src="lib/img/distribution-multimodal.svg" width="100%"/>
+</div>
+<div style="height:100%;align-content:center;">
+<p>
+<span class="u em">Note:</span> In a bimodal distribution, the taller
+              peak is called the <span class="strong em">major mode</span> and the
+              shorter one is referred as the <span class="strong em">minor mode</span>.
+            </p>
+</div>
+</div>
+</div>
+</div>
+</div>
+</section>
+<!-- Robustness -->
+<section>
+<div class="grid-wrapper">
+<div class="header">
+<h2>Robustness</h2>
+</div>
+<div class="content">
+<div class="grid-generic" style="grid-template-columns:1fr;grid-auto-rows:auto;gap:1vmin;">
+<p class="left-justify sided border-info">
+<span class="danger">Robustness</span> is related to the <span class="u-danger">impact of outliers</span> on a statistic.
+          In general, we say that a statistic is robust if it is relatively <span class="danger">unaffected by extreme values</span>.
+        </p>
+<p>The median and the mode are robust, while the mean is not.</p>
+<div class="grid-generic box-width" style="grid-template-columns:7fr 1.5fr 1.5fr;grid-auto-rows:1ft;gap:1vmin;">
+<table class="fragment border-top border-bottom small down-2" data-fragment-index="0">
+<tr>
+<td>2.5</td>
+<td>3.2</td>
+<td>3.5</td>
+<td>3.9</td>
+<td>4.0</td>
+<td>4.4</td>
+<td>5.3</td>
+<td>5.9</td>
+<td>6.1</td>
+<td>6.4</td>
+<td class="fragment highlight-bg-warning" data-fragment-index="2"><span class="fragment" data-fragment-index="2">30</span></td>
+</tr>
+</table>
+<div class="right-justify fragment" data-fragment-index="1" style="align-content: center;">
+<p>
+<span class="em u">Mean:</span> 4.52 <br/>
+<span class="em u">Median:</span> 4.2
+            </p>
+</div>
+<div class="right-justify fragment" data-fragment-index="3" style="align-content: center;">
+<p>
+<span class="em u">Mean:</span> <span class="fragment highlight-bg-warning" data-fragment-index="3">6.84</span> <br/>
+<span class="em u">Median:</span> <span class="fragment highlight-bg-warning" data-fragment-index="3">4.4</span>
+</p>
+</div>
+</div>
+<div class="box-width">
+<img src="lib/img/mean-median-mode.svg" width="100%"/>
+</div>
+</div>
+</div>
+</div>
+<aside class="notes">
+<p>
+      In positively skewed distributions, the mean is greater than the median
+      <br/>
+      In negatively skewed distributions, the mean is smaller than the median
+    </p>
+</aside>
+</section>
+<!-- Pick The Central Tendency Descriptor Wisely -->
+<section>
+<div class="grid-wrapper">
+<div class="header">
+<h2>Pick Average Descriptors Wisely</h2>
+</div>
+<div class="content">
+<div class="grid-generic" style="grid-template-columns:1fr 1fr;grid-auto-rows:auto;gap:1vmin;">
+<div>
+<p>Number of children per household in China (2012)</p>
+<p class="normal"><span class="fragment" data-fragment-index="1">Mean: <span class="warning">1.55</span></span><br/>
+<span class="fragment" data-fragment-index="2">Median: <span class="info">1</span></span></p>
+<p class="fragment down-5" data-fragment-index="3">
+<i class="fas fa-arrow-circle-right"></i> More representative of the "typical" 2012 family
+            (<span class="u-info">One Child Policy</span>)
+          </p>
+</div>
+<div>
+<svg viewbox="0 0 300 225" width="100%">
+<use xlink:href="lib/img/family.svg#family"></use>
+<use class="fragment current-visible" data-fragment-index="1" xlink:href="lib/img/family.svg#childrenhalf"></use>
+<use class="fragment" data-fragment-index="2" xlink:href="lib/img/family.svg#childrenfull"></use>
+</svg>
+</div>
+</div>
+</div>
+</div>
+<!-- </section> -->
+</section>
+<section>
+<!-- Pick The Central Tendency Descriptor Wisely -->
+<!-- <section> -->
+<div class="grid-wrapper">
+<div class="header">
+<h2>Averages Are Not <span class="s-quote">Truth</span></h2>
+</div>
+<div class="content">
+<div class="grid-generic" style="grid-template-columns:1fr 1.5fr;grid-auto-rows:auto;gap:1vmin;">
+<div class="small left-justify grid-generic" style="grid-template-columns:1fr;grid-auto-rows:auto;gap:1vmin;height:100%;">
+<p>
+              In 1943, artist Abram Belskie and obstetrician-gynecologist Robert Latou Dickinson created 
+              sculptures of the <span class="s-quote">average</span> American man and woman.
+            </p>
+<p class="fragment" data-fragment-index="1">
+              Dickinson averaged measurements from 15,000 men and women aged 21 to 25 for <span class="danger em">idealized</span> sculptures of <span class="pop em">beauty</span>.
+            </p>
+<p class="fragment" data-fragment-index="3">
+              In 1945, Cleveland Health Museum sought to find a woman who matched <span class="pop">Norma</span>'s measurements. Of <span class="danger">4,000 entries only a handful were similar</span>, and an award of $100 was given to a waitress, <span class="warning">who just kind of matched</span>.
+            </p>
+<p class="fragment small" data-fragment-index="4">
+              Read Todd Rose's <a href="https://www.thestar.com/news/insight/when-u-s-air-force-discovered-the-flaw-of-averages/article_e3231734-e5da-5bf5-9496-a34e52d60bd9.html"><span class="s-quote">Flaw of Averages</span></a> for more on this.
+            </p>
+</div>
+<div class="grid-generic fragment" data-fragment-index="2" style="grid-template-columns:1fr 1fr;grid-auto-rows:1fr;gap:1vmin;align-items: center;">
+<div>
+<h4>Norman</h4>
+<img src="lib/img/norm-norman.jpg" width="100%"/>
+</div>
+<div>
+<h4>Norma</h4>
+<img src="lib/img/norm-norma.jpg" width="100%"/>
+</div>
+</div>
+</div>
+</div>
+</div>
+<aside class="notes">
+<p>Dickinson, apt name, committed 2 scientific crimes: biased selection, and averaging.</p>
+<p>The point is, the assumption that the average is the best descriptor of the data is not always true.</p>
+</aside>
+<!-- </section> -->
+</section>
+<section>
+<!-- Spread: The "Variation" Of Points Within -->
+<!-- <section> -->
+<div class="grid-wrapper">
+<div class="header">
+<h2>Central Variability:</h2>
+<h4>"Spread" or "Variation" of Data Points</h4>
+</div>
+<div class="content">
+<div class="grid-generic" style="grid-template-columns:1fr;grid-auto-rows:auto;gap:1vmin;">
+<div style="justify-items:center;">
+<svg viewbox="0 42 576 216" width="75%">
+<use xlink:href="lib/img/dotplot-distribution.svg#axes_1"></use>
+<use xlink:href="lib/img/dotplot-distribution.svg#axes_2"></use>
+<use xlink:href="lib/img/dotplot-distribution.svg#axes_3"></use>
+<use class="fragment" xlink:href="lib/img/dotplot-distribution.svg#axes_4"></use>
+</svg>
+</div>
+</div>
+</div>
+</div>
+<aside class="notes">
+<p>We've talked about the general shape, and the general </p>
+</aside>
+</section>
+<!-- Variance and Standard Deviation -->
+<section>
+<div class="grid-wrapper">
+<div class="header">
+<h2>Variance and Standard Deviation</h2>
+</div>
+<div class="content">
+<div class="grid-generic" style="grid-template-columns:1fr;grid-auto-rows:auto;gap:1vmin;justify-items: start;">
+<p class="framed border-pop left-justify">A common measure of data variability is the <span class="orange">variance</span>, which measures the <span class="danger">averaged</span> squared distance each data point is from the mean.</p>
+<div class="grid-generic" style="grid-template-columns:6fr 4fr;grid-auto-rows:auto;gap:1vmin;justify-items:start;justify-content: start;">
+<div class="big" style="justify-content: start;text-align: start;">
+<p>
+              $s^2 = \frac{\sum(x_{i}-\bar{x})^2}{n-1}$ <span class="info fragment" data-fragment-index="1">Variance</span>
+</p>
+<p>
+              $s^2 = \frac{(x_{1}-\bar{x})^2+(x_{2}-\bar{x})^2+...+(x_{n}-\bar{x})^2}{n-1}$
+            </p>
+<p>
+              $s^2 = \frac{\textrm{sum of observed squared distance from sample mean}}{\textrm{number of observations - 1}}$
+            </p>
+</div>
+<div style="justify-content: start;justify-items: start;text-align: start;">
+<p>
+<span class="warning">$s^2$</span> for a sample <span class="smaller">($n-1$ degrees of freedom)</span>
+</p>
+<p>
+<span class="warning">$\sigma^2$</span> for a population <span class="smaller">($n$ degrees of freedom)</span>
+</p>
+<p class="fragment" data-fragment-index="1">
+<span class="strong">For standard deviation, we use:</span><br>
+<span class="info">$s = \sqrt{s^2}$</span> and <span class="info">$\sigma = \sqrt{\sigma^2}$</span>.
+            </br></p>
+</div>
+<div class="sided border-info fragment" data-fragment-index="2" style="grid-column: 1/3;">
+<p>
+              The standard deviation puts the variance into the same units as the data,
+              providing a measure of how large the average standardized distance from the center is.
+            </p>
+<p class="small">
+<span class="em">Note:</span> The use of $n-1$ in calculating variance helps
+              to ensure that our estimate of the population variance is <span class="warning">unbiased</span> and accounts for the
+              extra uncertainty introduced by estimating the population mean from the sample itself.
+            </p>
+</div>
+</div>
+</div>
+</div>
+</div>
+<aside class="notes">
+<p>The larger the variance, the more spread out the data are. However, since variance is in squared units, we often use standard deviation to interpret variability in the original units of the data.</p>
+<p>Standard deviation measures the average distance from the mean, in the same units as the data. This makes it easier to understand how spread out the values are around the mean.</p>
+<p><strong>QUESTION:</strong> Can you think of an assumption or two we have to make if we report the standard deviation?</p>
+<ul>
+<li><strong>Bias Correction</strong>: Dividing by <i>n-1</i> corrects for the bias of underestimating the population variance when using the sample mean, making the sample variance an unbiased estimator.</li>
+<li><strong>Degrees of Freedom</strong>: Accounting for the loss of one degree of freedom (due to estimating the mean from the sample itself) requires dividing by <i>n-1</i> instead of <i>n</i>.</li>
+<li><strong>Increased Accuracy</strong>: This adjustment increases the accuracy of the variance estimate, reflecting the true variability in the population more accurately.</li>
+</ul>
+<p>But what is "bias"?</p>
+</aside>
+</section>
+<!-- Example: Standard Deviation -->
+<!-- Standard Deviation -->
+<section>
+<div class="grid-wrapper">
+<div class="header">
+<h2>Standard Deviation</h2>
+</div>
+<div class="content">
+<div class="grid-generic" style="grid-template-columns:1fr 1fr;grid-auto-rows:auto;gap:1vmin;">
+<p class="sided small" style="grid-column:1/3;">Let's consider 2 sets of data, both have a mean of 100</p>
+<div style="height:100%;">
+<!-- left -->
+<table style="border-collapse: collapse;">
+<thead>
+<th class="bg-muted">Numbers</th>
+<th class="bg-muted">Mean</th>
+<th class="bg-muted">SD</th>
+</thead>
+<tbody>
+<tr>
+<td>100, 100, 100, 100, 100</td>
+<td>100</td>
+<td>0</td>
+</tr>
+<tr>
+<td>90, 90, 100, 110, 110</td>
+<td>100</td>
+<td>10</td>
+</tr>
+</tbody>
+</table>
+</div>
+<div class="left-justify" style="height:100%;">
+<!-- right -->
+<p><span class="em u">
+              Set 1:</span> all values are equal to the mean, so there is no variability at all
+          </p>
+<p><span class="em u">
+              Set 2:</span> one value equals the mean and
+            other four values are about 10 points away from the mean. So the
+            <span class="danger">average distance away from the
+              mean</span> is about 10
+          </p>
+</div>
+<div class="small" style="grid-column: 1/3;;"> <!-- bottom -->
+<p class="u em fragment" data-fragment-index="1" style="margin-bottom: 0;">Example, procedure for Set 2:</p>
+<ol class="two-column-list fragment" data-fragment-index="1">
+<li>1. Calculate the sample mean: $\bar{x}=100$</li>
+<li>4. Sum result of step 3 divide by $(n-1)$: $s^2=\frac{400}{5-1}=\frac{400}{4}=100$</li>
+<li>2. Calculate the difference between each value and the mean:
+              [-10, -10, 0, 10, 10]</li>
+<li>5. Square root result in step 4: $s=\sqrt{100}=10$</li>
+<li>3. Square each difference in step 2: [100, 100, 0, 100, 100]</li>
+</ol>
+</div>
+</div>
+</div>
+</div>
+<aside class="notes">
+<p>
+      When we take the square root, we are only concerned with the positive square root,
+      but given the assumption of symmetry (normal distribution), we can think of it as 
+      plus or minus some variability.
+    </p>
+</aside>
+</section>
+<!-- Use SD With Caution -->
+<section>
+<div class="grid-wrapper">
+<div class="header">
+<h2>Use SD With Caution</h2>
+</div>
+<div class="content">
+<div class="grid-generic box-width" style="grid-template-columns:1fr 1.18fr;grid-auto-rows:auto;gap:1vmin;">
+<div style="grid-column:1/3;">
+<p class="sided border-danger">
+            Like the mean, the standard deviation does not cope well with skewed distributions.
+          </p>
+</div>
+<div style="height:100%;">
+<img class="framed" src="lib/img/sd-bad-use-cell-paper-title.png" width="100%"/>
+</div>
+<div style="height:100%;">
+<svg class="bordered" viewbox="0 0 199.92 129.601" width="100%">
+<use xlink:href="lib/img/sd-bad-use-cell-paper-fig.svg#figure"></use>
+<use class="fragment" xlink:href="lib/img/sd-bad-use-cell-paper-fig.svg#circle"></use>
+</svg>
+</div>
+</div>
+</div>
+</div>
+</section>
+<!-- Why Are We Squaring Things? -->
+<section>
+<div class="grid-wrapper">
+<div class="header">
+<h2>Why Are We Squaring Things?</h2>
+</div>
+<div class="content">
+<div class="grid-generic" style="grid-template-columns:1fr;grid-auto-rows:auto;gap:1vmin;">
+<div class="massive no-hang">
+        $$s^2 = \frac{\sum(\class{pop}{x_{i}}-\class{danger}{\bar{x}})^2}{n-1}$$
+      </div>
+<p class="left-justify fragment" data-fragment-index="0">
+        Variance is the weighted sum of the squared distances from <span class="pop">each data point</span> to the <span class="danger">model</span>.
+      </p>
+<div class="left-justify sided border-danger fragment" data-fragment-index="1">
+<p>
+          Squaring the distances ensures that the distances are <span class="em">always positive</span>.
+        </p>
+<p>
+          Squaring makes large deviations <span class="em">gigantic</span> and small deviations <span class="em">minuscule</span> and <span class="em danger">imposes greater weight to larger deviations</span>, which taking the square root doesn't fix.
+        </p>
+</div>
+</div>
+</div>
+</div>
+<aside class="notes">
+<p>Why the hell would we want to give more weight to large deviations and reduce weight to small deviations?</p>
+<p>We have to think about the shape of a Gaussian distribution.</p>
+</aside>
+</section>
+<!-- Normal Distribution and Squaring -->
+<section>
+<div class="grid-wrapper">
+<div class="header">
+<h2>The Normal Distribution</h2>
+</div>
+<div class="content">
+<div class="grid-generic" style="grid-template-columns:2fr 1.5fr; grid-auto-rows:auto; gap:1vmin;">
+<p class="quoted smaller bg-info-light" style="grid-column:1/3;">
+          Squaring the deviations from the mean gives us a natural way to model random variation - it leads directly to the normal distribution, which is fundamental to statistics.
+        </p>
+<!-- Left Column -->
+<div class="small" style="height:100%;">
+<p class="fragment" data-fragment-index="1">
+            This form assumes that errors or residuals are <span class="u-pop">normally distributed</span>, with the expected deviation (spread) <span class="info">$\sigma$</span>.
+          </p>
+<ul class="two-column-list fragment small no-hang" data-fragment-index="2">
+<li class="small">
+              The formula weights each value $x$ based on the <span class="danger">square of its distance from the mean</span> :
+            </li>
+<li>$$f(\class{warning}{x}; \class{info}{\mu}, \class{info}{\sigma}) = \frac{1}{\sigma\sqrt{2\pi}} e^{-\frac{1}{2}\frac{\class{danger}{\left(x - \mu\right)^2}}{\sigma^2}}$$</li>
+<li><span class="info">$\mu$</span>: Expected value of $X$</li>
+<li><span class="info">$\sigma$</span>: Expected deviation from $\mu$</li>
+<li><span class="warning">$x$</span>: Any value of the random variable</li>
+<li class="smaller">68% within 1$\sigma$, 95% within 1.96$\sigma$, 99% within 2.58$\sigma$</li>
+</ul>
+<div class="fragment sided border-info small" data-fragment-index="5">
+<p>
+<strong>Assumption:</strong> Using standard deviation implies that data <span class="u-em">deviates symmetrically and normally</span> around a central mean. Outliers can heavily influence this.
+            </p>
+</div>
+</div>
+<!-- Right Column -->
+<div style="height:100%;align-items:center;"> <!-- Right Column: Placeholder for Graphic -->
+<svg style="margin-top: 0; margin-bottom: 0;margin-left:auto;margin-right:auto;" viewbox="0 0 468 288" width="100%">
+<use class="fragment current-visible" data-autoslide="1000" data-fragment-index="3" xlink:href="lib/img/normal-distribution-standardized-distances.svg#PolyCollection_1"></use>
+<use class="fragment current-visible" data-autoslide="1000" data-fragment-index="3" xlink:href="lib/img/normal-distribution-standardized-distances.svg#PolyCollection_2"></use>
+<use class="fragment current-visible" data-autoslide="1000" data-fragment-index="4" xlink:href="lib/img/normal-distribution-standardized-distances.svg#PolyCollection_3"></use>
+<use class="fragment current-visible" data-autoslide="1000" data-fragment-index="4" xlink:href="lib/img/normal-distribution-standardized-distances.svg#PolyCollection_4"></use>
+<use class="fragment current-visible" data-fragment-index="5" xlink:href="lib/img/normal-distribution-standardized-distances.svg#PolyCollection_5"></use>
+<use class="fragment current-visible" data-fragment-index="5" xlink:href="lib/img/normal-distribution-standardized-distances.svg#PolyCollection_6"></use>
+<use class="fragment" data-autoslide="1000" data-fragment-index="3" xlink:href="lib/img/normal-distribution-standardized-distances.svg#matplotlib.axis_1"></use>
+<use class="fragment" data-autoslide="1000" data-fragment-index="3" xlink:href="lib/img/normal-distribution-standardized-distances.svg#patch_3"></use>
+<use class="fragment" data-autoslide="1000" data-fragment-index="3" xlink:href="lib/img/normal-distribution-standardized-distances.svg#line2d_8"></use>
+<use class="fragment" data-fragment-index="5" xlink:href="lib/img/normal-distribution-standardized-distances.svg#line2d_9"></use>
+<use class="fragment" data-fragment-index="5" xlink:href="lib/img/normal-distribution-standardized-distances.svg#line2d_10"></use>
+<use class="fragment" data-fragment-index="5" xlink:href="lib/img/normal-distribution-standardized-distances.svg#line2d_11"></use>
+<use class="fragment" data-fragment-index="5" xlink:href="lib/img/normal-distribution-standardized-distances.svg#line2d_12"></use>
+<use class="fragment" data-fragment-index="5" xlink:href="lib/img/normal-distribution-standardized-distances.svg#line2d_13"></use>
+<use class="fragment" data-fragment-index="5" xlink:href="lib/img/normal-distribution-standardized-distances.svg#line2d_14"></use>
+<use class="fragment" data-fragment-index="5" xlink:href="lib/img/normal-distribution-standardized-distances.svg#patch_4"></use>
+<use class="fragment" data-fragment-index="5" xlink:href="lib/img/normal-distribution-standardized-distances.svg#text_9"></use>
+<use class="fragment" data-fragment-index="5" xlink:href="lib/img/normal-distribution-standardized-distances.svg#patch_5"></use>
+<use class="fragment" data-fragment-index="5" xlink:href="lib/img/normal-distribution-standardized-distances.svg#text_10"></use>
+<use class="fragment" data-fragment-index="5" xlink:href="lib/img/normal-distribution-standardized-distances.svg#patch_6"></use>
+<use class="fragment" data-fragment-index="5" xlink:href="lib/img/normal-distribution-standardized-distances.svg#text_11"></use>
+</svg>
+</div>
+<!-- Footer Note -->
+<div class="full-width small fragment" data-fragment-index="6" style="grid-column:1/3;">
+<p class="sided border-success">
+            This curve illustrates why <span class="em">squaring</span> is used in definitions of variability: it naturally emerges from the shape of the normal distribution and assumptions of symmetric error.
+          </p>
+</div>
+</div>
+</div>
+</div>
+<aside class="notes">
+<p>Now we can tie the squaring behavior to the very definition of the normal distribution. It arises from the exponent: $(x - \mu)^2$.</p>
+<p>By squaring, we make the tails fall off faster and emphasize values close to the center. This is not just a math trick—it matches assumptions that nature tends to cluster around an expected outcome, with deviations increasingly rare.</p>
+<p>But is that always true? Let's compare this to a different measure: MAD.</p>
+</aside>
+</section>
+<!-- Let's Get MAD -->
+<section>
+<div class="grid-wrapper">
+<div class="header">
+<h2>Let's Get MAD</h2>
+</div>
+<div class="content">
+<div class="grid-generic" style="grid-template-columns:1fr;grid-auto-rows:auto;gap:1vmin;">
+<!-- Formula -->
+<div class="massive no-hang">
+          $$\text{MAD}(x) = \text{median}(|\class{pop}{x_{i}} - \class{info}{\text{median}(x)}|)$$
+        </div>
+<!-- Explanation -->
+<div class="left-justify sided border-danger fragment" data-fragment-index="1">
+<p>
+            The <strong>median absolute deviation</strong> is an alternative measure of spread that does not rely on squaring or symmetry.
+          </p>
+<p>
+            Instead of the mean, MAD uses the <span class="info">median</span> as the center and summarizes <span class="pop">typical deviations</span> by the median of absolute distances.
+          </p>
+</div>
+<!-- Robustness and comparison -->
+<div class="left-justify sided border-info fragment" data-fragment-index="2">
+<p>
+<i class="fa-solid fa-shield-halved"></i> <strong>Robustness:</strong> MAD is less sensitive to outliers or skewed data than standard deviation.
+          </p>
+<p class="fragment" data-fragment-index="3">
+<i class="fa-solid fa-triangle-exclamation"></i> Unlike standard deviation, MAD does <span class="u-danger">not assume</span> the data follow a normal distribution.
+          </p>
+<p class="fragment" data-fragment-index="4">
+            It is often used when the distribution is <span class="em">heavy-tailed</span>, skewed, or contaminated by outliers.
+          </p>
+</div>
+</div>
+</div>
+</div>
+<aside class="notes">
+<p>We're now stepping away from the assumption that the data is symmetric and well-behaved like the Gaussian curve.</p>
+<p>MAD gives us a measure of spread that is not distorted by extreme values, making it more trustworthy in messy real-world data.</p>
+<p>It answers a different question: "What is the typical distance from the middle value?" — without squaring, without averaging, and without assuming normality.</p>
+</aside>
+</section>
+<!-- Coefficient of Variation (CV) -->
+<section>
+<div class="grid-wrapper">
+<div class="header">
+<h2>Coefficient of Variation (CV)</h2>
+</div>
+<div class="content">
+<div class="grid-generic" style="grid-template-columns:1.5fr 1fr;grid-auto-rows:auto;gap:1vmin;">
+<div>
+<p>
+            Introduced by Karl Pearson to compare relative variability across datasets with different units or magnitudes, the CV is a scale-invariant measure of dispersion.
+          </p>
+<div class="smaller fragment" data-fragment-index="1">
+<p class="left-justify">
+              Mathematically, it is defined as:
+            </p>
+            $$
+            \text{CV} = \frac{\text{standard deviation}}{\text{mean}} \times 100\%
+            $$
+          </div>
+<div class="smaller fragment" data-fragment-index="2">
+<p class="left-justify">Interpretation:</p>
+<ul>
+<li>High CV → High relative variation compared to the mean</li>
+<li>Low CV → Low variation relative to the mean</li>
+<li><span class="danger">CV undefined or unstable when mean $\approx 0$</span></li>
+</ul>
+</div>
+<div class="smaller fragment" data-fragment-index="3">
+<p class="left-justify">Common Uses:</p>
+<ul>
+<li><span class="strong">Neuroscience</span>: Variability in spike counts (Fano Factor $\approx \text{CV}^2$ for Poisson-like spiking)</li>
+<li><span class="strong">Engineering</span>: Assessing consistency in material strength or manufacturing tolerance</li>
+<li><span class="strong">Finance</span>: Comparing volatility across assets or portfolios</li>
+</ul>
+</div>
+</div>
+<div class="fragment">
+<img src="lib/img/coefficient_of_variation.png" width="100%"/>
+<p class="left-justify danger">
+            The CV is <span class="s-quote">crude</span>, subject to the same problems as the mean, and should be used with caution.
+          </p>
+<p class="left-justify em smaller">
+<span class="strong">Note:</span> CV is dimensionless, but it is often reported as a percentage.
+          </p>
+</div>
+</div>
+</div>
+<aside class="notes">
+<p>
+        The CV tries to give a normalized sense of spread, but it relies entirely on the mean being a stable and meaningful central tendency.
+      </p>
+<p>
+        In neuroscience, a Fano Factor (variance over mean) of 1 often corresponds to Poisson firing. Squared CV is one way to interpret this from empirical data.
+      </p>
+<p>
+        Remind students: just because something is scale-invariant doesn't mean it's robust.
+      </p>
+</aside>
+</div>
+<!-- </section> -->
+</section>
+<section>
+<!-- MATLAB Demo -->
+<div class="grid-wrapper">
+<div class="header">
+<h2>MATLAB Demo</h2>
+<p>Central Tendency &amp; Variability</p>
+</div>
+<div class="content">
+<div class="grid-generic print-invisible" style="grid-template-columns:1fr 1fr 1fr;grid-auto-rows:auto;gap:2vmin;">
+<div class="left-justify smallest">
+<ul>
+<li><strong>Mean:</strong> Arithmetic average of the data.</li>
+<li><strong>Median:</strong> Middle value when sorted.</li>
+<li><strong>Mode:</strong> Most frequent value.</li>
+<li><strong>Variance:</strong> Average squared deviation from mean.</li>
+<li><strong>Standard Deviation:</strong> Square root of variance.</li>
+<li><strong>Median Absolute Deviation (MAD):</strong> Median of absolute deviations from median.</li>
+<li><strong>Mean Absolute Deviation (MeanAD):</strong> Mean of absolute deviations from mean.</li>
+<li><strong>Weighted Mean:</strong> Mean with weights for each value.</li>
+<li><strong>Coefficient of Variation (CV):</strong> Std. dev. divided by mean.</li>
+</ul>
+</div>
+<div class="space-h-sm small">
+<pre class="lang-matlab"><code data-trim="">
+% Example data
+collected_data = [4, 7, 6, 3, 9, 5, 8, 6, 7, 5];
+
+% Mean
+mu = mean(collected_data);
+
+% Median
+med = median(collected_data);
+
+% Mode
+mo = mode(collected_data);
+
+% Variance
+v = var(collected_data);
+
+% Standard deviation
+s = std(collected_data);</code></pre>
+</div>
+<div class="space-h-sm small">
+<pre class="lang-matlab"><code data-trim="">
+% Median absolute deviation
+mad_val = mad(collected_data, 1);
+
+% Mean absolute deviation
+meanad = mean(abs(collected_data - mu));
+
+% Weighted mean (example weights)
+weights = [1 2 1 1 1 1 1 1 1 1];
+wmean = sum(collected_data .* weights) / sum(weights);
+
+% Coefficient of variation
+cv = s / mu;</code></pre>
+</div>
+</div>
+</div>
+</div>
+</section>
+</div>
+<footer class="main-footer">
+<span>
+          Lecture 06
+        </span>
+<span style="text-align:center;">
+</span>
+<span style="text-align:right;">
+<a href="https:\\khrisgriffis.com" rel="noopener noreferrer" target="_blank">Khris Griffis ©2024</a>
+</span>
+</footer>
+</div>
+<script src="./src/reveal.js">
+</script>
+<script src="./src/plugin/notes/notes.js">
+</script>
+<script src="./src/plugin/highlight/highlight.js">
+</script>
+<script src="./src/plugin/math/math.js">
+</script>
+<script src="./src/plugin/reveal-splash/reveal-splash.js">
+</script>
+<script src="./src/plugin/vizzy-reveal/vizzy.js">
+</script>
+<script>
+      Reveal.initialize({
+              autoSlide: 0,
+              center: true,
+              controls: true,
+              controlsBackArrows: "faded",
+              controlsLayout: "bottom-right",
+              display: "block",
+              fragments: true,
+              fragmentInURL: true,
+              hash: true,
+              hideCursorTime: 5000,
+              keyboard: true,
+              mobileViewDistance: 3,
+              mouseWheel: false,
+              navigationMode: "linear",
+              overview: true,
+              pdfMaxPagesPerSlide: 1,
+              pdfSeparateFragments: false,
+              preloadIframes: null,
+              progress: false,
+              showNotes: false,
+              showSlideNumber: "print",
+              sortFragmentsOnSync: true,
+              touch: true,
+              transition: "fade",
+              transitionSpeed: "default",
+              viewDistance: 3,
+              backgroundTransition: "fade",
+              controlsTutorial: false,
+              embedded: false,
+              help: true,
+              hideInactiveCursor: true,
+              history: false,
+              loop: false,
+              previewLinks: false,
+              rtl: false,
+              shuffle: false,
+              slideNumber: false,
+              width: 1920,
+              height: 1080,
+              margin: 0.081,
+              minScale: 0.08,
+              maxScale: 1.67,
+              mathjax4: {
+                mathjax: "./src/plugin/mathjax/tex-chtml.js",
+                loader: {
+                  load: [
+                    "[tex]/html",
+                  ],
+                },
+                tex: {
+                  packages: {
+                    '[+]': [
+                      "html",
+                    ],
+                  },
+                  inlineMath: [
+                    ["$", "$"],
+                    ["\\(", "\\)"],
+                  ],
+                  displayMath: [
+                    ["$$", "$$"],
+                    ["\\[", "\\]"],
+                  ],
+                  processEscapes: true,
+                  processEnvironments: true,
+                  processRefs: true,
+                },
+                options: {
+                  skipHtmlTags: [
+                    "script",
+                    "noscript",
+                    "style",
+                    "textarea",
+                    "pre",
+                  ],
+                  enableMenu: true,
+                  menuOptions: {
+                    settings: {
+                      enrich: false,
+                      speech: false,
+                      braille: false,
+                      subtitles: false,
+                      inTabOrder: false,
+                      assistiveMml: false,
+                      showTex: true,
+                      semantics: true,
+                    },
+                    annotationTypes: {
+                      TeX: [
+                        "TeX",
+                        "LaTeX",
+                        "application/x-tex",
+                      ],
+                    },
+                  },
+                },
+                chtml: {
+                  scale: 0.8,
+                  minScale: 0.4,
+                },
+                Safe: {
+                  sizeMin: 0.4,
+                  sizeMax: 1.25,
+                },
+                output: {
+                  linebreaks: {
+                    inline: true,
+                    width: "100%",
+                    lineleading: 0.2,
+                    LinebreakVisitor: null,
+                  },
+                },
+              },
+              notes: {
+
+              },
+              highlight: {
+
+              },
+              vizzy: {
+                autoRunTransitions: true,
+                autoTransitionDelay: 100,
+                devMode: false,
+                onSlideChangedDelay: 0,
+              },
+              splash: {
+                splashImage: "lib/img/ME3040_splash.png",
+                text: "Welcome to ME3040!",
+                minimumDisplay: 2,
+              },
+            plugins: [RevealNotes, RevealHighlight, RevealMath.MathJax4, Splash, Vizzy]
+            });
+    </script>
+</body>
+</html>

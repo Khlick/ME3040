@@ -1,0 +1,982 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Correlation and Variance Vectors</title>
+  <script src="js/d3.v7.9.0.js"></script>
+  <style>
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+      margin: 0;
+      padding: 20px;
+      background: #f5f5f5;
+    }
+
+    .container {
+      max-width: 1200px;
+      margin: 0 auto;
+      background: white;
+      padding: 30px;
+      border-radius: 8px;
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+    }
+
+    h1 {
+      text-align: center;
+      color: #333;
+      margin-bottom: 10px;
+    }
+
+    .subtitle {
+      text-align: center;
+      color: #666;
+      margin-bottom: 30px;
+      font-size: 14px;
+    }
+
+    .viz-container {
+      display: flex;
+
+      justify-content: space-around;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 40px;
+      margin-bottom: 30px;
+    }
+
+    .plot {
+      flex: 1;
+      min-width: 300px;
+    }
+
+    svg {
+      display: block;
+      margin: 0 auto;
+    }
+
+    .axis line {
+      stroke: #ddd;
+    }
+
+    .axis path {
+      stroke: #ddd;
+    }
+
+    .axis text {
+      fill: #666;
+      font-size: 11px;
+    }
+
+    .dot {
+      fill: #2890E2;
+      opacity: 0.6;
+    }
+
+    .regression-line {
+      stroke: #666;
+      stroke-width: 2;
+      stroke-dasharray: 3, 3;
+      opacity: 0.8;
+    }
+
+    .variance-vector {
+      stroke-width: 3;
+      opacity: 0.9;
+    }
+
+    .x-variance {
+      stroke: #B000F6;
+      /* bright purple */
+    }
+
+    .y-variance {
+      stroke: #39FF14;
+      /* bright green */
+    }
+
+    .vector-label {
+      font-size: 14px;
+      font-weight: bold;
+    }
+
+    .arrowhead-x {
+      fill: #B000F6;
+    }
+
+    .arrowhead-y {
+      fill: #39FF14;
+    }
+
+    .controls {
+      max-width: 600px;
+      margin: 0 auto;
+      padding: 20px;
+      background: #f9f9f9;
+      border-radius: 8px;
+    }
+
+    .slider-container {
+      margin-bottom: 20px;
+    }
+
+    .slider-label {
+      display: flex;
+      justify-content: space-between;
+      margin-bottom: 8px;
+      font-size: 14px;
+      color: #333;
+    }
+
+    .correlation-value {
+      font-weight: bold;
+      color: #4A90E2;
+      font-size: 18px;
+    }
+
+    input[type="range"] {
+      width: 100%;
+      height: 8px;
+      border-radius: 5px;
+      background: linear-gradient(to right, #8B0000 0%, #fff 50%, #006400 100%);
+      outline: none;
+      -webkit-appearance: none;
+    }
+
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      background: white;
+      cursor: pointer;
+      border: 3px solid #4A90E2;
+      box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
+    }
+
+    input[type="range"]::-moz-range-thumb {
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      background: white;
+      cursor: pointer;
+      border: 3px solid #4A90E2;
+      box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
+    }
+
+     .info-box {
+       position: fixed;
+       bottom: 30px;
+       left: 50%;
+       transform: translateX(-50%);
+       max-width: 500px;
+       padding: 15px 20px;
+       background: #e8f4f8;
+       border-left: 4px solid #4A90E2;
+       border-radius: 4px;
+       box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+       opacity: 0;
+       pointer-events: none;
+       transition: opacity 0.3s ease;
+       z-index: 1000;
+     }
+
+     .info-box.visible {
+       opacity: 1;
+     }
+
+     .info-box p {
+       margin: 5px 0;
+       color: #333;
+       font-size: 13px;
+     }
+
+    .angle-display {
+      font-family: 'Courier New', monospace;
+      color: #666;
+    }
+
+    .toggle-container {
+      text-align: center;
+      margin-bottom: 20px;
+    }
+
+    .toggle-button {
+      padding: 10px 20px;
+      font-size: 14px;
+      font-weight: 600;
+      color: #fff;
+      background: #4A90E2;
+      border: none;
+      border-radius: 6px;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      box-shadow: 0 2px 5px rgba(0, 0, 0, 0.15);
+    }
+
+    .toggle-button:hover {
+      background: #357ABD;
+      box-shadow: 0 3px 8px rgba(0, 0, 0, 0.2);
+      transform: translateY(-1px);
+    }
+
+    .toggle-button:active {
+      transform: translateY(0);
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.2);
+    }
+
+    .toggle-button.active {
+      background: #E24A90;
+    }
+
+    .toggle-button.active:hover {
+      background: #C93D7D;
+    }
+
+    .mean-line {
+      stroke-width: 2;
+      stroke-dasharray: 4, 4;
+      opacity: 0.7;
+    }
+
+    .residual-line {
+      stroke-width: 1.5;
+      opacity: 0.5;
+    }
+
+    .dot.faded {
+      fill: #ccc;
+      opacity: 0.4;
+    }
+  </style>
+</head>
+
+<body>
+  <div class="container">
+    <div class="controls">
+      <div class="slider-container">
+        <div class="slider-label">
+          <span>Correlation Coefficient (r)</span>
+          <span class="correlation-value" id="correlation-display">0.00</span>
+        </div>
+        <input type="range" id="correlation-slider" min="-100" max="100" value="0" step="1">
+      </div>
+      
+      <div class="toggle-container">
+        <button id="residuals-toggle" class="toggle-button">Show Variance</button>
+      </div>
+
+      <div class="info-box">
+        <p><strong>Vector Angle:</strong> <span id="angle-display" class="angle-display">90°</span></p>
+        <p><strong>Interpretation:</strong></p>
+        <ul style="margin: 5px 0; padding-left: 20px; font-size: 13px;">
+          <li>When r = +1: Vectors are parallel (0°) — perfect positive correlation</li>
+          <li>When r = 0: Vectors are perpendicular (90°) — no correlation</li>
+          <li>When r = -1: Vectors are anti-parallel (180°) — perfect negative correlation</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="viz-container">
+      <div class="plot">
+        <svg id="scatter-plot"></svg>
+      </div>
+      <div class="plot">
+        <svg id="variance-plot"></svg>
+      </div>
+    </div>
+
+  </div>
+
+  <script>
+     // Configuration
+     const config = {
+       scatter: {
+         width: 500,
+         height: 500,
+         margin: { top: 20, right: 20, bottom: 40, left: 50 },
+         nPoints: 100
+       },
+       variance: {
+         width: 500,
+         height: 500,
+         margin: { top: 20, right: 20, bottom: 40, left: 50 },
+         vectorScale: 80
+       },
+       transition: {
+         duration: 600,
+         ease: d3.easeCubicInOut
+       }
+     };
+
+    // Initialize SVGs
+    const scatterSvg = d3.select("#scatter-plot")
+      .attr("width", config.scatter.width)
+      .attr("height", config.scatter.height);
+
+    const varianceSvg = d3.select("#variance-plot")
+      .attr("width", config.variance.width)
+      .attr("height", config.variance.height);
+
+    // Create scatter plot group
+    const scatterG = scatterSvg.append("g")
+      .attr("transform", `translate(${config.scatter.margin.left},${config.scatter.margin.top})`);
+
+    // Create variance plot group
+    const varianceG = varianceSvg.append("g")
+      .attr("transform", `translate(${config.variance.margin.left},${config.variance.margin.top})`);
+
+    // Scales for scatter plot
+    const scatterWidth = config.scatter.width - config.scatter.margin.left - config.scatter.margin.right;
+    const scatterHeight = config.scatter.height - config.scatter.margin.top - config.scatter.margin.bottom;
+
+    const xScale = d3.scaleLinear()
+      .domain([-3, 3])
+      .range([0, scatterWidth]);
+
+    const yScale = d3.scaleLinear()
+      .domain([-3, 3])
+      .range([scatterHeight, 0]);
+
+    // Scales for variance plot
+    const varianceWidth = config.variance.width - config.variance.margin.left - config.variance.margin.right;
+    const varianceHeight = config.variance.height - config.variance.margin.top - config.variance.margin.bottom;
+
+    const vxScale = d3.scaleLinear()
+      .domain([-2, 2])
+      .range([0, varianceWidth]);
+
+    const vyScale = d3.scaleLinear()
+      .domain([-2, 2])
+      .range([varianceHeight, 0]);
+
+    // Create axes for scatter plot
+    const xAxis = d3.axisBottom(xScale).ticks(6);
+    const yAxis = d3.axisLeft(yScale).ticks(6);
+
+    const xAxisG = scatterG.append("g")
+      .attr("class", "axis x-axis")
+      .attr("transform", `translate(0,${scatterHeight})`)
+      .call(xAxis);
+
+    const yAxisG = scatterG.append("g")
+      .attr("class", "axis y-axis")
+      .call(yAxis);
+
+    // Labels for scatter plot
+    scatterG.append("text")
+      .attr("x", scatterWidth / 2)
+      .attr("y", scatterHeight + 35)
+      .attr("text-anchor", "middle")
+      .style("font-size", "12px")
+      .style("fill", "#666")
+      .text("X Variable");
+
+    scatterG.append("text")
+      .attr("transform", "rotate(-90)")
+      .attr("x", -scatterHeight / 2)
+      .attr("y", -35)
+      .attr("text-anchor", "middle")
+      .style("font-size", "12px")
+      .style("fill", "#666")
+      .text("Y Variable");
+
+    scatterG.append("text")
+      .attr("x", scatterWidth / 2)
+      .attr("y", -5)
+      .attr("text-anchor", "middle")
+      .style("font-size", "14px")
+      .style("font-weight", "bold")
+      .style("fill", "#333")
+      .text("Scatter Plot");
+
+    // Create axes for variance plot
+    const vxAxis = d3.axisBottom(vxScale).ticks(4);
+    const vyAxis = d3.axisLeft(vyScale).ticks(4);
+
+    varianceG.append("g")
+      .attr("class", "axis x-axis")
+      .attr("transform", `translate(0,${varianceHeight / 2})`)
+      .call(vxAxis);
+
+    varianceG.append("g")
+      .attr("class", "axis y-axis")
+      .attr("transform", `translate(${varianceWidth / 2},0)`)
+      .call(vyAxis);
+
+    varianceG.append("text")
+      .attr("x", varianceWidth / 2)
+      .attr("y", -5)
+      .attr("text-anchor", "middle")
+      .style("font-size", "14px")
+      .style("font-weight", "bold")
+      .style("fill", "#333")
+      .text("Variance Vectors");
+
+    // Add arrowhead markers
+    const defs = varianceSvg.append("defs");
+
+    defs.append("marker")
+      .attr("id", "arrowhead-x")
+      .attr("markerWidth", 10)
+      .attr("markerHeight", 10)
+      .attr("refX", 9)
+      .attr("refY", 3)
+      .attr("orient", "auto")
+      .append("polygon")
+      .attr("class", "arrowhead-x")
+      .attr("points", "0 0, 10 3, 0 6");
+
+    defs.append("marker")
+      .attr("id", "arrowhead-y")
+      .attr("markerWidth", 10)
+      .attr("markerHeight", 10)
+      .attr("refX", 9)
+      .attr("refY", 3)
+      .attr("orient", "auto")
+      .append("polygon")
+      .attr("class", "arrowhead-y")
+      .attr("points", "0 0, 10 3, 0 6");
+
+    // Function to generate correlated data
+    function generateCorrelatedData(r, n = config.scatter.nPoints) {
+      const data = [];
+      const stdDev = 1;
+
+      for (let i = 0; i < n; i++) {
+        // Box-Muller transform for normal random variables
+        const u1 = Math.random();
+        const u2 = Math.random();
+        const z1 = Math.sqrt(-2 * Math.log(u1)) * Math.cos(2 * Math.PI * u2);
+        const z2 = Math.sqrt(-2 * Math.log(u1)) * Math.sin(2 * Math.PI * u2);
+
+        // Create correlated variables
+        const x = z1 * stdDev;
+        const y = r * z1 + Math.sqrt(1 - r * r) * z2;
+
+        data.push({ x, y });
+      }
+
+      // Sort by x to ensure smooth transitions
+      data.sort((a, b) => a.x - b.x);
+
+      // Assign IDs after sorting for consistent transitions
+      data.forEach((d, i) => d.id = i);
+
+      return data;
+    }
+
+    // Function to calculate regression line
+    function calculateRegressionLine(data) {
+      const n = data.length;
+      const sumX = data.reduce((sum, d) => sum + d.x, 0);
+      const sumY = data.reduce((sum, d) => sum + d.y, 0);
+      const sumXY = data.reduce((sum, d) => sum + d.x * d.y, 0);
+      const sumXX = data.reduce((sum, d) => sum + d.x * d.x, 0);
+
+      const slope = (n * sumXY - sumX * sumY) / (n * sumXX - sumX * sumX);
+      const intercept = (sumY - slope * sumX) / n;
+
+      // Generate line points for the current axis range
+      const [xMin, xMax] = xScale.domain();
+      const yMin = slope * xMin + intercept;
+      const yMax = slope * xMax + intercept;
+
+      return {
+        x1: xMin,
+        y1: yMin,
+        x2: xMax,
+        y2: yMax,
+        slope,
+        intercept
+      };
+    }
+
+    // Function to calculate variance vector endpoints
+    function getVarianceVectors(r) {
+      const vectorLength = 1.5; // Standard deviation units
+
+      // X variance vector always points right (along positive x-axis)
+      const xVector = {
+        x1: 0,
+        y1: 0,
+        x2: vectorLength,
+        y2: 0
+      };
+
+      // Y variance vector angle depends on correlation
+      // When r = 1: angle = 0° (parallel with X)
+      // When r = 0: angle = 90° (perpendicular)
+      // When r = -1: angle = 180° (anti-parallel)
+      // Relationship: angle = arccos(r)
+      const angle = Math.acos(r); // in radians
+
+      const yVector = {
+        x1: 0,
+        y1: 0,
+        x2: vectorLength * Math.cos(angle),
+        y2: vectorLength * Math.sin(angle)
+      };
+
+      return { xVector, yVector, angle };
+    }
+
+    // Initialize with r = 0
+    let currentCorrelation = 0;
+    let currentData = generateCorrelatedData(currentCorrelation);
+
+    // Draw regression line FIRST (so it appears below dots in z-order)
+    const regressionLine = scatterG.append("line")
+      .attr("class", "regression-line");
+
+    // Draw scatter plot AFTER regression line
+    scatterG.selectAll(".dot")
+      .data(currentData, d => d.id)
+      .join("circle")
+      .attr("class", "dot")
+      .attr("cx", d => xScale(d.x))
+      .attr("cy", d => yScale(d.y))
+      .attr("r", 4);
+
+    // Draw variance vectors
+    const { xVector, yVector, angle } = getVarianceVectors(currentCorrelation);
+
+    const centerX = varianceWidth / 2;
+    const centerY = varianceHeight / 2;
+
+    // X variance vector
+    const xVectorLine = varianceG.append("line")
+      .attr("class", "variance-vector x-variance")
+      .attr("x1", vxScale(xVector.x1))
+      .attr("y1", vyScale(xVector.y1))
+      .attr("x2", vxScale(xVector.x2))
+      .attr("y2", vyScale(xVector.y2))
+      .attr("marker-end", "url(#arrowhead-x)");
+
+    varianceG.append("text")
+      .attr("class", "vector-label")
+      .attr("id", "x-vector-label")
+      .attr("x", vxScale(xVector.x2) + 10)
+      .attr("y", vyScale(xVector.y2) + 5)
+      .style("fill", "#B000F6")
+      .text("σₓ");
+
+    // Y variance vector
+    const yVectorLine = varianceG.append("line")
+      .attr("class", "variance-vector y-variance")
+      .attr("x1", vxScale(yVector.x1))
+      .attr("y1", vyScale(yVector.y1))
+      .attr("x2", vxScale(yVector.x2))
+      .attr("y2", vyScale(yVector.y2))
+      .attr("marker-end", "url(#arrowhead-y)");
+
+    const yVectorLabel = varianceG.append("text")
+      .attr("class", "vector-label")
+      .attr("id", "y-vector-label")
+      .attr("x", vxScale(yVector.x2) + 10)
+      .attr("y", vyScale(yVector.y2) - 5)
+      .style("fill", "#39FF14")
+      .text("σᵧ");
+
+    // Add origin point
+    varianceG.append("circle")
+      .attr("cx", vxScale(0))
+      .attr("cy", vyScale(0))
+      .attr("r", 4)
+      .style("fill", "#333");
+
+    // Update function
+    function update(r) {
+      currentCorrelation = r;
+      currentData = generateCorrelatedData(r);
+
+      // Calculate data extents with padding
+      const xExtent = d3.extent(currentData, d => d.x);
+      const yExtent = d3.extent(currentData, d => d.y);
+
+      // Add 20% padding to extents
+      const xPadding = (xExtent[1] - xExtent[0]) * 0.2;
+      const yPadding = (yExtent[1] - yExtent[0]) * 0.2;
+
+      const xDomain = [xExtent[0] - xPadding, xExtent[1] + xPadding];
+      const yDomain = [yExtent[0] - yPadding, yExtent[1] + yPadding];
+
+      // Update scales (must be done before calculating regression line endpoints)
+      xScale.domain(xDomain);
+      yScale.domain(yDomain);
+
+      // Calculate regression line (after scale update)
+      const regression = calculateRegressionLine(currentData);
+
+      // Transition axes
+      xAxisG.transition()
+        .duration(config.transition.duration)
+        .ease(config.transition.ease)
+        .call(xAxis);
+
+      yAxisG.transition()
+        .duration(config.transition.duration)
+        .ease(config.transition.ease)
+        .call(yAxis);
+
+      // Update scatter plot with smooth transition
+      scatterG.selectAll(".dot")
+        .data(currentData, d => d.id)
+        .join(
+          enter => enter.append("circle")
+            .attr("class", "dot")
+            .attr("r", 4)
+            .attr("cx", d => xScale(d.x))
+            .attr("cy", d => yScale(d.y))
+            .style("opacity", 0)
+            .call(enter => enter.transition()
+              .duration(config.transition.duration / 2)
+              .style("opacity", 0.6)),
+          update => update
+            .call(update => update.transition()
+              .duration(config.transition.duration)
+              .ease(config.transition.ease)
+              .attr("cx", d => xScale(d.x))
+              .attr("cy", d => yScale(d.y))),
+          exit => exit
+            .call(exit => exit.transition()
+              .duration(config.transition.duration / 2)
+              .style("opacity", 0)
+              .remove())
+        );
+
+      // Update regression line
+      regressionLine
+        .transition()
+        .duration(config.transition.duration)
+        .ease(config.transition.ease)
+        .attr("x1", xScale(regression.x1))
+        .attr("y1", yScale(regression.y1))
+        .attr("x2", xScale(regression.x2))
+        .attr("y2", yScale(regression.y2));
+
+      // Update variance vectors
+      const { xVector, yVector, angle } = getVarianceVectors(r);
+
+      // X vector stays the same (always horizontal)
+      xVectorLine
+        .transition()
+        .duration(config.transition.duration)
+        .ease(config.transition.ease)
+        .attr("x2", vxScale(xVector.x2))
+        .attr("y2", vyScale(xVector.y2));
+
+      // Y vector rotates
+      yVectorLine
+        .transition()
+        .duration(config.transition.duration)
+        .ease(config.transition.ease)
+        .attr("x2", vxScale(yVector.x2))
+        .attr("y2", vyScale(yVector.y2));
+
+      // Update Y vector label position
+      const labelOffset = 15;
+      const labelX = vxScale(yVector.x2) + labelOffset * Math.cos(angle);
+      const labelY = vyScale(yVector.y2) - labelOffset * Math.sin(angle);
+
+      d3.select("#y-vector-label")
+        .transition()
+        .duration(config.transition.duration)
+        .ease(config.transition.ease)
+        .attr("x", labelX)
+        .attr("y", labelY);
+
+      // Update displays
+      d3.select("#correlation-display").text(r.toFixed(2));
+
+      const angleDegrees = (angle * 180 / Math.PI).toFixed(1);
+      d3.select("#angle-display").text(angleDegrees + "°");
+    }
+
+    // Residuals toggle state
+    let showingResiduals = false;
+
+    // Function to show residuals
+    function showResiduals() {
+      // Calculate means
+      const xMean = d3.mean(currentData, d => d.x);
+      const yMean = d3.mean(currentData, d => d.y);
+
+      // Draw residual lines for each point FIRST (below dots)
+      const residualData = currentData.map(d => ({
+        ...d,
+        xMean,
+        yMean
+      }));
+
+      // X residuals (vertical lines to xbar) - insert before dots
+      scatterG.selectAll(".x-residual")
+        .data(residualData, d => d.id)
+        .join(
+          enter => enter.insert("line", ".dot")
+            .attr("class", "residual-line x-variance x-residual")
+            .attr("x1", d => xScale(d.x))
+            .attr("y1", d => yScale(d.y))
+            .attr("x2", d => xScale(d.x))
+            .attr("y2", d => yScale(d.y))
+            .style("opacity", 0)
+            .call(enter => enter.transition()
+              .duration(400)
+              .attr("x2", d => xScale(xMean))
+              .style("opacity", 0.5))
+        );
+
+      // Y residuals (horizontal lines to ybar) - insert before dots
+      scatterG.selectAll(".y-residual")
+        .data(residualData, d => d.id)
+        .join(
+          enter => enter.insert("line", ".dot")
+            .attr("class", "residual-line y-variance y-residual")
+            .attr("x1", d => xScale(d.x))
+            .attr("y1", d => yScale(d.y))
+            .attr("x2", d => xScale(d.x))
+            .attr("y2", d => yScale(d.y))
+            .style("opacity", 0)
+            .call(enter => enter.transition()
+              .duration(400)
+              .attr("y2", d => yScale(yMean))
+              .style("opacity", 0.5))
+        );
+
+      // Draw mean lines (above residuals, below dots)
+      scatterG.insert("line", ".dot")
+        .attr("class", "mean-line x-variance")
+        .attr("x1", xScale(xMean))
+        .attr("y1", yScale(yScale.domain()[0]))
+        .attr("x2", xScale(xMean))
+        .attr("y2", yScale(yScale.domain()[1]))
+        .style("opacity", 0)
+        .transition()
+        .duration(400)
+        .style("opacity", 0.7);
+
+      scatterG.insert("line", ".dot")
+        .attr("class", "mean-line y-variance")
+        .attr("x1", xScale(xScale.domain()[0]))
+        .attr("y1", yScale(yMean))
+        .attr("x2", xScale(xScale.domain()[1]))
+        .attr("y2", yScale(yMean))
+        .style("opacity", 0)
+        .transition()
+        .duration(400)
+        .style("opacity", 0.7);
+
+      // Fade and shrink scatter points
+      scatterG.selectAll(".dot")
+        .transition()
+        .duration(400)
+        .attr("r", 3)
+        .attr("class", "dot faded");
+    }
+
+    // Function to hide residuals
+    function hideResiduals() {
+      // Remove mean lines
+      scatterG.selectAll(".mean-line")
+        .transition()
+        .duration(300)
+        .style("opacity", 0)
+        .remove();
+
+      // Remove residual lines
+      scatterG.selectAll(".x-residual")
+        .transition()
+        .duration(300)
+        .style("opacity", 0)
+        .remove();
+
+      scatterG.selectAll(".y-residual")
+        .transition()
+        .duration(300)
+        .style("opacity", 0)
+        .remove();
+
+      // Restore scatter points
+      scatterG.selectAll(".dot")
+        .transition()
+        .duration(400)
+        .attr("r", 4)
+        .attr("class", "dot");
+    }
+
+    // Toggle button interaction
+    d3.select("#residuals-toggle").on("click", function () {
+      showingResiduals = !showingResiduals;
+
+      if (showingResiduals) {
+        this.classList.add("active");
+        this.textContent = "Hide Variance";
+        showResiduals();
+      } else {
+        this.classList.remove("active");
+        this.textContent = "Show Variance";
+        hideResiduals();
+      }
+    });
+
+     // Tooltip hover functionality
+     let tooltipTimeout = null;
+     const slider = document.getElementById("correlation-slider");
+     const infoBox = document.querySelector(".info-box");
+
+     slider.addEventListener("mouseenter", function() {
+       // Set a 2-second delay before showing tooltip
+       tooltipTimeout = setTimeout(() => {
+         infoBox.classList.add("visible");
+       }, 2000);
+     });
+
+     slider.addEventListener("mouseleave", function() {
+       // Clear timeout if mouse leaves before 2 seconds
+       if (tooltipTimeout) {
+         clearTimeout(tooltipTimeout);
+         tooltipTimeout = null;
+       }
+       // Hide tooltip
+       infoBox.classList.remove("visible");
+     });
+
+     // Also hide tooltip when slider is being used
+     slider.addEventListener("mousedown", function() {
+       if (tooltipTimeout) {
+         clearTimeout(tooltipTimeout);
+         tooltipTimeout = null;
+       }
+       infoBox.classList.remove("visible");
+     });
+
+     // Slider interaction
+     d3.select("#correlation-slider").on("input", function () {
+       const r = +this.value / 100;
+
+       // If residuals are showing, hide them first
+       if (showingResiduals) {
+         hideResiduals();
+         showingResiduals = false;
+         d3.select("#residuals-toggle")
+           .classed("active", false)
+           .text("Show Variance");
+       }
+
+       update(r);
+     });
+
+     // Initialize
+     update(0);
+
+     // ========================================
+     // Public API for reveal.js integration
+     // ========================================
+     
+     /**
+      * Set correlation value programmatically
+      * @param {number} val - Correlation coefficient (-1 to 1)
+      * @param {boolean} keepResiduals - Optional: if true, update residuals instead of hiding them
+      */
+     window.set_r = function(val, keepResiduals = false) {
+       // Clamp value between -1 and 1
+       val = Math.max(-1, Math.min(1, val));
+       
+       // Update slider
+       document.getElementById("correlation-slider").value = val * 100;
+       
+       // Handle residuals
+       if (showingResiduals && !keepResiduals) {
+         // Hide residuals when correlation changes
+         hideResiduals();
+         showingResiduals = false;
+         document.getElementById("residuals-toggle").classList.remove("active");
+         document.getElementById("residuals-toggle").textContent = "Show Variance";
+       }
+       
+       // Update visualization
+       update(val);
+       
+       // If keepResiduals is true and residuals were showing, redraw them
+       if (keepResiduals && showingResiduals) {
+         // Wait for update to complete, then redraw residuals
+         setTimeout(() => {
+           showResiduals();
+         }, config.transition.duration + 50);
+       }
+     };
+
+     /**
+      * Toggle residuals display programmatically
+      * @param {boolean} override - Optional: true to show, false to hide, undefined to toggle
+      */
+     window.toggle_residuals = function(override) {
+       const button = document.getElementById("residuals-toggle");
+       
+       // Determine new state
+       const newState = override !== undefined ? override : !showingResiduals;
+       
+       // Only change if state is different
+       if (newState !== showingResiduals) {
+         showingResiduals = newState;
+         
+         if (showingResiduals) {
+           button.classList.add("active");
+           button.textContent = "Hide Variance";
+           showResiduals();
+         } else {
+           button.classList.remove("active");
+           button.textContent = "Show Variance";
+           hideResiduals();
+         }
+       }
+     };
+
+     /**
+      * Fragments array for reveal.js integration
+      * Each fragment can be activated/reversed during presentation
+      */
+     window._fragments = [
+       {
+         index: 0,
+         activate: () => window.toggle_residuals(true),
+         reverse: () => window.toggle_residuals(false)
+       },
+       {
+         index: 1,
+         activate: () => window.set_r(0.5),
+         reverse: () => window.set_r(0)
+       },
+       {
+         index: 2,
+         activate: () => window.set_r(1),
+         reverse: () => window.set_r(0.5)
+       },
+       {
+         index: 3,
+         activate: () => window.toggle_residuals(true),
+         reverse: () => window.toggle_residuals(false)
+       },
+       {
+         index: 4,
+         activate: () => window.set_r(-1),
+         reverse: () => window.set_r(1)
+       },
+       {
+         index: 5,
+         activate: () => window.toggle_residuals(true),
+         reverse: () => window.toggle_residuals(false)
+       },
+       {
+         index: 6,
+         activate: () => window.toggle_residuals(false),
+         reverse: () => window.toggle_residuals(true)
+       }
+     ];
+
+   </script>
+</body>
+
+</html>
