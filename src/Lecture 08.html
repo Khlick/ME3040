@@ -65,9 +65,6 @@
 </div>
 <div class="byline">
 <p class="byinfo">
-                Lecture 08
-              </p>
-<p class="byinfo">
                 CSULA: ME3040
               </p>
 </div>
@@ -104,12 +101,7 @@
 </div>
 <div class="border-bottom fragment" data-fragment-index="3">
 <p>
-<i class="target"></i> Construct and interpret confidence intervals from both theory and resampling approaches.
-        </p>
-</div>
-<div class="border-bottom fragment" data-fragment-index="4">
-<p>
-<i class="target"></i> Compare assumptions and performance of normal-theory vs. bootstrap intervals.
+<i class="target"></i> Construct and interpret confidence intervals
         </p>
 </div>
 <div></div>
@@ -1075,9 +1067,9 @@
 <p class="fragment small no-hang" data-fragment-index="0">$$\hat{p} = \frac{x}{n} = \frac{19}{28}\,\&amp;\, SE = \sqrt{\frac{\hat{p}(1 - \hat{p})}{n}}$$</p>
 <p class="small fragment" data-fragment-index="0">Where $\hat{p}$ is the sample <span class="info">expected</span> proportion, $x$ is the number of successes (heads), and $n$ is the total number of trials (coin flips).</p>
 <p class="fragment" data-fragment-index="1">For a 95% confidence interval, we use the z-value corresponding to 95% confidence, which is approximately 1.96:</p>
-<p class="fragment smaller no-hang" data-fragment-index="2">
+<p class="fragment small no-hang print-invisible" data-fragment-index="2">
             $$\begin{aligned}
-            CI &amp;= \hat{p} \pm z \cdot SE \\
+            CI &amp;= \hat{p} \pm z_{0.975} \cdot SE \\
                &amp;= \frac{19}{28} \pm 1.96 \cdot \sqrt{\frac{\frac{19}{28}(1 - \frac{19}{28})}{28}} \class{print-invisible}{\approx \frac{19}{28} \pm 0.173} \\
                &amp;\approx\class{print-invisible}{19 \pm \sim 5\, \text{Heads}} \\
                &amp;\therefore\class{print-invisible}{19\, \left(14, 24\right)\, \text{Heads}}
@@ -1087,7 +1079,7 @@
             This interval gives a plausible range for the true proportion of heads, with 95% confidence based on our sample of 28 flips.
           </p>
 </div>
-<div data-id="danim" style="align-items:center;"> <!-- Right Column: Placeholder for Graphic -->
+<div data-id="danim" style="align-items:center;"> <!-- Right Column -->
 <div class="small">
 <p class="smallest no-margin"><span class="u">Chance-model: Binomial Distribution</span>$$P(X = k) = \binom{n}{k} p^k (1-p)^{n-k}$$ for $k={1,\ldots,28}$:</p>
 </div>
@@ -1176,7 +1168,7 @@
 <span style="text-align:center;">
 </span>
 <span style="text-align:right;">
-<a href="https:\\khrisgriffis.com" rel="noopener noreferrer" target="_blank">Khris Griffis ©2024</a>
+<a href="https:\\khrisgriffis.com" rel="noopener noreferrer" target="_blank">Khris Griffis ©2026</a>
 </span>
 </footer>
 </div>

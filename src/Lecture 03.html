@@ -395,7 +395,7 @@
 <div class="left-justify no-hang small">
 <p class="small">
 <span class="em">Scenario:</span> You suspect a turbine in your power generation plant is faulty.
-            You decide to run a test that puts it under a reduced load that has an acceptable failure rate of 60%, 
+            You decide to run a test that puts it under a reduced load that has an acceptable <span class="danger">failure rate of 60%</span>, 
             and you record the failures.
           </p>
 <p class="small question fragment" data-fragment-index="0">
@@ -407,11 +407,10 @@
 <li>$(1-p)=0.6$ <span class="em danger">The probability of failure</span></li>
 </ul>
 <p class="small fragment" data-fragment-index="2">
-            Recall: $E[X] = \sum_{i=1} x_i \cdot P(X = x_i)$,<br/>
-            Thus, $E[X]=0\cdot(1-p)+1\cdot p$ <span class="fragment info" data-fragment-index="3">$=0.4$ expected success rate</span>
+            What is the long-run <span class="info">expected</span> success rate? <span class="fragment info" data-fragment-index="3">$0\cdot(1-p)+1\cdot p=\class{pop}{0.4}$</span>
 </p>
 <p class="fragment smaller" data-fragment-index="4">
-            If I conduct 10 trails, how many success and failures should I expect? <span class="fragment" data-fragment-index="5"><span class="info">4</span> &amp; <span class="danger">6</span></span>
+            If I conduct 10 trails, how many success and failures should I expect?<br/> <span class="fragment" data-fragment-index="5"><span class="info">$p\cdot 10 = 4$</span> &amp; <span class="danger">$(1-p)\cdot 10 = 6$</span></span>
 </p>
 <p class="fragment smaller" data-fragment-index="6">
             After 10 tests, what is the observed probability?
@@ -420,7 +419,7 @@
             After 500 tests, what is the observed probability?
           </p>
 <p class="fragment smaller" data-fragment-index="8">
-            And after 1000 tests, what is our long-run observed probability? <span class="info fragment" data-fragment-index="9">$\approx 14\%$ success</span>
+            And after 1000 tests, what is our long-run observed probability? <span class="warning fragment print-invisible" data-fragment-index="9">$\approx 13\%$ success</span>
 </p>
 </div>
 <vizzy data-src="lib/interactive/turbine-failure.html" style="min-height:600px;">
@@ -493,7 +492,7 @@
   }
 </style>
 <aside class="notes">
-<p>This is the term we give to the distribution of probabilities for a PMF or PDF</p>
+<p>Note: We have thus far discussed a single probability, and how we expect that outcome to to converge on a true probability, in the long run. Now, we will discuss the distribution of probabilities for a PMF or PDF</p>
 </aside>
 </section> <!-- End section title -->
 <!-- Probability Distributions -->
@@ -643,10 +642,7 @@
           </p>
 <p class="fragment em small" data-fragment-index="7">
             The <strong>Strong Law of Large Numbers</strong> guarantees that as the number of flips increases, the average of observed outcomes will converge to the expected value:
-            $$\lim_{n \to \infty} \frac{1}{n} \sum_{i=1}^n X_i = \mathbb{E}[X] = p$$
-          </p>
-<p class="fragment danger center-justify" data-fragment-index="8">
-            But how can we test if the coin is fair with only a limited number of flips?
+            $$\lim_{n \to \infty} \frac{1}{n} \sum_{i=1}^n X_i = \mathbb{E}[X] = p(X=X_i)$$
           </p>
 </div>
 <vizzy data-src="lib/interactive/coin-flip-short-run.html">
@@ -692,10 +688,14 @@
           },
           ]
         </vizzy>
+<p class="fragment danger center-justify" data-fragment-index="8" style="grid-column: 1/3;">
+          But how can we test if the coin is fair with only a limited number of flips?
+        </p>
 </div>
 </div>
 </div>
 <aside class="notes">
+<p>This is the example we just gave earlier about the success rate of a turbine.</p>
 <p>Make sure to flip back and forth for the first simulations</p>
 <p>We need to understand the assumptions we make when asking our question, or positing our hypothesis.</p>
 <p>There are two problems here:</p>
@@ -753,7 +753,7 @@
             <span class="info">n</span> trials is:
           </p>
 <div class="no-hang fragment" data-fragment-index="4">
-            $$P(X = k) = \binom{n}{k} p^k (1 - p)^{n - k}$$
+            $$P(X = k) = \binom{\class{info}{n}}{\class{pop}{k}} \class{danger}{p}^{\class{pop}{k}} (1 - \class{danger}{p})^{\class{info}{n} - \class{pop}{k}}$$
           </div>
 <p class="small fragment" data-fragment-index="5">
             This distribution is useful for modeling binary outcomes such as pass-fail testing, defect detection, and operational reliability.
@@ -762,6 +762,17 @@
 </div>
 </div>
 </div>
+<aside class="notes">
+<ul class="smallest">
+<li><b>Experiment as sets:</b> The total sample space for n trials is all sequences of S and F of length n.</li>
+<li><b>Event as a subset:</b> We're interested in the subset of sequences with exactly k successes.</li>
+<li><b>Break event into parts:</b> This subset is made of all possible ways to place k successes in n slots.</li>
+<li><b>Probability of one arrangement:</b> Each arrangement has probability $p^k (1-p)^{n-k}$ due to independence.</li>
+<li><b>Count arrangements:</b> There are $C(n, k)$ ways to pick which trials are successes.</li>
+<li><b>Combine:</b> So, $P(X = k) = C(n, k)\, p^k (1-p)^{n-k}$ summarizes the total probability.</li>
+<li><b>Intuition:</b> The binomial pmf counts all k-success sequences and multiplies by the chance of one.</li>
+</ul>
+</aside>
 </section>
 <!-- Discrete Example: Coin Flips -->
 <section data-auto-animate="">
@@ -805,8 +816,8 @@
 <div data-id="danim" style="height:100%;align-items:center;"> <!-- Right Column: Placeholder for Graphic -->
 <div class="small no-hang">
 <p class="u strong center-justify fragment" data-fragment-index="2">Model</p>
-<p class="smallest no-margin center-justify"><span class="fragment" data-fragment-index="2">{<span class="as-code tiny">HHHHHHHHHHHHHHHHHHHTTTTTTTTTT</span></span>
-<span class="fragment" data-fragment-index="3">, <span class="as-code tiny">HHHHHHHHHHHHHHHHHHTHTTTTTTTTT</span>,$\ldots$}</span></p>
+<p class="smallest no-margin center-justify"><span class="fragment" data-fragment-index="2">{<span class="as-code tiny">HTHTHHHHTHHHTHTHHHHTHTTTTTHH</span></span>
+<span class="fragment" data-fragment-index="3">, <span class="as-code tiny">HTHHHTHHTHHHTHHHTHHHTTTTHHHH</span>,$\ldots$}</span></p>
 <p class="smallest no-margin fragment" data-fragment-index="4"><span class="u">Binomial Probability Distribution:</span>$$P(X = k) = \binom{n}{k} p^k (1-p)^{n-k}$$ for $k={1,\ldots,28}$:</p>
 </div>
 <!-- <img src="lib/img/binomial-coinflip.svg" alt="coinflip" style="width:100%;margin-left:auto;margin-right:auto;"> -->
@@ -832,6 +843,8 @@
 </div>
 <aside class="notes">
 <div style="font-size:90%;">
+<p>The important thing to note is that we are letting p be the thing we are trying to test. So then we build a model of p given n trials, then we can compute the probability of any number of heads/successes in the experiment occurring. We see that for x = 19 (k) it has a probability of 0.0257.</p>
+<p>We then ask, given the model of p=0.5, how often do we see 19 or more heads in 28 flips? We see that it happens about 4.4% of the time.</p>
 <p>
         Your CEO is suspicious of a quarter he uses to make decisions for the company, he thinks it's unfair. 
         He says, 'in the last 28 flips, I the landed heads up way too often, and now everyone has paid time off, 10% pay increase, and 4 day work weeks!'
@@ -1306,6 +1319,140 @@
 </aside>
 <!-- </section> -->
 </section>
+<section data-background-image="lib/img/micesci_4.png" id="section-title-4">
+<div class="grid-wrapper">
+<div class="section-title-content" id="section-content-4">
+<div class="section-number">
+<span class="large-number">
+                  4
+                </span>
+</div>
+<div class="headlines">
+<h2 class="r-fit-text">
+                  Discrete Probability
+                </h2>
+<h3>
+                  Wrap Up
+                </h3>
+</div>
+</div>
+</div>
+<style>
+  #section-content-4.section-title-content {
+    background-color: rgba(240, 240, 240, 0.6) !important;
+    border-radius: 2rem !important;
+    box-shadow: 0 0 2rem 2rem rgba(240, 240, 240, 0.6) !important;
+  }
+</style>
+<aside class="notes">
+<p>Section Notes</p>
+</aside>
+</section> <!-- End section title -->
+<!-- Discrete Probability Wrap Up - Slide 1 -->
+<section>
+<div class="grid-wrapper">
+<div class="header">
+<h2>Discrete Probability (Key Concepts)</h2>
+</div>
+<div class="content">
+<div class="grid-generic full-width left-justify small" style="
+          grid-template-columns: 2.5fr 7.5fr;
+          grid-auto-rows: auto;
+          row-gap: 1vmin;
+          column-gap: 0;
+        ">
+<div class="small border-bottom fragment" data-fragment-index="1" style="height: 100%; align-items: center">
+<p>
+<i class="fa-solid fa-file-contract"></i> Random Variable (\(X\))
+          </p>
+</div>
+<div class="small border-bottom fragment" data-fragment-index="1" style="height: 100%; align-items: center">
+<p>
+            A function that maps outcomes from a sample space \(\Omega\) to real numbers: \(X: \Omega \rightarrow \mathbb{R}\). Discrete random variables take on distinct, countable values (e.g., number of defects, count of successes).
+          </p>
+</div>
+<div class="small border-bottom fragment" data-fragment-index="2" style="height: 100%; align-items: center">
+<p>
+<i class="fa-solid fa-file-contract"></i> Probability Mass Function (PMF)
+          </p>
+</div>
+<div class="small border-bottom fragment" data-fragment-index="2" style="height: 100%; align-items: center">
+<p>
+            A function \(p(x_i) = P(X = x_i)\) that assigns a probability to each possible outcome of a discrete random variable. The PMF must satisfy: \(\sum_i p(x_i) = 1\) and \(p(x_i) \geq 0\) for all \(i\).
+          </p>
+</div>
+<div class="small border-bottom fragment" data-fragment-index="3" style="height: 100%; align-items: center">
+<p>
+<i class="fa-solid fa-file-contract"></i> Expectation (\(\mathbb{E}[X]\))
+          </p>
+</div>
+<div class="small border-bottom fragment" data-fragment-index="3" style="height: 100%; align-items: center">
+<p>
+            The weighted average of all possible outcomes: \(\mathbb{E}[X] = \sum x_i \cdot p(x_i)\). It represents the long-run average value or the "center of mass" of the probability distribution.
+          </p>
+</div>
+<div class="small border-bottom fragment" data-fragment-index="4" style="height: 100%; align-items: center">
+<p>
+<i class="fa-solid fa-file-contract"></i> Variance (\(\text{Var}(X)\))
+          </p>
+</div>
+<div class="small border-bottom fragment" data-fragment-index="4" style="height: 100%; align-items: center">
+<p>
+            A measure of spread around the expected value: \(\text{Var}(X) = \sum (x_i - \mathbb{E}[X])^2 \cdot p(x_i)\). Higher variance indicates outcomes tend to be further from the mean.
+          </p>
+</div>
+</div>
+</div>
+</div>
+</section>
+<!-- Discrete Probability Wrap Up - Slide 2 -->
+<section>
+<div class="grid-wrapper">
+<div class="header">
+<h2>Discrete Distributions &amp; Cumulative Probability</h2>
+</div>
+<div class="content">
+<div class="grid-generic full-width left-justify small" style="
+          grid-template-columns: 2.5fr 7.5fr;
+          grid-auto-rows: auto;
+          row-gap: 1vmin;
+          column-gap: 0;
+        ">
+<div class="small border-bottom fragment" data-fragment-index="5" style="height: 100%; align-items: center">
+<p>
+<i class="fa-solid fa-file-contract"></i> Binomial Distribution
+          </p>
+</div>
+<div class="small border-bottom fragment" data-fragment-index="5" style="height: 100%; align-items: center">
+<p>
+            Models the number of successes \(k\) in \(n\) independent trials, each with probability of success \(p\): \(P(X = k) = \binom{n}{k} p^k (1-p)^{n-k}\). Mean: \(\mathbb{E}[X] = np\), Variance: \(\text{Var}(X) = np(1-p)\).
+          </p>
+</div>
+<div class="small border-bottom fragment" data-fragment-index="6" style="height: 100%; align-items: center">
+<p>
+<i class="fa-solid fa-file-contract"></i> Poisson Distribution
+          </p>
+</div>
+<div class="small border-bottom fragment" data-fragment-index="6" style="height: 100%; align-items: center">
+<p>
+            Models the number of events \(k\) occurring in a fixed interval at average rate \(\lambda\): \(P(X = k) = \frac{\lambda^k e^{-\lambda}}{k!}\). Mean and variance are both equal to \(\lambda\): \(\mathbb{E}[X] = \text{Var}(X) = \lambda\).
+          </p>
+</div>
+<div class="small border-bottom fragment" data-fragment-index="7" style="height: 100%; align-items: center">
+<p>
+<i class="fa-solid fa-file-contract"></i> Cumulative Probability
+          </p>
+</div>
+<div class="small border-bottom fragment" data-fragment-index="7" style="height: 100%; align-items: center">
+<p>
+            The probability of observing a value at least as extreme as an observed outcome. For discrete distributions: \(P(X \geq k) = \sum_{x=k}^{\infty} p(x)\). Used to assess how surprising an observed result is under a given model.
+          </p>
+</div>
+</div>
+</div>
+</div>
+<!-- </section> -->
+</section>
 </div>
 <footer class="main-footer">
 <span>
@@ -1314,7 +1461,7 @@
 <span style="text-align:center;">
 </span>
 <span style="text-align:right;">
-<a href="https:\\khrisgriffis.com" rel="noopener noreferrer" target="_blank">Khris Griffis ©2025</a>
+<a href="https:\\khrisgriffis.com" rel="noopener noreferrer" target="_blank">Khris Griffis ©2026</a>
 </span>
 </footer>
 </div>

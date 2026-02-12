@@ -273,7 +273,7 @@
 <p>Central Tendency &amp; Variability</p>
 </div>
 <div class="content">
-<div class="grid-generic print-invisible" style="grid-template-columns:1fr 1fr 1fr;grid-auto-rows:auto;gap:2vmin;">
+<div class="grid-generic" style="grid-template-columns:1fr 1fr 1fr;grid-auto-rows:auto;gap:2vmin;">
 <div class="left-justify smallest">
 <ul>
 <li><strong>Mean:</strong> Arithmetic average of the data.</li>
@@ -290,7 +290,8 @@
 <div class="space-h-sm small">
 <pre class="lang-matlab"><code data-trim="">
 % Example data
-collected_data = [4, 7, 6, 3, 9, 5, 8, 6, 7, 5];
+collected_data = [4, 7, 6, 3, 9, ...
+    5, 8, 6, 7, 5];
 
 % Mean
 mu = mean(collected_data);
@@ -499,8 +500,8 @@ cv = s / mu;</code></pre>
 <p class="u">MATLAB Code</p>
 <pre class="lang-matlab"><code data-trim="">
 data = [-0.977, -0.151, -0.103, 0.4, 0.411, 0.95, 0.979, 1.764, 1.868, 2.241];
-Q1 = quantile(data, 0.25, 'method', 8);
-Q3 = quantile(data, 0.75, 'method', 8);
+Q1 = quantile(data, 0.25);
+Q3 = quantile(data, 0.75);
 IQR = Q3 - Q1;
 outliers = data(data &lt; Q1 - 1.5 * IQR | data &gt; Q3 + 1.5 * IQR);
 disp(outliers);
@@ -738,7 +739,7 @@ disp(outliers);
 <span style="text-align:center;">
 </span>
 <span style="text-align:right;">
-<a href="https:\\khrisgriffis.com" rel="noopener noreferrer" target="_blank">Khris Griffis ©2024</a>
+<a href="https:\\khrisgriffis.com" rel="noopener noreferrer" target="_blank">Khris Griffis ©2026</a>
 </span>
 </footer>
 </div>

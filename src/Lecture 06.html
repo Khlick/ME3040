@@ -540,48 +540,6 @@
 </div>
 </div>
 </div>
-</section>
-<!-- MATLAB Demo -->
-<section>
-<div class="grid-wrapper">
-<div class="header">
-<h2>MATLAB Demo</h2>
-</div>
-<div class="content">
-<div class="grid-generic print-invisible" style="grid-template-columns:2fr 1.25fr;grid-auto-rows:auto;gap:2vmin;">
-<div class="left-justify small">
-<ol>
-<li>
-<strong>Create a new folder:</strong> On your Desktop, make a new folder named <code>ME3040</code>.
-          </li>
-<li>
-<strong>Open MATLAB</strong> and set your current directory to this new <code>ME3040</code> folder.
-          </li>
-<li>
-<strong>Create a new script:</strong> In MATLAB, make a new script. Name it <code>YOURNAME_L06_visualizations.m</code>.<br/>
-<span class="small">For future lectures, use the format: <code>NAME_L##_topic.m</code> (e.g., <code>Smith_L07_regression.m</code>).</span>
-</li>
-<li>
-<strong>Open your script</strong> and add a publish-friendly header as shown.
-          </li>
-</ol>
-</div>
-<div>
-<div class="space-h-sm small">
-<pre class="lang-matlab"><code data-trim="">
-%% ME3040 • Data Visualization
-% And Descriptive Statistics
-%%% Lecture 6
-% Khris Griffis, PhD
-%
-% _Date: September 10, 2025_
-%
-          </code></pre>
-</div>
-</div>
-</div>
-</div>
-</div>
 <!-- </section> -->
 </section>
 <section data-background-image="lib/img/bg_ps200_05.webp" id="section-title-2">
@@ -1378,67 +1336,6 @@
 </div>
 <!-- </section> -->
 </section>
-<section>
-<!-- MATLAB Demo -->
-<div class="grid-wrapper">
-<div class="header">
-<h2>MATLAB Demo</h2>
-<p>Central Tendency &amp; Variability</p>
-</div>
-<div class="content">
-<div class="grid-generic print-invisible" style="grid-template-columns:1fr 1fr 1fr;grid-auto-rows:auto;gap:2vmin;">
-<div class="left-justify smallest">
-<ul>
-<li><strong>Mean:</strong> Arithmetic average of the data.</li>
-<li><strong>Median:</strong> Middle value when sorted.</li>
-<li><strong>Mode:</strong> Most frequent value.</li>
-<li><strong>Variance:</strong> Average squared deviation from mean.</li>
-<li><strong>Standard Deviation:</strong> Square root of variance.</li>
-<li><strong>Median Absolute Deviation (MAD):</strong> Median of absolute deviations from median.</li>
-<li><strong>Mean Absolute Deviation (MeanAD):</strong> Mean of absolute deviations from mean.</li>
-<li><strong>Weighted Mean:</strong> Mean with weights for each value.</li>
-<li><strong>Coefficient of Variation (CV):</strong> Std. dev. divided by mean.</li>
-</ul>
-</div>
-<div class="space-h-sm small">
-<pre class="lang-matlab"><code data-trim="">
-% Example data
-collected_data = [4, 7, 6, 3, 9, 5, 8, 6, 7, 5];
-
-% Mean
-mu = mean(collected_data);
-
-% Median
-med = median(collected_data);
-
-% Mode
-mo = mode(collected_data);
-
-% Variance
-v = var(collected_data);
-
-% Standard deviation
-s = std(collected_data);</code></pre>
-</div>
-<div class="space-h-sm small">
-<pre class="lang-matlab"><code data-trim="">
-% Median absolute deviation
-mad_val = mad(collected_data, 1);
-
-% Mean absolute deviation
-meanad = mean(abs(collected_data - mu));
-
-% Weighted mean (example weights)
-weights = [1 2 1 1 1 1 1 1 1 1];
-wmean = sum(collected_data .* weights) / sum(weights);
-
-% Coefficient of variation
-cv = s / mu;</code></pre>
-</div>
-</div>
-</div>
-</div>
-</section>
 </div>
 <footer class="main-footer">
 <span>
@@ -1447,7 +1344,7 @@ cv = s / mu;</code></pre>
 <span style="text-align:center;">
 </span>
 <span style="text-align:right;">
-<a href="https:\\khrisgriffis.com" rel="noopener noreferrer" target="_blank">Khris Griffis ©2024</a>
+<a href="https:\\khrisgriffis.com" rel="noopener noreferrer" target="_blank">Khris Griffis ©2026</a>
 </span>
 </footer>
 </div>
