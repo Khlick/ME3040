@@ -2377,6 +2377,18 @@ i.scale::before {
   -webkit-font-smoothing: antialiased;
   font-size: 75%;
 }
+i.open-book::before {
+  content: "📖";
+  font-family: "Noto Color Emoji", "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji", "Android Emoji", "EmojiSymbols", sans-serif !important;
+  speak: none;
+  font-style: normal;
+  font-weight: normal;
+  font-variant: normal;
+  text-transform: none;
+  line-height: 1;
+  -webkit-font-smoothing: antialiased;
+  font-size: 75%;
+}
 
 /**
  * Usage:
@@ -3412,6 +3424,21 @@ li.emoji-scale {
 }
 li.emoji-scale::before {
   content: "⚖️";
+  position: absolute;
+  left: 0;
+  top: 0;
+  font-family: "Noto Color Emoji", "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji", "Android Emoji", "EmojiSymbols", sans-serif !important;
+  font-style: normal;
+  font-size: 80%;
+}
+
+li.emoji-open-book {
+  list-style-type: none;
+  position: relative;
+  padding-left: 1.025em;
+}
+li.emoji-open-book::before {
+  content: "📖";
   position: absolute;
   left: 0;
   top: 0;
