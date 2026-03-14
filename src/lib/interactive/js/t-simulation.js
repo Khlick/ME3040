@@ -9,14 +9,14 @@
 const radius = 10; // radius for simulation
 const w_0 = 960;
 const h_0_d = 250;
+const centroidYOffset = 20; // pixels to shift point centroid downward
 const h_0_h = 180;
 
 // histogram
 const nBins = 25;
 
-// initialize variables
-let data;
-let histData = [];
+// initialize variables (data and histData exposed globally via window)
+window.histData = window.histData ?? [];
 let isGathered = false;
 let hoveredNode = null;
 
@@ -89,7 +89,7 @@ function getColorScale(d, scl, pd, gm) {
  * INITIALIZE DATA
  */
 
-data = generateData();
+window.data = generateData();
 
 
 /**
@@ -105,7 +105,7 @@ const forceXScaleGroup = d3.scaleOrdinal()
   .range([0, -dots.width / 4, dots.width / 4, -dots.width / 2.5, dots.width / 2.5])
   .domain(d3.range(5))
 
-const simulation = d3.forceSimulation(data)
+const simulation = d3.forceSimulation(window.data)
   .force("xGroup", d3.forceX().x(d => forceXScaleGroup(d.group)))
   .force("yGroup", d3.forceY().y(d => d.group > 2 ? 0 : -dots.height/4))
   .force("charge", d3.forceManyBody().strength(-1.5 * radius))
@@ -114,8 +114,8 @@ const simulation = d3.forceSimulation(data)
 function ticked() {
   dots.ctx.clearRect(0, 0, dots.width, dots.height);
   dots.ctx.save();
-  dots.ctx.translate(dots.width / 2, dots.height / 2);
-  data.forEach(drawNode);
+  dots.ctx.translate(dots.width / 2, dots.height / 2 + centroidYOffset);
+  window.data.forEach(drawNode);
   dots.ctx.restore();
 }
 
@@ -149,29 +149,29 @@ function updateSimulation(nodes) {
 
 function gatherGroups() {
   if (isGathered) return;
-  data.forEach(d => {
+  window.data.forEach(d => {
     if (d.group > 2) { return }
     d.group = 0
   });
   isGathered = true;
-  updateSimulation(data);
+  updateSimulation(window.data);
 }
 
 function splitGroups() {
   if (!isGathered) return;
-  data.forEach(d => {
+  window.data.forEach(d => {
     if (d.group > 2) { return }
     d.group = d["type"] === "A" ? 1 : 2
   });
   isGathered = false;
-  updateSimulation(data);
+  updateSimulation(window.data);
 }
 
 
 // listen for resize and restart simulation
 window.addEventListener("resize", () => {
   dots.updateCanvasDimensions();
-  updateSimulation(data);
+  updateSimulation(window.data);
 });
 
 let tooltip = null; // Tooltip element
@@ -193,11 +193,11 @@ function handleMouseMove(e) {
   
   // Convert to simulation coordinates
   const x = mouseX - dots.width / 2;
-  const y = mouseY - dots.height / 2;
+  const y = mouseY - dots.height / 2 - centroidYOffset;
   
   // Find if we're hovering over a node
   let foundNode = null;
-  for (let d of data) {
+  for (let d of window.data) {
     const dx = x - d.x;
     const dy = y - d.y;
     const r = d.radius || radius;
@@ -336,7 +336,7 @@ function updateHistogram() {
   const minRange = Math.max(4, Math.abs(actualDiff) * 2);
   
   // Calculate extent, ensuring it's at least as wide as minRange
-  let extent = histData.length ? d3.extent(histData) : [-minRange/2, minRange/2];
+  let extent = window.histData.length ? d3.extent(window.histData) : [-minRange/2, minRange/2];
   extent = [
     Math.min(extent[0], -minRange/2, -Math.abs(actualDiff)),
     Math.max(extent[1], minRange/2, Math.abs(actualDiff))
@@ -348,7 +348,7 @@ function updateHistogram() {
   const h = d3.histogram()
     .domain(xHistScale.domain())
     .thresholds(xHistScale.ticks(nBins));
-  const bins = h(histData);
+  const bins = h(window.histData);
   
   // update yscale
   yHistScale.domain([0, d3.max(bins, d => d.length)]);
@@ -413,7 +413,7 @@ const getRandom = (arr, n, replace=true) => {
 }
 function bootstrap(n) {
   // random sample from data nodes with group <= 2 
-  data = data.filter(d => d.group <= 2);
+  window.data = window.data.filter(d => d.group <= 2);
   const NA = parseInt(document.getElementById('NA').value, 10);
   const NB = parseInt(document.getElementById('NB').value, 10);
   const meanA = parseFloat(document.getElementById('barA').value);  
@@ -424,8 +424,8 @@ function bootstrap(n) {
   // Calculate all bootstrap samples upfront
   const allBootstraps = [];
   for (let i = 0; i < n; i++) {
-    const sampA = getRandom(data, NA, true);
-    const sampB = getRandom(data, NB, true);
+    const sampA = getRandom(window.data, NA, true);
+    const sampB = getRandom(window.data, NB, true);
     allBootstraps.push({
       A: sampA,
       B: sampB,
@@ -455,15 +455,15 @@ function bootstrap(n) {
       const tempA = bootstrap.A.map(d => ({...d, group: 3}));
       const tempB = bootstrap.B.map(d => ({...d, group: 4}));
       
-      data = [...data.filter(d => d.group <= 2), ...tempA, ...tempB];
-      updateSimulation(data);
+      window.data = [...window.data.filter(d => d.group <= 2), ...tempA, ...tempB];
+      updateSimulation(window.data);
 
       // Wait for points to spread out briefly
       await new Promise(resolve => setTimeout(resolve, 200));
 
       // Remove the temporary points
-      data = data.filter(d => d.group <= 2);
-      updateSimulation(data);
+      window.data = window.data.filter(d => d.group <= 2);
+      updateSimulation(window.data);
     }
 
     // For the last animation, do the full sequence
@@ -474,13 +474,13 @@ function bootstrap(n) {
     // Add sampled points with new groups
     gA.forEach(d => {
       d.group = 3;
-      data.push(d);
+      window.data.push(d);
     });
     gB.forEach(d => {
       d.group = 4;
-      data.push(d);
+      window.data.push(d);
     });
-    updateSimulation(data);
+    updateSimulation(window.data);
 
     // Wait for points to spread out
     await new Promise(resolve => setTimeout(resolve, 500));
@@ -534,12 +534,12 @@ function bootstrap(n) {
 
         if (progress === 1) {
           // Replace sample points with mean points
-          data = [...data.filter(d => d.group <= 2), meanPointA, meanPointB];
+          window.data = [...window.data.filter(d => d.group <= 2), meanPointA, meanPointB];
           meanPointA.x = meanAX;
           meanPointA.y = meanAY;
           meanPointB.x = meanBX;
           meanPointB.y = meanBY;
-          updateSimulation(data);
+          updateSimulation(window.data);
           resolve();
         } else {
           ticked();
@@ -575,8 +575,8 @@ function bootstrap(n) {
 
         if (progress === 1) {
           // Remove mean points and update display
-          data = data.filter(d => d.group <= 2);
-          updateSimulation(data);
+          window.data = window.data.filter(d => d.group <= 2);
+          updateSimulation(window.data);
           resolve();
         } else {
           ticked();
@@ -587,12 +587,12 @@ function bootstrap(n) {
     });
 
     // Add all bootstrap differences to histogram
-    histData.push(...allBootstraps.map(b => b.meanB - b.meanA));
+    window.histData.push(...allBootstraps.map(b => b.meanB - b.meanA));
 
     // Update display elements
-    document.getElementById("bootcount").innerHTML = histData.length;
+    document.getElementById("bootcount").innerHTML = window.histData.length;
     document.getElementById("pvalue").innerHTML = 
-      (d3.sum(histData.map(d => (d >= Math.abs(difAB)) | (d <= -Math.abs(difAB)))) / histData.length).toFixed(3);
+      (d3.sum(window.histData.map(d => (d >= Math.abs(difAB)) | (d <= -Math.abs(difAB)))) / window.histData.length).toFixed(3);
     updateHistogram();
     updateHistInfo();
     resolve();
@@ -650,9 +650,9 @@ window.setSigmaB2 = setSigmaB2;
 function resetAll() {
   isGathered = false;
   splitGroups();
-  histData = [];
-  data = generateData();
-  updateSimulation(data);
+  window.histData = [];
+  window.data = generateData();
+  updateSimulation(window.data);
   updateHistInfo();
   updateHistogram();
   document.getElementById("bootcount").innerHTML = "0";

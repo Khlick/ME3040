@@ -138,166 +138,154 @@
 <section>
 <div class="grid-wrapper">
 <div class="header">
-<h2>Describing The Statistic</h2>
-<p><span class="strong">Any</span> statistical test/procedure <span class="danger">relies on the sampling distribution!</span></p>
+<h2>Inference </h2>
 </div>
 <div class="content">
-<div class="grid-generic" style="grid-template-columns:1fr 1fr;grid-template-rows:1fr;grid-column-gap:2vmin;">
-<!-- Confidence Intervals -->
-<div class="grid-generic" style="grid-template-columns:1fr;grid-auto-rows:auto;grid-row-gap:5px;text-align:justify;text-justify:inter-word;height:100%;">
-<h3 class="black">Confidence Interval</h3>
-<div class="bg-info-light framed">
-<p>
-              A range of values that is likely to contain the 
-              <span class="warning">true value of the population parameter</span>, 
-              based on a sample, is identified through statistical confidence, 
-              via the <span class="danger strong">sampling
-              distribution of the sample statistic</span>.
-            </p>
-</div>
-<p class="question small">
-            If I had access to other samples collected under the same conditions, 
-            how much would the central $N\%$ vary
-          </p>
-</div>
-<!-- NHST -->
-<div class="grid-generic" style="grid-template-columns:1fr;grid-auto-rows:auto;grid-row-gap:5px;text-align:justify;text-justify:inter-word;height:100%;">
-<h3 class="black">Null Hypothesis Testing</h3>
-<div class="bg-warning-light framed">
-<p>
-              Determine if the observed statistic ($\hat{p},\, \bar{x}$) originates 
-              from a population centered at a specific parameter 
-              value $[\pi,\, \mu]$ by analyzing the 
-               <span class="danger strong">assumed sampling 
-              distribution of the null parameter</span> 
-              as it relates to the statistic of interest.
-            </p>
-</div>
-<p class="question">
-            What is the probability my observed statistic came from this 
-            theoretical distribution
-          </p>
-</div>
-</div>
-</div>
-</div>
-<aside class="notes">
-<p>Recall that we've discussed 2 ways to garner "evidence" against the observation happening by random chance.</p>
-<p>I mentioned before, we have multiple ways of estimating a population parameter.</p>
-<p>In some cases, it will be clear what the population is, and others, not so much.</p>
-</aside>
-</section>
-<!-- Tailedness in Hypothesis Testing -->
-<section>
-<div class="grid-wrapper">
-<div class="header">
-<h2>Tailedness in Hypothesis Testing</h2>
-<p class="small em">Determining effects in one direction (<i class="skunk"></i>) or both (<i class="skunk"></i><i class="skunk"></i>)!</p>
-</div>
-<div class="content">
-<div class="grid-generic" style="display: grid; grid-template-columns: 1.2fr 1fr; grid-auto-rows: auto; gap: 2vmin;">
-<div class="small">
-<!-- One-Tailed Test -->
-<div class="small framed border-danger no-hang fragment" data-fragment-index="1">
-<h4>One-Tailed Test</h4>
-<p>Used when we're interested if the <span class="pop">test statistic ($\delta$)</span> is significantly greater than or less than the Null Hypothesis ($H_0$).</p>
-<p>It specifies the direction of the effect: 
-              <ul>
-<li><strong>Right-tailed</strong> test: $\delta \gg H_0$.</li>
-<li><strong>Left-tailed</strong> test: $\delta \ll H_0$.</li>
+<div class="grid-generic" style="grid-template-columns:1fr;grid-auto-rows:auto;gap:1vmin;">
+<div class="sided border-info">
+<ul class="no-hang small">
+<li><span class="strong">Confidence intervals and hypothesis tests</span> are complementary inferential tools, both relying on sampling distributions to assess uncertainty and evidence.</li>
+<li>A <span class="strong">null hypothesis</span> ($H_0$) represents no effect or difference, while the <span class="strong">alternative hypothesis</span> ($H_a$) represents the effect or difference of interest.</li>
+<li>The <span class="pop">p-value</span> is the probability of observing a result at least as extreme as the one obtained, assuming $H_0$ is true; it measures compatibility with $H_0$, not its truth.</li>
+<li>Choice of <span class="info">one-tailed</span> vs. <span class="info">two-tailed</span> tests depends on whether direction of effect is specified in advance.</li>
+<li>Testing procedure: define $H_0$ and $H_a$, choose significance level $\alpha$, select null model, compute test statistic, and compare via critical values or p-values.</li>
+<li>Examples covered discrete (binomial), continuous (z-test), and non-parametric (bootstrap) approaches, all leading to conclusions on whether data are consistent with $H_0$.</li>
+<li>Failing to reject $H_0$ does not prove it true, it indicates insufficient evidence to conclude otherwise at the chosen $\alpha$ level.</li>
 </ul>
-</p>
 </div>
-<!-- Two-Tailed Test -->
-<div class="small framed border-info fragment" data-fragment-index="2">
-<h4>Two-Tailed Test</h4>
-<p>Used when we're interested in whether the <span class="pop">test statistic ($\delta$)</span> is different from $H_0$, <span class="em">without specifying the direction</span> of the difference.</p>
-<p>Us it to test for <span class="em">any</span> significant difference.</p>
-</div>
-</div>
-<!-- Diagram -->
-<div class="img full-width">
-<svg class="full-width" viewbox="0 0 432 312">
-<use xlink:href="lib/img/tailedness-diagram.svg#axes_1"></use>
-<use class="fragment current-visible" data-fragment-index="1" xlink:href="lib/img/tailedness-diagram.svg#axes_2"></use>
-<use class="fragment" data-fragment-index="2" xlink:href="lib/img/tailedness-diagram.svg#axes_3"></use>
-</svg>
+<div class="sided border-success em">
+<p>
+            The key is not just to compute p-values or intervals, but to interpret them in context — selecting the right model, understanding the assumptions, and making evidence-based decisions.
+          </p>
 </div>
 </div>
 </div>
 </div>
 <aside class="notes">
-<p>Emphasize the lower 1.96 and upper 1.96 on the Z-distribution and their 0.025 probability correspondance.</p>
+<p>
+      This wrap-up connects confidence intervals, null hypothesis significance testing, and p-values through real examples. Students should recognize when to use parametric, non-parametric, and simulation-based methods, and how to interpret results without overstating certainty.
+    </p>
 </aside>
 </section>
-<!-- Tests up to now -->
 <section>
 <div class="grid-wrapper">
 <div class="header">
-<h2>One-Sample Hypothesis Testing</h2>
+<h2>From One Sample to Many</h2>
+</div>
+<div class="content">
+<div class="grid-generic left-justify" style="grid-template-columns:1fr;grid-auto-rows:auto;gap:3vmin;">
+<p><span class="strong">What we've learned in one-sample tests:</span></p>
+<ul>
+<li>Frame $H_0$ and $H_a$ around a single population parameter.</li>
+<li>Pick the correct null model (z or t) based on what's known about $\sigma$.</li>
+<li>Use the sampling distribution to judge how unusual your sample statistic is under $H_0$.</li>
+<li>Connect p-values and confidence intervals to decision-making.</li>
+</ul>
+<p class="em">So far, our focus has been on <span class="u">a single group</span>.</p>
+<p>But often, our real questions involve <span class="strong">comparing two groups</span> to see if they differ.</p>
+</div>
+</div>
+</div>
+<aside class="notes">
+<p>Briefly summarize what one-sample testing accomplishes. Then pivot: most real-world comparisons involve at least two samples, so our framework will evolve to address that.</p>
+</aside>
+</section>
+<section>
+<div class="grid-wrapper">
+<div class="header">
+<h2>One-Sample Inference</h2>
 </div>
 <div class="content">
 <div class="grid-generic" style="grid-template-columns:1fr;grid-auto-rows:auto;gap:2vmin;">
-<p>
-          So far, we have dealt with <span class="info">Categorical &amp; Quantitative</span> 
-          variables, making inferences from <span class="warning">one sample</span>. When 
-          testing in one group, the <span class="pop">response</span> variable 
-          has thus far been <span class="u">compared to a hypothetical model based on population parameters</span>.
+<p class="small">
+          One-sample inference compares a <span class="pop">sample statistic</span> to a
+          <span class="u">hypothetical population value</span>.
         </p>
-<div class="grid-generic no-hang smaller" style="grid-template-columns:1fr;grid-auto-rows:auto;column-gap:0;row-gap:1vmin;">
+<!-- ===================== NHST TABLE ===================== -->
+<div class="grid-generic no-hang smaller fragment" data-fragment-index="1" style="grid-template-columns:1fr;grid-auto-rows:auto;row-gap:0.75vmin;">
+<!-- Section Label -->
+<div class="grid-generic bg-muted border-bottom fragment" data-fragment-index="1" style="grid-template-columns:1fr;align-items:end;">
+<p style="margin:0;"><strong>Null Hypothesis Significance Testing, NHST</strong></p>
+</div>
 <!-- Header Row -->
-<div class="grid-generic border-bottom bg-muted" style="grid-template-columns:1fr 1fr 1fr 1fr;grid-template-rows:auto;gap:5px;align-items:end;">
-<p>
-              # of Samples (Groups)
-            </p>
-<p>
-              # of Variables Per Sample
-            </p>
-<p>
-              Variable Type
-            </p>
-<p>
-              Test / Distribution
-            </p>
+<div class="grid-generic border-bottom bg-muted fragment" data-fragment-index="2" style="grid-template-columns:1.2fr 1fr 1.1fr 1.4fr;align-items:end;column-gap:1vmin;">
+<p style="margin:0;">Sample Size</p>
+<p style="margin:0;">Variable Type</p>
+<p style="margin:0;">Statistic</p>
+<p style="margin:0;">Test / Distribution</p>
 </div>
-<!-- One Sample, Categorical -->
-<div class="grid-generic border-bottom" style="grid-template-columns:1fr 1fr 1fr 1fr;grid-template-rows:auto;gap:5px;align-items:center;">
-<p>One Sample</p>
-<p>One Variable</p>
-<p>Categorical ($\hat{p}$)</p>
-<p>Binomial Distribution</p>
+<!-- Data Rows: keep identical grid-template-columns every time -->
+<div class="grid-generic border-bottom fragment" data-fragment-index="2" style="grid-template-columns:1.2fr 1fr 1.1fr 1.4fr;align-items:center;column-gap:1vmin;">
+<p style="margin:0;">One sample</p>
+<p style="margin:0;">Categorical</p>
+<p style="margin:0;">\(\hat{p}\)</p>
+<p style="margin:0;">Binomial test</p>
 </div>
-<!-- One Sample, Quantitative (Z-test, known sigma) -->
-<div class="grid-generic border-bottom" style="grid-template-columns:1fr 1fr 1fr 1fr;grid-template-rows:auto;gap:5px;align-items:center;">
-<p>One Sample ($N \geq 30$)</p>
-<p>One Variable</p>
-<p>Quantitative ($\bar{x}$)</p>
-<p>Z-test (Known $\sigma$)</p>
+<div class="grid-generic border-bottom fragment" data-fragment-index="3" style="grid-template-columns:1.2fr 1fr 1.1fr 1.4fr;align-items:center;column-gap:1vmin;">
+<p style="margin:0;">\(N \ge 30\)</p>
+<p style="margin:0;">Quantitative</p>
+<p style="margin:0;">\(\bar{x}\)</p>
+<p style="margin:0;">z-test, known \(\sigma\)</p>
 </div>
-<!-- One Sample, Quantitative (Z-test, unknown sigma, large sample) -->
-<div class="grid-generic border-bottom" style="grid-template-columns:1fr 1fr 1fr 1fr;grid-template-rows:auto;gap:5px;align-items:center;">
-<p>One Sample ($N \gg 30$)</p>
-<p>One Variable</p>
-<p>Quantitative ($\bar{x}$)</p>
-<p>Z-test (Unknown $\sigma$, Large Sample)</p>
+<div class="grid-generic border-bottom fragment" data-fragment-index="4" style="grid-template-columns:1.2fr 1fr 1.1fr 1.4fr;align-items:center;column-gap:1vmin;">
+<p style="margin:0;">\(N &lt; 30\)</p>
+<p style="margin:0;">Quantitative</p>
+<p style="margin:0;">\(\bar{x}\)</p>
+<p style="margin:0;">t-test, unknown \(\sigma\)</p>
 </div>
-<!-- One Sample, Quantitative (t-test) -->
-<div class="grid-generic border-bottom" style="grid-template-columns:1fr 1fr 1fr 1fr;grid-template-rows:auto;gap:5px;align-items:center;">
-<p>One Sample ($N &lt; 30$)</p>
-<p>One Variable</p>
-<p>Quantitative ($\bar{x}$)</p>
-<p>t-test (Unknown $\sigma$, Small Sample)</p>
+<div class="grid-generic border-bottom fragment" data-fragment-index="5" style="grid-template-columns:1.2fr 1fr 1.1fr 1.4fr;align-items:center;column-gap:1vmin;">
+<p style="margin:0;">Any \(N\)</p>
+<p style="margin:0;">Quantitative</p>
+<p style="margin:0;">Any statistic</p>
+<p style="margin:0;">Bootstrap test, Monte Carlo null</p>
+</div>
+<!-- ===================== CI TABLE ===================== -->
+<div class="grid-generic bg-muted border-bottom fragment" data-fragment-index="6" style="grid-template-columns:1fr;align-items:end;margin-top:1.25vmin;">
+<p style="margin:0;"><strong>Confidence Intervals, CI</strong></p>
+</div>
+<!-- Header Row -->
+<div class="grid-generic border-bottom bg-muted fragment" data-fragment-index="6" style="grid-template-columns:1.2fr 1fr 1.1fr 1.4fr;align-items:end;column-gap:1vmin;">
+<p style="margin:0;">Sample Size</p>
+<p style="margin:0;">Variable Type</p>
+<p style="margin:0;">Statistic</p>
+<p style="margin:0;">Interval Method</p>
+</div>
+<!-- Data Rows -->
+<div class="grid-generic border-bottom fragment" data-fragment-index="6" style="grid-template-columns:1.2fr 1fr 1.1fr 1.4fr;align-items:center;column-gap:1vmin;">
+<p style="margin:0;">One sample</p>
+<p style="margin:0;">Categorical</p>
+<p style="margin:0;">\(\hat{p}\)</p>
+<p style="margin:0;">Binomial CI</p>
+</div>
+<div class="grid-generic border-bottom fragment" data-fragment-index="7" style="grid-template-columns:1.2fr 1fr 1.1fr 1.4fr;align-items:center;column-gap:1vmin;">
+<p style="margin:0;">\(N \ge 30\)</p>
+<p style="margin:0;">Quantitative</p>
+<p style="margin:0;">\(\bar{x}\)</p>
+<p style="margin:0;">z-interval, known \(\sigma\)</p>
+</div>
+<div class="grid-generic border-bottom fragment" data-fragment-index="8" style="grid-template-columns:1.2fr 1fr 1.1fr 1.4fr;align-items:center;column-gap:1vmin;">
+<p style="margin:0;">\(N &lt; 30\)</p>
+<p style="margin:0;">Quantitative</p>
+<p style="margin:0;">\(\bar{x}\)</p>
+<p style="margin:0;">t-interval, unknown \(\sigma\)</p>
+</div>
+<div class="grid-generic border-bottom fragment" data-fragment-index="9" style="grid-template-columns:1.2fr 1fr 1.1fr 1.4fr;align-items:center;column-gap:1vmin;">
+<p style="margin:0;">Any \(N\)</p>
+<p style="margin:0;">Quantitative</p>
+<p style="margin:0;">Any statistic</p>
+<p style="margin:0;">Bootstrap CI, percentile method</p>
 </div>
 </div>
 </div>
 </div>
 </div>
 <aside class="notes">
-<p>For unknown variance, the Z-test is not appropriate unless our N is HUGE, over 30 but usually much higher. We will use the t-test instead, but as N gets larger, the t-distribution approaches the Z-distribution.</p>
 <p>
-      Importantly, you should know that if you don't have the sample standard deviation or variance from which you can calculate it, you should use what's called a t-test.
+      Two separate tables: NHST for decision making and CI for estimation.
+      Keep the sample size rule of thumb: large N supports normal approximation,
+      small N needs t because sigma is estimated.
+      Bootstrap works for any N and for statistics beyond the mean.
     </p>
-<p>While I used it for demonstration, you would want more N in the Z-test without known variance.</p>
 </aside>
 <!-- </section> -->
 </section>
@@ -349,8 +337,8 @@
 <li>2 variables <span class="muted">(Explanatory/Response)</span></li>
 </ul>
 <p class="smaller em fragment" data-fragment-index="2">
-<i class="arrowr danger"></i> This is a comparison of <span class="danger">two groups</span> (or more).
-              </p>
+<i class="arrowr danger"></i> This is a comparison of <span class="danger">two groups</span>
+</p>
 </p>
 </div>
 <div class="full-width">
@@ -365,13 +353,12 @@
           </p>
 </div>
 <div class="fragment" data-fragment-index="3">
-<p>
-<span class="u">Statistic of interest:</span> <span class="em">How do we characterize the comparison of our samples?</span>
-</p>
-<ul class="fragment" data-fragment-index="4">
-<li>Difference in the response variable (e.g.: $\hat{p}_1 - \hat{p}_2$ or $\bar{x}_1 - \bar{x}_2$)</li>
-<li>Ratio of the response variable (e.g.: $\frac{\hat{p}_1}{\hat{p}_2}$ or $\frac{\bar{x}_1}{\bar{x}_2}$)?</li>
-</ul>
+<p class="question bg-info-white">
+            How do we characterize the comparison of our samples
+          </p>
+<p class="fragment big framged border-success" data-fragment-index="4">
+            Statistic Of Interest
+          </p>
 </div>
 </div>
 </div>
@@ -390,49 +377,60 @@
 <h2>Statistic Of Interest</h2>
 </div>
 <div class="content">
-<div class="grid-generic" style="grid-template-columns:1fr 1.5fr;grid-auto-rows:auto;gap:1vmin;">
+<div class="grid-generic" style="grid-template-columns:1fr 1.3fr;grid-auto-rows:auto;gap:1vmin;">
 <div>
-<p class="em smaller left-justify">
-          In statistics and mathematics, it is often useful to define functions that operate on two variables in various ways. A general approach is to express a function $f$ that takes two inputs, $X$ and $Y$, and applies a specified operator to these inputs. This operator, denoted by $\circ$, fundamentally changes the way $X$ and $Y$ are processed within the function. 
-        </p>
+<p class="smaller left-justify">
+            A <span class="pop">statistic of interest</span> is the numerical summary that answers the research question.
+            It is the quantity we estimate and test.
+          </p>
 <p class="fragment smaller left-justify border-left-4x border-info" data-fragment-index="1">
-          That is, generally we can say: <br>$\delta\left( X,Y\right) = f(X,Y;\circ)$, 
-          where $X\, \&amp;\, Y$ are independent random variables and $f\left(X,Y;\circ\right)$ means:
-          "apply the function $f$ to $X\,\&amp;\,Y$ using $\circ$ as the operator."
-        </br></p>
-<p class="fragment em smaller info framed border-info" data-fragment-index="2">
-          Example: If $f$ is the mean and $\circ$ is $-$, then <br/>$f(X,Y;-) = \overline{Y} - \overline{X}$.
-        </p>
+            If we compare two samples, we define a function
+            \( \delta(X,Y) = f(Y) \circ f(X) \),
+            where:
+          </p>
+<ul class="fragment smaller left-justify" data-fragment-index="2">
+<li>\(f(\cdot)\) is the summary statistic, mean, median, variance</li>
+<li>\(\circ\) defines the comparison, difference or ratio</li>
+</ul>
+<p class="fragment em smaller info framed border-info" data-fragment-index="3">
+            Example: <br/>
+            Mean difference: \( \bar{Y} - \bar{X} \)
+          </p>
 </div>
-<div class="smaller fragment" data-fragment-index="3">
+<div class="smaller fragment" data-fragment-index="4">
 <table class="gpt-table-styled no-hang">
 <thead>
 <tr>
-<th>Comparison Type</th>
-<th style="min-width: 300px;">Notation</th>
+<th>Comparison</th>
+<th>Statistic</th>
 <th>Interpretation</th>
 </tr>
 </thead>
-<tbody class="border-bottom border-muted">
+<tbody>
 <tr>
-<td class="small">Difference</td>
-<td class="smallest">$ f(X, Y; -) = f(Y) - f(X) $</td>
-<td class="smaller">Compares $f(Y)$ and $f(X)$ by subtraction.</td>
+<td>Difference</td>
+<td>\( f(Y) - f(X) \)</td>
+<td>Absolute change</td>
 </tr>
 <tr>
-<td class="small">Ratio</td>
-<td class="smallest">$ f(X, Y; /) = \frac{f(Y)}{f(X)} $</td>
-<td class="smaller">Compares $f(Y)$ and $f(X)$ as a ratio.</td>
+<td>Ratio</td>
+<td>\( \frac{f(Y)}{f(X)} \)</td>
+<td>Relative change</td>
 </tr>
 <tr>
-<td class="small">Sum</td>
-<td class="smallest">$ f(X, Y; +) = f(Y) + f(X) $</td>
-<td class="smaller">Adds $f(Y)$ and $f(X)$.</td>
+<td>Sum</td>
+<td>\( f(Y) + f(X) \)</td>
+<td>Total magnitude</td>
 </tr>
 <tr>
-<td class="small">Product</td>
-<td class="smallest">$ f(X, Y; \cdot) = f(Y) \cdot f(X) $</td>
-<td class="smaller">Multiplies $f(Y)$ and $f(X)$.</td>
+<td>Product</td>
+<td>\( f(Y)\, f(X) \)</td>
+<td>Combined scaling</td>
+</tr>
+<tr>
+<td>Other</td>
+<td>\( f(Y) \circ f(X) \)</td>
+<td>Other comparison of the two samples</td>
 </tr>
 </tbody>
 </table>
@@ -441,7 +439,15 @@
 </div>
 </div>
 <aside class="notes">
-<p>We can call the application of f on X and Y the statistic, such that if f is the mean, then f(X,Y;circ) = barY - barX!</p>
+<p>
+      The statistic of interest is the quantity that answers the scientific question.
+      In hypothesis testing, it is the number we compare to a null model.
+      In confidence intervals, it is the number we surround with uncertainty.
+    </p>
+<p>
+      When comparing groups, we must define both the summary function, such as mean,
+      and the operator, such as difference or ratio.
+    </p>
 </aside>
 </section>
 <!-- Steps To A Statistical Analysis -->
@@ -451,172 +457,79 @@
 <h2>Steps To A Statistical Analysis</h2>
 </div>
 <div class="content">
-<div class="grid-generic left-justify" style="grid-template-columns:1.2fr 1fr;grid-template-rows:auto auto;column-gap:1vmin;">
-<!-- Row 1 -->
-<p class="fragment" data-fragment-index="1">Collect and inspect a sample from the population</p>
-<p class="smallest fragment bordered rounded border-info" data-fragment-index="1">
-<i class="lightbulb"></i> Begin with a clear question and outcome to guide analysis.
+<div class="grid-generic left-justify" style="grid-template-columns:1.3fr 1fr;row-gap:0.8vmin;column-gap:1vmin;">
+<p class="fragment" data-fragment-index="1">
+          1. Define the research question and parameter
         </p>
-<!-- Row 2 -->
-<p class="fragment" data-fragment-index="2">Visualize and describe the data<span class="fragment" data-fragment-index="3"> - assess shape, center, spread, normality, and inspect for outliers!</span></p>
+<p class="smallest fragment border-info bordered rounded" data-fragment-index="1">
+          What population quantity are we estimating?
+        </p>
+<p class="fragment" data-fragment-index="2">
+          2. Collect and inspect the sample
+        </p>
 <div class="grid-generic fragment no-hang" data-fragment-index="2" style="grid-template-columns:1fr 1fr; gap:5px; width:60%;">
-<img class="fragment" data-fragment-index="2" src="lib/img/two-group-simple-density.svg" width="100%"/>
-<img class="fragment" data-fragment-index="3" src="lib/img/qqplot.svg" width="100%"/>
+<img class="fragment" data-fragment-index="2" src="lib/img/two-group-simple-density.svg" width="80%"/>
+<img class="fragment" data-fragment-index="2" src="lib/img/qqplot.svg" width="80%"/>
 </div>
-<!-- Row 3 -->
-<p class="fragment" data-fragment-index="4">Select statistic of interest</p>
+<p class="fragment" data-fragment-index="3">
+          3. Visualize and describe the data
+        </p>
+<p class="fragment small" data-fragment-index="3">
+          Shape, center, spread, outliers
+        </p>
 <p class="fragment" data-fragment-index="4">
-          $\bar{x}$, $\tilde{x}$, $s$
+          4. Select the SOI (<span class="danger">Null</span> &amp; <span class="pop">effect size</span>)
         </p>
-<!-- Row 4 -->
-<p class="fragment" data-fragment-index="5">Quantify uncertainty in the statistic</p>
+<p class="fragment smallest" data-fragment-index="4">
+          \( \bar{x}, \tilde{x}, s, \hat{p}, \delta(X,Y), \mathbb{F}, \chi^2, \mathbb{T}, \mathbb{Z} \), <span class="info">Effect size</span>
+</p>
 <p class="fragment" data-fragment-index="5">
-          $SE$, 95% CI
+          5. Specify the null hypothesis \(H_0\)
         </p>
-<!-- Row 5 -->
-<p class="fragment" data-fragment-index="6">Specify the null hypothesis ($H_0$) and assumptions</p>
+<p class="fragment smallest" data-fragment-index="5">
+          \( \mu=\mu_0, \; p=p_0, \; \mu_1=\mu_2, \; p_1=p_2, \; \delta(X,Y)=\delta_0 \)
+        </p>
 <p class="fragment" data-fragment-index="6">
-          $H_0$, $\mu = \mu_0$, $p = p_0$
+          6. Choose a sampling model
         </p>
-<!-- Row 6 -->
-<p class="fragment small" data-fragment-index="7">Choose a null model for the sampling distribution</p>
+<p class="fragment" data-fragment-index="6">
+          Normal, t, binomial, bootstrap
+        </p>
 <p class="fragment" data-fragment-index="7">
-          Normal, $Z$, $t$, binomial...
+          7. Quantify uncertainty <span class="muted">(&amp; for effect size)</span>
+</p>
+<p class="fragment" data-fragment-index="7">
+          SE, CI, bootstrap
         </p>
-<!-- Row 7 -->
-<p class="fragment" data-fragment-index="8">Test the observed statistic against the null model</p>
 <p class="fragment" data-fragment-index="8">
-          Compute test statistic (e.g., $Z$ or $t$)
+          8. Compute p-value &amp; critical value
         </p>
-<!-- Row 8 -->
-<p class="fragment small" data-fragment-index="9">Calculate confidence interval and assess plausibility of $H_0$</p>
-<p class="fragment small" data-fragment-index="9">
-          Does $H_0$ fall within the 95% CI?
+<p class="fragment" data-fragment-index="8">
+          Assess evidence against \(H_0\)
         </p>
-<!-- Row 9 -->
-<p class="fragment small" data-fragment-index="10">Conduct null significance test and compute p-value</p>
-<p class="fragment small" data-fragment-index="10">
-          If $H_0$ is true, how extreme is $Z$, $t$, $F$, $\chi^2$, ...?
-        </p>
-<!-- Footer -->
-<p class="small framed border-danger fragment" data-fragment-index="11" style="grid-column: 1/3;">
-          Confidence intervals and hypothesis tests are two sides of the same inferential coin - both depend on sampling distributions.
-        </p>
+<p class="smaller framed border-danger fragment center-justify" data-fragment-index="9" style="grid-column:1/3;">
+          Both hypothesis tests and confidence intervals rely on the sampling distributions.<br/>
+<span class="warning">Effect size, and its confidence interval, are critical for interpretation!</span>
+</p>
 </div>
 </div>
 </div>
 <aside class="notes">
-<p>The statistic of interest is the summary statistic that answers the research question. It is the statistic that we are testing against the null hypothesis.</p>
+<p>
+      The logical flow is question → data → statistic (including effect size) → model → uncertainty (including CI for effect size) → inference.
+      The sampling distribution connects everything.
+    </p>
+<p>
+      The p-value measures incompatibility with the null.
+      The confidence interval shows plausible parameter values.
+      <br/>
+<span class="info">Effect size tells us the magnitude of the observed effect, not just whether it is statistically significant.</span>
+</p>
 </aside>
 <!-- </section> -->
 </section>
 <section data-background-color="rgb(0,0,0)" data-background-image="lib/img/gosset_journey_2.png" data-background-opacity="0.4" data-background-size="cover">
-<!-- Slide 1: William Gosset & "Student" -->
-<!-- <section> -->
-<div class="grid-wrapper">
-<div class="header">
-<h2 class="white">William Sealy Gosset</h2>
-</div>
-<div class="content">
-<div class="grid-generic" style="grid-template-columns:1fr 1.8fr;grid-auto-rows:auto;gap:1vmin;">
-<div class="full-width"></div>
-<div> <!-- Fragment 1: Introduction to William Gosset -->
-<p class="fragment fade-in left-justify white bigger">An influential statistician, William Sealy Gosset worked at the Guinness brewery in Dublin, Ireland. He developed the t-distribution under the pseudonym "Student."</p>
-<!-- Fragment 2: Explanation of his contributions -->
-<p class="fragment fade-in left-justify white bigger">Gosset's work was pivotal for small sample statistics, leading to the development of the Student's t-test, a fundamental tool in statistical hypothesis testing.</p>
-</div>
-</div>
-</div>
-</div>
-<aside class="notes">
-    William Gosset's contribution to statistics while working in a practical field highlights the importance of real-world data analysis.
-  </aside>
-</section>
-<!-- Slide 2: T-Distribution -->
-<section data-background-color="rgb(0,0,0)" data-background-image="lib/img/gosset_journey_2.png" data-background-opacity="0.4" data-background-size="cover">
-<div class="grid-wrapper">
-<div class="header">
-<h2 class="white">T-Distribution</h2>
-</div>
-<div class="content" data-background-image="lib/img/gosset_journey_2.png" data-background-size="cover">
-<div class="grid-generic" style="grid-template-columns:2fr 1.75fr;grid-auto-rows:auto;gap:1vmin;">
-<div class="full-width white small left-justify">
-<p>The <span class="em">t-distribution</span> is a probability distribution that arises when <span class="bg-pop-white">estimating the mean</span> of a <span class="bg-danger-white">normally distributed population</span> with a <span class="u">small sample size</span>, and the <span class="bg-info-white">population standard deviation is unknown</span>. It is similar to the normal distribution but has <span class="u">heavier tails</span>, reflecting greater variability.</p>
-<div class="fragment small no-hang" data-fragment-index="0">
-<p>The t-statistic is defined as:</p>
-            $$
-            t_{\widehat{\beta}}=\frac{\widehat{\beta}-\beta_{0}}{\mathrm{SE}(\widehat{\beta})}
-            $$
-            <p>where the t-distribution pdf is defined as:</p>
-            $$
-            t_{\mathrm{pdf}}=\textstyle\frac{\Gamma \left(\frac{\nu+1}{2}
-            \right)} {\sqrt{\nu\pi}\,\Gamma \left(\frac{\nu}{2} \right)}
-            \left(1+\frac{x^2}{\nu} \right)^{-\frac{\nu+1}{2}}\!
-            $$
-            <p>for $\nu$ degrees of freedom greater than 0 and $\in\mathbb{R}$.</p>
-</div>
-</div>
-<div class="full-width small grid-content-center white fragment full-height" data-fragment-index="1" style="background-color: rgba(0,0,0,0.7); box-shadow: 0 0 20px rgba(0,0,0,0.5);">
-<svg height="100%" style="max-height: 80vh; width: 100%;" version="1.1" viewbox="0 0 569 641" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
-<use class="fragment" data-fragment-index="1" xlink:href="lib/img/t_dist_components.svg#axes_1"></use>
-<use class="fragment" data-fragment-index="2" xlink:href="lib/img/t_dist_components.svg#axes_2"></use>
-</svg>
-</div>
-</div>
-</div>
-</div>
-<aside class="notes">
-    William Gosset's contribution to statistics while working in a practical field highlights the importance of real-world data analysis.
-  </aside>
-</section>
-<!-- Slide 2: T-Distribution -->
-<section data-background-color="rgb(0,0,0)" data-background-image="lib/img/gosset_journey_2.png" data-background-opacity="0.4" data-background-size="cover">
-<div class="grid-wrapper">
-<div class="header">
-<h2 class="white">T-Distribution</h2>
-</div>
-<div class="content" data-background-image="lib/img/gosset_journey_2.png" data-background-size="cover">
-<div class="grid-generic" style="grid-template-columns:2fr 3fr;grid-auto-rows:auto;gap:1vmin;">
-<div class="full-width white small left-justify">
-<p>The <span class="em">t-distribution</span> is a probability distribution that arises when <span class="bg-pop-white">estimating the mean</span> of a <span class="bg-danger-white">normally distributed population</span> with a <span class="u">small sample size</span>, and the <span class="bg-info-white">population standard deviation is unknown</span>. It is similar to the normal distribution but has <span class="u">heavier tails</span>, reflecting greater variability.</p>
-<div class="small no-hang">
-<p>The t-statistic is defined as:</p>
-            $$
-            t_{\widehat{\beta}}=\frac{\widehat{\beta}-\beta_{0}}{\mathrm{SE}(\widehat{\beta})}
-            $$
-            <p>where the t-distribution pdf is defined as:</p>
-            $$
-            t_{\mathrm{pdf}}=\textstyle\frac{\Gamma \left(\frac{\nu+1}{2}
-            \right)} {\sqrt{\nu\pi}\,\Gamma \left(\frac{\nu}{2} \right)}
-            \left(1+\frac{x^2}{\nu} \right)^{-\frac{\nu+1}{2}}\!
-            $$
-            <p>for $\nu$ degrees of freedom greater than 0 and $\in\mathbb{R}$.</p>
-</div>
-</div>
-<div class="full-width small left-justify white">
-<p class="fade-in big">Key Properties:</p>
-<ul>
-<li class="emoji-chart">Shape: Symmetrical and bell-shaped, like the normal distribution.</li>
-<li class="emoji-graph fragment" data-fragment-index="1">Variability: More spread out with heavier tails, indicating a higher probability of extreme values.</li>
-<li class="emoji-calculator fragment small" data-fragment-index="2">Degrees of Freedom (df): Determines the exact shape; calculated as the sample size minus one ($n - 1$). As the degrees of freedom increase, the t-distribution approaches the standard normal distribution.</li>
-</ul>
-<p class="big fragment" data-fragment-index="3">Usage:</p>
-<ul>
-<li class="emoji-chart fragment" data-fragment-index="3">Estimating population means when the sample size is small (typically $n &lt; 30$).</li>
-<li class="emoji-graph fragment" data-fragment-index="4">The population standard deviation is unknown.</li>
-<li class="emoji-calculator fragment" data-fragment-index="5">The underlying population is assumed to be normally distributed.</li>
-<li class="emoji-calculator fragment success" data-fragment-index="6">May be used for small sample size <span class="em">Confidence Intervals</span>.</li>
-</ul>
-</div>
-</div>
-</div>
-</div>
-<aside class="notes">
-    William Gosset's contribution to statistics while working in a practical field highlights the importance of real-world data analysis.
-  </aside>
-</section>
 <!-- Slide 3: The Student's t-test and its Formulation -->
-<section data-background-color="rgb(0,0,0)" data-background-image="lib/img/gosset_journey_1.png" data-background-opacity="0.4" data-background-size="cover">
 <div class="grid-wrapper">
 <div class="header">
 <h2 class="white">Student's t-test</h2>
@@ -666,12 +579,12 @@
 </aside>
 </section>
 <!-- Theory Student's t -->
-<section>
+<section data-background-color="rgb(0,0,0)" data-background-image="lib/img/gosset_journey_1.png" data-background-opacity="0.4" data-background-size="cover">
 <div class="grid-wrapper">
 <div class="header">
-<h2>Theory: Two-sample Student's $t$-test</h2>
+<h2 class="white">Theory: Two-sample Student's $t$-test</h2>
 </div>
-<div class="content">
+<div class="content panel-frosted">
 <div class="grid-generic no-pad" style="grid-template-columns:1fr;grid-auto-rows:auto;gap:5px;">
 <div class="grid-generic no-pad" style="grid-template-columns:1fr 1fr;grid-template-rows:1fr;gap:5px;justify-items:center;">
 <div>
@@ -683,7 +596,7 @@
 </ul>
 </p>
 <p>
-<i class="lightbulb muted"></i> <span class="em u muted">Key idea:</span>
+<i class="lightbulb"></i> <span class="em u warning">Key idea:</span>
               The strategy to assess significance with a theoretical approach is to
               <span class="danger">study the sampling distribution of the <span class="strong">S</span>tatistic
               <span class="strong">O</span>f <span class="strong">I</span>nterest</span>.
@@ -706,8 +619,6 @@
 </section>
 <!-- Theory 2 Student's t -->
 <section>
-<style>
-</style>
 <div class="grid-wrapper">
 <div class="header">
 <h2>Theory: Two-sample Student's $t$-test</h2>
@@ -715,24 +626,17 @@
 <div class="content">
 <div class="grid-generic" style="grid-template-columns:1fr;grid-template-rows:1fr;gap:5px;">
 <p class="framed border-danger" style="margin:0;width:100%;font-size:80%;">
-          If two samples are coming from the same underlying 
-          <span class="danger">normal population</span>, we can estimate the standard 
-          deviation of this pooled population with 
-          $s^2_\mathrm{pooled} = \frac{s_1^2(n_1-1)+s_2^2(n_2-1)}{n_1+n_2-2}$ and the 
-          standard error (standard deviation of the sampling distribution) of the 
-          difference between means of two samples from this distribution with 
-          $SE = \sqrt{\frac{s_\mathrm{pooled}}{n_1}+\frac{s_\mathrm{pooled}}{n_2}}$, 
-          where $s_1$ and $s_2$ are the standard deviations in the two samples 
-          and $n_1$ and $n_2$ are the sizes of the two samples.
+          If two samples come from the <span class="danger">same normal population</span>, we estimate the pooled variance as
+          $s^2_\mathrm{pooled} = \frac{s_1^2(n_1-1)+s_2^2(n_2-1)}{n_1+n_2-2}$,
+          and the standard error of the difference in means as
+          $SE = \sqrt{\frac{s^2_\mathrm{pooled}}{n_1}+\frac{s^2_\mathrm{pooled}}{n_2}}$,
+          with $s_1$, $s_2$ as the sample standard deviations and $n_1$, $n_2$ the sample sizes.
         </p>
 <div class="grid-generic" style="grid-template-columns:1fr 1fr;grid-template-rows:1fr;gap:5px;align-items:center;">
 <div style="width:100%;">
 <span>
-<span class="u em">Note:</span> When we use the samples standard deviations 
-              in estimating SE (we don't know the standard deviation $s$ of the 
-              underlying populations), we need to switch to a 
-              <span class="em strong">t-distribution</span> rather than the standard 
-              normal when computing a p-value.
+<span class="u em">Note:</span> Because we estimate SE using sample standard deviations,
+              we use the <span class="em strong">t-distribution</span> (not the normal) for p-values.
             </span>
 </div>
 <div style="width:100%;">
@@ -858,25 +762,25 @@
 </aside>
 </section>
 <!-- Bike frame experiment 4 -->
-<section>
+<section data-auto-animate="">
 <div class="grid-wrapper">
 <div class="header">
 <h2>Bicycle Weight And Commuting Time</h2>
 </div>
 <div class="content">
 <div class="grid-generic" style="grid-template-columns:1fr 1fr;grid-auto-rows:auto;gap:5vmin;font-size:80%;width:80%;">
-<div class="full-width sided" style="grid-row:3/4;grid-column:1/3;">
+<div class="full-width sided" data-id="params-of-interest" style="grid-row:3/4;grid-column:1/3;">
 <p class="u">The parameters of interest are:</p>
 <div>
 <p>
-              $\overline{x}_{\mathrm{carbon}}$ = Long term average commute time with carbon frame bike
+              $\mu_{\mathrm{carbon}}$ = Long term average commute time with carbon frame bike
             </p>
 <p>
-              $\overline{x}_{\mathrm{steel}}$ = Long term average commute time with steel frame bike
+              $\mu_{\mathrm{steel}}$ = Long term average commute time with steel frame bike
             </p>
 </div>
 </div>
-<div class="full-width sided border-pop fragment" data-fragment-index="1" style="grid-row:1/2;grid-column:1/2;">
+<div class="full-width sided border-pop fragment" data-fragment-index="1" data-id="null-hypothesis" style="grid-row:1/2;grid-column:1/2;">
 <p class="u em">Null hypothesis:</p>
 <p class="fragment" data-fragment-index="2">
             There is <span class="pop">no association</span> between which bike is used and 
@@ -884,7 +788,7 @@
             bike is used</span>.
             </p>
 </div>
-<div class="full-width sided border-danger fragment" data-fragment-index="5" style="grid-row:1/2;grid-column:2/3;">
+<div class="full-width sided border-danger fragment" data-fragment-index="5" data-id="alternative-hypothesis" style="grid-row:1/2;grid-column:2/3;">
 <p class="u em">Alternative hypothesis:</p>
 <p class="fragment" data-fragment-index="6">
             There is an <span class="danger">association</span> between which bike is 
@@ -892,7 +796,7 @@
               by which bike is used</span>.
             </p>
 </div>
-<div class="full-width grid-generic fragment" data-fragment-index="1" style="display:grid;grid-row:2/3;grid-column:1/2;grid-template-columns:auto 1fr;grid-auto-rows:auto;gap:5px;">
+<div class="full-width grid-generic fragment" data-fragment-index="1" data-id="null-hypothesis-formula" style="display:grid;grid-row:2/3;grid-column:1/2;grid-template-columns:auto 1fr;grid-auto-rows:auto;gap:5px;">
 <p class="pop">
 <span>$H_0$:</span>
 </p>
@@ -906,7 +810,7 @@
             The <span class="em pop">no difference</span> assumption is $\mu_{\mathrm{carbon}} - \mu_{\mathrm{steel}} = \Delta_0 = 0$.
           </p>
 </div>
-<div class="full-width grid-generic fragment" data-fragment-index="5" style="display:grid;grid-row:2/3;grid-column:2/3;grid-template-columns:auto 1fr;grid-auto-rows:auto;gap:5px;">
+<div class="full-width grid-generic fragment" data-fragment-index="5" data-id="alternative-hypothesis-formula" style="display:grid;grid-row:2/3;grid-column:2/3;grid-template-columns:auto 1fr;grid-auto-rows:auto;gap:5px;">
 <p class="danger">
 <span>$H_a$:</span>
 </p>
@@ -925,14 +829,14 @@
 </aside>
 </section>
 <!-- Bike frame experiment 5 -->
-<section>
+<section data-auto-animate="">
 <div class="grid-wrapper">
 <div class="header">
 <h2>Bicycle Weight And Commuting Time</h2>
 </div>
 <div class="content">
 <div class="grid-generic" style="grid-template-columns:1fr 1fr;grid-auto-rows:auto;gap:5vmin;font-size:80%;width:80%;">
-<div class="full-width sided border-pop" style="grid-row:1/2;grid-column:1/2;">
+<div class="full-width sided border-pop" data-id="null-hypothesis-text" style="grid-row:1/2;grid-column:1/2;">
 <span class="u em">Null hypothesis:</span><br/>
 <span class="" data-fragment-index="1">
               There is <span class="pop">no association</span> between which bike is used and 
@@ -940,7 +844,7 @@
               bike is used</span>.
             </span>
 </div>
-<div class="full-width sided border-danger" style="grid-row:1/2;grid-column:2/3;">
+<div class="full-width sided border-danger" data-id="alternative-hypothesis-text" style="grid-row:1/2;grid-column:2/3;">
 <span class="u em">Alternative hypothesis:</span><br/>
 <span class="" data-fragment-index="1">
               There is an <span class="danger">association</span> between which bike is 
@@ -948,7 +852,7 @@
                 by which bike is used</span>.
             </span>
 </div>
-<div class="full-width grid-generic" style="display:grid;grid-row:2/3;grid-column:1/2;grid-template-columns:auto 1fr;grid-auto-rows:auto;gap:5px;">
+<div class="full-width grid-generic" data-id="null-hypothesis-formula-text" style="display:grid;grid-row:2/3;grid-column:1/2;grid-template-columns:auto 1fr;grid-auto-rows:auto;gap:5px;">
 <div class="pop">
 <span>$H_0$:</span>
 </div>
@@ -959,7 +863,7 @@
               </p>
 </div>
 </div>
-<div class="full-width grid-generic" style="display:grid;grid-row:2/3;grid-column:2/3;grid-template-columns:auto 1fr;grid-auto-rows:auto;gap:5px;">
+<div class="full-width grid-generic" data-id="alternative-hypothesis-formula-text" style="display:grid;grid-row:2/3;grid-column:2/3;grid-template-columns:auto 1fr;grid-auto-rows:auto;gap:5px;">
 <div class="col-10 flex-center danger">
 <span>$H_a$:</span>
 </div>
@@ -970,8 +874,8 @@
               </p>
 </div>
 </div>
-<div class="full-width framed border-muted" style="grid-row:3/4;grid-column:1/3;">
-<div class="grid-generic" style="grid-template-columns:1fr 1fr;grid-template-rows:1fr;gap:5px;">
+<div class="full-width framed border-muted" data-id="remember-text" style="grid-row:3/4;grid-column:1/3;">
+<div class="grid-generic" style="grid-template-columns:1.2fr 1fr;grid-template-rows:1fr;gap:5px;">
 <div class="full-width">
 <div>
 <span class="em u muted">Remember:</span><br/>
@@ -979,7 +883,7 @@
 <i class="fas fa-arrow-circle-right info"></i> <span class="info">Hypotheses are always about populations or processes</span>, not the sample data. 
                 </div>
 </div>
-<div class="full-wifth">
+<div class="full-width" data-id="inferences-img">
 <img src="lib/img/inferences.svg" width="100%"/>
 </div>
 </div>
@@ -1150,13 +1054,13 @@
               $t=\frac{\textrm{Statistic}-\textrm{Null value}}{SE}$
             </p>
 <p class="down-3 smaller">
-                $t=\frac{(\bar{x}_1-\bar{x}_2)-0}{\sqrt{\frac{S_\mathrm{pooled}}{n_1} + \frac{S_\mathrm{pooled}}{n_2}}}$
+                $t=\frac{(\bar{x}_1-\bar{x}_2)-0}{\sqrt{\frac{S^2_\mathrm{pooled}}{n_1} + \frac{S^2_\mathrm{pooled}}{n_2}}}$
             </p>
 <p class="smaller">
-              with $S_\mathrm{pooled} = \frac{s_1^2(n_1-1)+s_2^2(n_2-1)}{n_1+n_2-2}$
+              with $S^2_\mathrm{pooled} = \frac{s_1^2(n_1-1)+s_2^2(n_2-1)}{n_1+n_2-2}$
             </p>
 <p class="smaller down-4">
-              $S_\mathrm{pooled}=\frac{6.25^2\times(26-1)+4.89^2\times(30-1)}{26+30-2}=30.9$ 
+              $S^2_\mathrm{pooled}=\frac{6.25^2\times(26-1)+4.89^2\times(30-1)}{26+30-2}=30.9$ 
             </p>
 <p class="smaller down-3">
               $t=\frac{(108.34-107.81)-0}{\sqrt{\frac{30.9}{26}+\frac{30.9}{30}}}=0.36$
@@ -1172,10 +1076,9 @@
 </div>
 <div style="width:100%;">
 <p class="fragment sided" data-fragment-index="1">
-            The initial observation is $0.36$ SE away from the center of the (null) distribution. <br/>
-<i class="arrowr"></i> Using this $t$-statistic &amp; the 
-            degrees of freedom of the $t$-distribution, we can obtain a p-value by 
-            referring to a $t$-statistic table.
+            The observed difference in averages is <span class="pop">0.53 minutes</span>, which corresponds to a $t$-statistic of <span class="pop">0.36</span>.
+            <br/>
+<i class="arrowr"></i> That means our observed difference is only 0.36 standard errors from the null value (zero difference). With this $t$-statistic and the degrees of freedom, we can look up the corresponding p-value in a $t$-distribution table.
           </p>
 </div>
 </div>
@@ -1230,9 +1133,6 @@
             There could still be a small, real difference that this study was not able to detect.
           </p>
 </div>
-<p class="fragment question big" data-fragment-index="6">
-          How can we use visualization to better understand what it means for the null hypothesis to be "plausible"?
-        </p>
 <p class="fragment smallest em info right-justify" data-fragment-index="1">
           $\phantom{}^1$ That is, a difference at least as large as the observed 0.53 minutes.
         </p>
@@ -1255,34 +1155,77 @@
 <div class="grid-wrapper">
 <div class="header no-hang">
 <h2>Null Sampling Distribution</h2>
-<p>What is the Null Distribution <i class="fas fa-question big"></i></p>
 </div>
 <div class="content">
-<div class="grid-generic" style="grid-template-columns: 1fr; grid-auto-rows: 1fr; gap: 1vmin; align-items:center;">
-<vizzy class="box-width" data-src="lib/interactive/t-distribution-simulation.html" style="height:85vh;"></vizzy>
+<div class="grid-generic" style="grid-template-columns: 1fr; grid-auto-rows: 86vh; gap: 1vmin; align-items:center;">
+<vizzy class="box-width" data-src="lib/interactive/t-distribution-simulation.html" style="height:85vh;">
+        [
+          {
+            "activate": () =&gt; {
+              window.setNA(30);
+              window.setNB(26);
+              window.setBarA(107.81);
+              window.setBarB(108.34);
+              window.setSigmaA2(4.89**2);
+              window.setSigmaB2(6.25**2, doReset=true);
+            },
+            "reverse": () =&gt; {
+              resetAll();
+            },
+            "index": 0,
+          },
+        {
+          "activate": () =&gt; window.gatherGroups(),
+          "reverse": () =&gt; {
+            window.resetAll();
+          },
+          "index": 1,
+        },
+        {
+          "activate": () =&gt; window.bootstrap(1),
+          "reverse": () =&gt; {
+            data = window.data.filter((d) =&gt; d.group &lt;= 2);
+            histData = histData.filter((v, i) =&gt; i == 0);
+            updateSimulation(data);
+            updateHistInfo();
+            updateHistogram();
+          },
+          "index": 2,
+        },
+        {
+          "activate": () =&gt; window.bootstrap(9),
+          "reverse": () =&gt; {
+            data = data.filter((d) =&gt; d.group &lt;= 2);
+            histData = histData.filter((v, i) =&gt; i &lt; 10);
+            updateSimulation(data);
+            updateHistInfo();
+            updateHistogram();
+          },
+          "index": 3,
+        },
+        {
+          "activate": () =&gt; window.bootstrap(9990),
+          "reverse": () =&gt; {
+            data = data.filter((d) =&gt; d.group &lt;= 2);
+            histData = histData.filter((v, i) =&gt; i &lt; 100);
+            updateSimulation(data);
+            updateHistInfo();
+            updateHistogram();
+          },
+          "index": 4,
+        }
+        ]
+      </vizzy>
 </div>
 </div>
 </div>
 <aside class="notes">
-<p>8 fragments. Imagine you have taken the two samples (red and blue).</p>
-<p>
-    Fragment 1: The null hypothesis says, these two samples are part of the same
-    distribution so we can put them into one big group, that is, breaking their
-    relationships to their respective groups,e.g. frame material in this case.
-  </p>
-<p>
-    Fragment 2: we can then pretend we are taking 2 more random selections from
-    this big group, and then computing these new hypothetical group means and
-    calculating the difference in their means.
-  </p>
-<p>
-    The null distribution then, is the sampling distribution of the the mean
-    difference. Like we took many (run fragments here) many random samples.
-  </p>
-<p>
-    This sampling distribution of the mean differences of the decoupled groups
-    is the null distribution, which will be centered at H0.
-  </p>
+<p>What does "Null Sampling Distribution" mean? What is the null hypothesis? Here we are going to simulate the null sampling distribution for a two-sample t-test (Pooled).</p>
+<p>Fragment 0: Initialize the data and parameters.</p>
+<p>Fragment 1: Gather the groups.</p>
+<p>Fragment 2: Bootstrap 1 time.</p>
+<p>Fragment 3: Bootstrap 9 times.</p>
+<p>Fragment 4: Bootstrap 9990 times.</p>
 </aside>
 <!-- </section> -->
 </section>
@@ -1393,12 +1336,11 @@
 <i class="arrowr"></i> <b>Key assumption:</b> Both groups have the same "true" variance. 
             That's why this is called the <span class="em strong">equal variance t-test</span>.
           </div>
-<p class="fragment" data-fragment-index="5">
-            The t-test uses a <b>t statistic</b> to measure how far apart the sample means are, 
-            relative to the variation expected by chance. It is like our $d$ statistic, 
-            but standardized by the standard error (SE) using the pooled variance $\sigma^2_{p}$ from both groups.
+<p class="fragment smaller" data-fragment-index="5">
+            The t-test compares the difference between sample means to what we'd expect by chance, 
+            using a <b>t statistic</b> standardized by the pooled variance ($\sigma^2_{p}$).
           </p>
-<div class="no-hang small grid-generic" style="grid-template-columns:1fr 1fr;grid-template-rows:1fr;gap:5px;">
+<div class="no-hang small grid-generic" style="grid-template-columns:1fr 1fr;grid-template-rows:1fr;gap:5px;padding-top: 2vmin;">
             $$t = \frac{\bar{x}_A - \bar{x}_B}{\sqrt{\frac{\sigma^2_{p}}{n_1} + \frac{\sigma^2_{p}}{n_2}}}$$
             <p class="small em">Here, $\sigma^2_{p}$ is the "population" variance, which combines the variances from both groups.</p>
 </div>
@@ -1485,7 +1427,7 @@
 <tr>
 <td style="border-bottom: 1px solid black;">Catalyst 1</td>
 <td style="border-bottom: 1px solid black;">93.13</td>
-<td style="border-bottom: 1px solid black;">1.307</td>
+<td style="border-bottom: 1px solid black;">1.308</td>
 <td style="border-bottom: 1px solid black;">8</td>
 </tr>
 <tr>
@@ -1533,7 +1475,7 @@
             </div>
 <div class="grid-generic left-justify small" style="grid-template-columns:1fr;grid-auto-rows:1fr;gap:1vmin;">
 <p class="fragment" data-fragment-index="1">
-<i class="fa-solid fa-arrow-left info"></i> Statistic of interest (e.g. $mean(X_1,X_2;-)$)
+<i class="fa-solid fa-arrow-left info"></i> Statistic of interest (e.g. $f(X_2) - f(X_1)$)
               </p>
 <p class="fragment" data-fragment-index="2">
 <i class="fa-solid fa-arrow-left success"></i> Sampling Distribution of the SOI
@@ -1696,26 +1638,21 @@
 <h2>Effects Of Catalyst On Product Yield</h2>
 </div>
 <div class="content">
-<div class="grid-generic" style="grid-template-columns:1.5fr 1fr;grid-auto-rows:auto;gap:1vmin;">
-<div class="space-h-sm small">
-<pre class="lang-matlab"><code data-trim="">
-% Assume cat1 and cat2 are column vectors of data for Catalyst 1 and 2
+<div class="grid-generic" style="grid-template-columns:1fr 1fr;grid-auto-rows:auto;gap:1vmin;">
+<div class="space-h-sm smaller full-height">
+<pre class="lang-matlab"><code data-trim="">% cat1 and cat2 are yield data for Catalyst 1 and 2
 
 % Sample sizes
-n1 = length(cat1);
-n2 = length(cat2);
+n1 = length(cat1); n2 = length(cat2);
 
 % Means
-mean1 = mean(cat1);
-mean2 = mean(cat2);
+mean1 = mean(cat1); mean2 = mean(cat2);
 
 % Standard deviations (sample)
-std1 = std(cat1, 1); % MATLAB uses 1 for normalization by n-1
-std2 = std(cat2, 1);
+std1 = std(cat1, 1); std2 = std(cat2, 1);
 
 % Variances
-var1 = std1^2;
-var2 = std2^2;
+var1 = var(cat1,1); var2 = var(cat2,1);
 
 % Standard errors of the mean
 sem1 = std1 / sqrt(n1);
@@ -1728,7 +1665,7 @@ t_crit2 = tinv(1 - alpha/2, n2-1);
 ci1 = [mean1 - t_crit1*sem1, mean1 + t_crit1*sem1];
 ci2 = [mean2 - t_crit2*sem2, mean2 + t_crit2*sem2];</code></pre>
 </div>
-<div class="space-h-sm small">
+<div class="space-h-sm smaller full-height">
 <pre class="lang-matlab"><code data-trim="">
 % Difference in means
 diff = mean1 - mean2;
@@ -1794,6 +1731,65 @@ p_val = 2 * tcdf(-abs(t_stat), dof_welch);</code></pre>
 </div>
 </div>
 </div>
+</section>
+<!-- Null Sampling Distribution: Two Box -->
+<section>
+<div class="grid-wrapper">
+<div class="header no-hang">
+<h3>Welch's Null Sampling Distribution</h3>
+</div>
+<div class="content">
+<div class="grid-generic" style="grid-template-columns:1fr;grid-auto-rows:auto;gap:1vmin;">
+<div style="height:85vh;max-height:85vh;">
+<vizzy data-src="lib/interactive/t-simulation-welch.html" style="height:100%;">
+            [
+              {
+                activate: () =&gt; {
+                  window.set_A(8, 93.13, 1.711);
+                  window.set_B(8, 92.86, 14.961, true);
+                  setTimeout(() =&gt; {
+                    window.toggleEffects();
+                  }, 1200);
+                },
+                reverse: () =&gt; {
+                  window.resetAll();
+                  window.toggleEffects(false);
+                },
+                index: -1,
+              },
+              {
+                activate: () =&gt; window.bootstrap(1),
+                reverse: () =&gt; window.resetAll(),
+                index: 0,
+              },
+              {
+                activate: () =&gt; window.bootstrap(9999),
+                reverse: () =&gt; window.resetAll(),
+                index: 1,
+              }
+            ]
+          </vizzy>
+</div>
+</div>
+</div>
+</div>
+<aside class="notes">
+<p>Zero-center each group before sampling.</p>
+<ul class="small" style="margin-top:1em;">
+<li>
+<strong>Catalyst 1:</strong> 89.91 <span class="muted">(89.88, 89.92)</span>
+</li>
+<li>
+<strong>Catalyst 2:</strong> 92.86 <span class="muted">(92.80, 92.93)</span>
+</li>
+<li>
+<strong>Catalyst 1 std:</strong> 1.31
+      </li>
+<li>
+<strong>Catalyst 2 std:</strong> 3.87
+      </li>
+</ul>
+</aside>
 <!-- </section> -->
 </section>
 <section>

@@ -29,31 +29,6 @@
   - Partial cover, spans 2 columns, z-index 2
   - Gradient background, border-radius, margin adjustment
   */
-  /*
-  Provide a generic slide layout using grid css. This is used for 
-  section title content.
-  .grid-wrapper
-  - Responsive grid layout for slides: header, content, footer
-  - fill-view mixin scales to fit view
-  - 3 rows: auto (header), 1fr (content), min-content (footer)
-  - 3 columns: 1fr each
-
-  .header, h2
-  - Centered in header area
-
-  .content
-  - Centered flexbox in content area
-  - Child divs take full width
-
-  .foot-left, .foot-center, .foot-right
-  - Footer areas with respective text alignment, smaller font
-
-  .section-title-content
-  - Specific grid layout for section titles
-  - Areas: section-number, headlines, gap
-  - .section-number: Large, bold, stylized number
-  - .headlines: Column flexbox, custom fonts, colors
-  */
 }
 .reveal .title-slide {
   margin: 0;
@@ -156,6 +131,33 @@
   margin-top: 5px;
   margin-bottom: 0;
   padding: 0;
+}
+.reveal {
+  /*
+  Provide a generic slide layout using grid css. This is used for 
+  section title content.
+  .grid-wrapper
+  - Responsive grid layout for slides: header, content, footer
+  - fill-view mixin scales to fit view
+  - 3 rows: auto (header), 1fr (content), min-content (footer)
+  - 3 columns: 1fr each
+
+  .header, h2
+  - Centered in header area
+
+  .content
+  - Centered flexbox in content area
+  - Child divs take full width
+
+  .foot-left, .foot-center, .foot-right
+  - Footer areas with respective text alignment, smaller font
+
+  .section-title-content
+  - Specific grid layout for section titles
+  - Areas: section-number, headlines, gap
+  - .section-number: Large, bold, stylized number
+  - .headlines: Column flexbox, custom fonts, colors
+  */
 }
 .reveal .grid-wrapper {
   margin: 0;

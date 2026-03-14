@@ -1,0 +1,1680 @@
+<!DOCTYPE html>
+
+<html lang="en-US">
+<head>
+<meta charset="utf-8"/>
+<meta content="notranslate" name="google"/>
+<meta content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" name="viewport"/>
+<title>
+      Lecture 12 - Two-Group Testing When Assumptions Fail, Effect Size
+    </title>
+<link href="favicon.ico" rel="icon" type="image/x-icon"/>
+<link href="./src/css/reset.css" rel="stylesheet"/>
+<link href="./src/css/reveal.css" rel="stylesheet"/>
+<link href="./src/css/revealpack.css" rel="stylesheet"/>
+<link href="./src/theme/drG.css" id="theme" rel="stylesheet"/>
+<!-- highlight.js theme -->
+<link href="./src/theme/magula.css" id="highlight-theme" rel="stylesheet"/>
+<!-- Custom CSS -->
+<!-- Custom Scripts -->
+<!-- Print PDF and Show logic -->
+<script>
+      const params = window.location.search.replace('?', '').split('+');
+            const hasPrintPDF = params.includes('print-pdf');
+            const hasShow = params.includes('show');
+
+            const link = document.createElement('link');
+            link.rel = 'stylesheet';
+            link.type = 'text/css';
+            link.href = hasPrintPDF ? './src/css/print/pdf.css' : './src/css/print/paper.css';
+            document.head.appendChild(link);
+
+            if (hasPrintPDF && hasShow) {
+                const style = document.createElement('style');
+                style.innerHTML = `
+                    html.print-pdf .reveal .slides .pdf-page section .print-invisible,
+                    html.reveal-print .reveal .slides .pdf-page section .print-invisible {
+                        visibility: visible !important;
+                        display: block !important;
+                    }
+                `;
+                document.head.appendChild(style);
+            }
+    </script>
+<!-- Deck CSS Injections -->
+<!-- Deck Script Injections -->
+<!-- Deck Raw Injections -->
+</head>
+<body>
+<div class="reveal">
+<div class="slides">
+<section data-background-image="lib/img/statistics_comp_3.png" id="deck-title-slide">
+<div class="title-slide background">
+<div class="headline">
+<h2 class="r-fit-text">
+                Lecture 12 - Two-Group Testing
+              </h2>
+<h3>
+                When Assumptions Fail, Effect Size
+              </h3>
+</div>
+<div class="sub-header">
+<p class="by">
+                Khris Griffis, Ph.D.
+              </p>
+</div>
+<div class="byline">
+<p class="byinfo">
+                CSULA: ME3040
+              </p>
+</div>
+</div>
+</section>
+<section>
+<div class="grid-wrapper">
+<div class="header">
+<h2>Today's Objectives</h2>
+</div>
+<div class="content">
+<div class="grid-generic full-width left-justify small" style="grid-template-columns: 1fr; grid-auto-rows: 1fr; row-gap: 5vmin">
+<div></div>
+<div class="border-bottom fragment" data-fragment-index="1">
+<p>
+<i class="target"></i> Recap <span class="warning">Welch vs pooled</span> t-tests for two independent groups and when to use each.
+        </p>
+</div>
+<div class="border-bottom fragment" data-fragment-index="2">
+<p>
+<i class="target"></i> Know what to do when assumptions don't hold: <span class="warning">small samples</span> and <span class="warning">nonparametric</span> options (ranks, Mann-Whitney, Wilcoxon rank-sum).
+        </p>
+</div>
+<div class="border-bottom fragment" data-fragment-index="3">
+<p>
+<i class="target"></i> Report <span class="warning">effect size</span> (e.g. CI on $\Delta$, Cohen's $d$) for two-group comparisons.
+        </p>
+</div>
+<div class="border-bottom fragment" data-fragment-index="4">
+<p>
+<i class="target"></i> Use the practice prompts (next slides) as <span class="warning">homework</span> to reinforce two-group testing.
+        </p>
+</div>
+<div></div>
+</div>
+</div>
+</div>
+<aside class="notes">
+  Lecture 12 wraps up two-group (independent) testing: recap Welch vs pooled, when assumptions fail, effect size, and homework practice.
+</aside>
+</section>
+<section>
+<div class="grid-wrapper">
+<div class="header">
+<h2>Recap</h2>
+<p>Welch vs Pooled (Two Independent Groups)</p>
+</div>
+<div class="content">
+<div class="grid-generic full-width left-justify small" style="grid-template-columns: 1fr; row-gap: 3vmin;">
+<p class="info em">Two-group comparison: same null $H_0: \mu_A - \mu_B = 0$. Choose test by variance assumption and sample size.</p>
+<div class="scrollable">
+<table class="dataframe" style="font-size: 0.85em;">
+<thead>
+<tr>
+<th>Test</th>
+<th>When to use</th>
+<th>Variance</th>
+<th>SE (concept)</th>
+<th>df</th>
+</tr>
+</thead>
+<tbody>
+<tr class="fragment" data-fragment-index="1">
+<td><strong>Pooled t</strong></td>
+<td>Equal variances; similar group sizes</td>
+<td>Assume $\Pi_A = \Pi_B$</td>
+<td>$s_p\sqrt{\frac{1}{n_A}+\frac{1}{n_B}}$</td>
+<td>$n_A + n_B - 2$</td>
+</tr>
+<tr class="fragment" data-fragment-index="2">
+<td><strong>Welch's t</strong></td>
+<td>Unequal variances or unsure; robust default</td>
+<td>No assumption</td>
+<td>$\sqrt{\frac{s_A^2}{n_A}+\frac{s_B^2}{n_B}}$</td>
+<td>Welch-Satterthwaite (approx.)</td>
+</tr>
+</tbody>
+</table>
+</div>
+<p class="border-bottom fragment" data-fragment-index="3" style="padding-bottom: 0.5em;">
+<i class="unlocked"></i> Same workflow: collect &amp; plot data → state $H_0$/ $H_A$ → compute $t$ and p-value → decide and interpret. Report effect size (e.g. 95% CI on $\mu_A - \mu_B$).
+      </p>
+</div>
+</div>
+</div>
+<aside class="notes">
+  Single-slide recap: pooled when variances equal; Welch as default when unequal or unknown. Emphasize workflow and reporting effect size.
+</aside>
+</section>
+<section>
+<div class="grid-wrapper">
+<div class="header">
+<h2>When Assumptions Don't Hold</h2>
+</div>
+<div class="content">
+<div class="grid-generic full-width left-justify small" style="grid-template-columns: 1fr; row-gap: 3vmin;">
+<p class="info em">Small $n$, non-normality, or outliers make t-tests less reliable. <span class="success">Use rank-based or resampling alternatives!</span></p>
+<div class="scrollable">
+<table class="dataframe" style="font-size: 0.85em;">
+<thead>
+<tr>
+<th>Setting</th>
+<th>Issue</th>
+<th>Alternative</th>
+</tr>
+</thead>
+<tbody>
+<tr class="fragment" data-fragment-index="1">
+<td><strong>Small samples</strong></td>
+<td>Can't check normality; variance estimates unstable</td>
+<td>Nonparametric or bootstrap (e.g. Big Box / rank-based)</td>
+</tr>
+<tr class="fragment" data-fragment-index="2">
+<td><strong>Non-normal or ordinal</strong></td>
+<td>Mean not a good summary; t-stat unreliable</td>
+<td>Replace values with <strong>ranks</strong>; compare location</td>
+</tr>
+<tr class="fragment" data-fragment-index="3">
+<td><strong>Two independent groups</strong></td>
+<td>Same as above</td>
+<td><strong>Mann-Whitney U</strong> or <strong>Wilcoxon rank-sum</strong> (or bootstrap on ranks / Big Box)</td>
+</tr>
+</tbody>
+</table>
+</div>
+<p class="left-justify big framed border-warning fragment" data-fragment-index="4">
+<i class="unlocked"></i> Core idea: ranks or resampling avoid assuming a normal distribution. For <span class="pop">paired</span> data we use different tools (<span class="em pink">More on this in Lecture 13</span>).
+      </p>
+</div>
+</div>
+</div>
+<aside class="notes">
+  Single slide: when t or Welch is questionable, use small-n / nonparametric options; name Mann-Whitney and Wilcoxon rank-sum for two independent groups; defer paired to L13.
+</aside>
+</section>
+<section data-background-image="lib/img/bg-mouse-small-5.webp" data-background-size="cover" id="section-title-1">
+<div class="grid-wrapper">
+<div class="section-title-content" id="section-content-1">
+<div class="section-number">
+<span class="large-number">
+                  1
+                </span>
+</div>
+<div class="headlines">
+<h2 class="r-fit-text">
+                  Small Sample Sizes?
+                </h2>
+</div>
+</div>
+</div>
+<style>
+  #section-content-1.section-title-content {
+    background-color: rgba(240, 240, 240, 0.6) !important;
+    border-radius: 2rem !important;
+    box-shadow: 0 0 2rem 2rem rgba(240, 240, 240, 0.6) !important;
+  }
+</style>
+<aside class="notes">
+<p>Are we just screwed if our sample sizes are small? Well, not really.</p>
+</aside>
+</section> <!-- End section title -->
+<!-- Sample Size Considerations -->
+<section>
+<div class="grid-wrapper">
+<div class="header">
+<h2>Sample Size Considerations</h2>
+</div>
+<div class="content">
+<div class="grid-generic" style="grid-template-columns:2fr 1fr;grid-auto-rows:auto;gap:3vmin;justify-items: center;">
+<div>
+<p class="left-justify sided border-info">
+          Sometimes, our experiment yields a small amount of data, but we will still need to make inferences, or decisions, based on the outcome.
+        </p>
+<p class="left-justify sided border-warning fragment" data-fragment-index="1">
+          Take for example, a study on the effects of diet on the weight of chickens.
+        </p>
+<p class="left-justify sided border-muted fragment" data-fragment-index="2">
+          A random selection of 10 chickens were fed either a <span class="lavender">linseed diet</span> or a <span class="coral">meatmeal diet</span>.
+        </p>
+<p class="fragment framed border-danger bg-danger-white strong" data-fragment-index="3">
+          We have $N=5$ in each group! What can we do?
+        </p>
+<img alt="Chicken Feed Samples" class="fragment graphic" data-fragment-index="2" src="lib/img/chicken_feed_samples.svg" style="justify-self: center;"/>
+</div>
+<div>
+<div class="smaller" style="line-height: 0.9em;">
+<table border="1" class="dataframe fragment" data-fragment-index="2">
+<thead>
+<tr style="text-align: right;">
+<th>Weight (g)</th>
+<th>Feed Type</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>169</td>
+<td>linseed</td>
+</tr>
+<tr>
+<td>244</td>
+<td>linseed</td>
+</tr>
+<tr>
+<td>213</td>
+<td>linseed</td>
+</tr>
+<tr>
+<td>181</td>
+<td>linseed</td>
+</tr>
+<tr>
+<td>260</td>
+<td>linseed</td>
+</tr>
+<tr>
+<td>380</td>
+<td>meatmeal</td>
+</tr>
+<tr>
+<td>263</td>
+<td>meatmeal</td>
+</tr>
+<tr>
+<td>325</td>
+<td>meatmeal</td>
+</tr>
+<tr>
+<td>258</td>
+<td>meatmeal</td>
+</tr>
+<tr>
+<td>303</td>
+<td>meatmeal</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+</div>
+</div>
+</div>
+</section>
+<!-- Small Sample Size -->
+<section>
+<div class="grid-wrapper">
+<div class="header">
+<h2>Small Sample Size</h2>
+</div>
+<div class="content">
+<div class="grid-generic" style="grid-template-columns:1fr 1fr;grid-auto-rows:auto;gap:1vmin;">
+<div class="left-justify">
+<p class="strong smaller">A Small Sample Size Causes Several Problems:</p>
+<ul class="smallest">
+<li class="emoji-stop_sign fragment" data-fragment-index="1"> Violations of Normal Assumptions (skewness, kurtosis, etc.) are impossible to detect.</li>
+<li class="emoji-stop_sign fragment" data-fragment-index="2"> No protection against violations (outliers).</li>
+<li class="emoji-stop_sign fragment" data-fragment-index="3"> Estimates of variance are imprecise (and thus, confidence intervals and t-tests are unreliable).</li>
+<li class="emoji-stop_sign fragment" data-fragment-index="4"> The distribution of the test statistic is not normal, and so the distribution of the test statistic is not known.</li>
+</ul>
+<p class="fragment smaller" data-fragment-index="5">Even bootstrapping the median difference is unstable:
+        </p>
+<img alt="Chicken feed null median" class="graphic fragment half-width" data-fragment-index="5" src="lib/img/chicken_feed_null_median.svg" style="align-self: center;justify-self: center;"/>
+</div>
+<div>
+<p class="fragment smallest" data-fragment-index="6">
+          Nature agrees, the <span class="strong">solution:</span> Use non-parametric tests.
+        </p>
+<img alt="NPG Stats Reporting" class="graphic fragment" data-fragment-index="6" src="lib/img/npg_stats_reporting.png" style="align-self: center;justify-self: center;"/>
+</div>
+</div>
+</div>
+</div>
+</section>
+<!-- Slide 1: Mann–Whitney U / Rank-Sum Definitions -->
+<section>
+<div class="grid-wrapper">
+<div class="header">
+<h2>Mann—Whitney U, Definition</h2>
+</div>
+<div class="content">
+<div class="grid-generic" style="grid-template-columns:1fr 1fr;grid-auto-rows:auto;gap:2vmin;">
+<!-- Left column -->
+<div class="no-hang small">
+<p class="strong small">Data</p>
+<p class="smaller">
+            Two independent samples:
+            \(\{X_1,\dots,X_{n_1}\}\) and
+            \(\{Y_1,\dots,Y_{n_2}\}\).
+            <br/>
+            Total sample size \(n=n_1+n_2\).
+          </p>
+<p class="strong fragment" data-fragment-index="1">Ranks</p>
+<p class="smaller fragment" data-fragment-index="1">
+            Combine all observations and assign ranks
+            \(r(\cdot)\in\{1,\dots,n\}\).
+            <br/>
+            Ties receive the average (midrank).
+          </p>
+<p class="strong fragment" data-fragment-index="2">Wilcoxon Rank Sum</p>
+<p class="small fragment" data-fragment-index="2">
+            \[
+            R_X=\sum_{i=1}^{n_1} r(X_i)
+            \]
+          </p>
+<p class="smaller fragment border-left-4x border-ucla-lighter-blue" data-fragment-index="3">
+            If group \(X\) tends to produce larger values,
+            it receives larger ranks,
+            so \(R_X\) becomes large.
+          </p>
+</div>
+<!-- Right column -->
+<div class="no-hang small">
+<p class="strong fragment" data-fragment-index="4">
+            Mann—Whitney Statistic
+          </p>
+<p class="smaller fragment" data-fragment-index="4">
+            The statistic counts pairwise wins:
+            \[
+            U_X=
+            \sum_{i=1}^{n_1}\sum_{j=1}^{n_2}
+            \Big[
+            \mathbf{1}(X_i&gt;Y_j)
+            +\tfrac12\mathbf{1}(X_i=Y_j)
+            \Big]
+            \]
+          </p>
+<p class="small border-left-4x border-info fragment" data-fragment-index="5">
+<span class="strong">Rank equivalence</span>
+<br/>
+            \[
+            U_X = R_X - \frac{n_1(n_1+1)}{2}
+            \]
+            \[
+            U_Y = n_1 n_2 - U_X
+            \]
+          </p>
+<p class="smaller fragment border-left-4x border-lavender" data-fragment-index="6">
+            The statistic measures how often values in one group
+            exceed values in the other group.
+          </p>
+</div>
+</div>
+</div>
+</div>
+<aside class="notes">
+<p><strong>Instructor notes</strong></p>
+<p>
+    Emphasize that U is fundamentally a pairwise comparison statistic.
+    It counts wins between groups.
+    </p>
+<p>
+    The rank formulation is computationally convenient.
+    Both statistics contain identical information.
+    </p>
+</aside>
+</section>
+<!-- Slide 2: Mann–Whitney Sampling Distribution -->
+<section>
+<div class="grid-wrapper">
+<div class="header">
+<h2>Mann—Whitney Test Statistic</h2>
+</div>
+<div class="content">
+<div class="grid-generic" style="grid-template-columns:1fr 1fr;grid-auto-rows:auto;gap:2vmin;">
+<!-- Left -->
+<div class="no-hang small">
+<p class="strong">Null hypothesis</p>
+<p class="small">
+          \[
+          H_0: F_X(t)=F_Y(t)
+          \]
+          \[
+          H_A: F_X(t)\ne F_Y(t)
+          \]
+          </p>
+<p class="smaller border-left-4x border-ucla-lighter-blue">
+            Under \(H_0\), ranks are randomly distributed
+            between the two groups.
+          </p>
+<p class="strong fragment" data-fragment-index="1">
+            Mean of the statistic
+          </p>
+<p class="small fragment" data-fragment-index="1">
+          \[
+          \mu_U=\frac{n_1 n_2}{2}
+          \]
+          </p>
+<p class="strong fragment" data-fragment-index="2">
+            Standard error
+          </p>
+<p class="small fragment" data-fragment-index="2">
+          \[
+          SE_U=
+          \sqrt{\frac{n_1 n_2 (n_1+n_2+1)}{12}}
+          \]
+          </p>
+</div>
+<!-- Right -->
+<div class="no-hang small">
+<p class="strong fragment" data-fragment-index="3">
+            Normal approximation
+          </p>
+<p class="small fragment" data-fragment-index="3">
+          \[
+          Z=
+          \frac{U-\mu_U}{SE_U}
+          \]
+          </p>
+<p class="smaller fragment border-left-4x border-info" data-fragment-index="4">
+            For moderate or large samples,
+            the distribution of \(U\) is well approximated
+            by a normal distribution.
+          </p>
+<p class="strong fragment" data-fragment-index="5">
+            p-value
+          </p>
+<p class="small fragment" data-fragment-index="5">
+            Compute the probability of observing a value
+            at least as extreme as the observed \(Z\)
+            under the standard normal distribution.
+          </p>
+<p class="small fragment border-left-4x border-success" data-fragment-index="6">
+            Two-sided test:
+            \[
+            p = 2\,P(|Z| \ge |z_{obs}|)
+            \]
+          </p>
+</div>
+</div>
+</div>
+</div>
+<aside class="notes">
+<p><strong>Instructor notes</strong></p>
+<p>
+    Under the null hypothesis the two groups are exchangeable.
+    That means ranks are randomly assigned across groups.
+    </p>
+<p>
+    The expected number of wins is half the total comparisons.
+    That produces the mean n1*n2/2.
+    </p>
+<p>
+    For small samples exact tables exist,
+    but most software uses the normal approximation.
+    </p>
+</aside>
+</section>
+<!-- Slide 2: Assign Ranks to the Chicken Weights -->
+<section data-auto-animate="">
+<div class="grid-wrapper">
+<div class="header">
+<h2>Assign Ranks to the Weights</h2>
+</div>
+<div class="content">
+<div class="grid-generic" style="grid-template-columns:1.35fr 1fr;grid-auto-rows:auto;gap:2vmin;">
+<!-- Left: table in original row order -->
+<div class="framed full-height">
+<p class="small">
+            Ranks are assigned by ordering all weights from smallest to largest.
+            Below, the rows stay in the <span class="em">original table order</span>.
+          </p>
+<table border="1" class="dataframe small" style="width:55%;margin-top:0.75vmin;">
+<thead>
+<tr style="text-align:right;">
+<th style="text-align:right;width:fit-content;">Weight</th>
+<th style="text-align:left;">Group</th>
+<th style="text-align:right;">Rank</th>
+</tr>
+</thead>
+<tbody>
+<tr class="fragment" data-fragment-index="1">
+<td style="text-align:right;">169</td>
+<td style="text-align:left;">linseed</td>
+<td style="text-align:right;"><span class="lavender strong">1</span></td>
+</tr>
+<tr class="fragment" data-autoslide="250" data-fragment-index="4">
+<td style="text-align:right;">244</td>
+<td style="text-align:left;">linseed</td>
+<td style="text-align:right;"><span class="lavender strong">4</span></td>
+</tr>
+<tr class="fragment" data-fragment-index="3">
+<td style="text-align:right;">213</td>
+<td style="text-align:left;">linseed</td>
+<td style="text-align:right;"><span class="lavender strong">3</span></td>
+</tr>
+<tr class="fragment" data-fragment-index="2">
+<td style="text-align:right;">181</td>
+<td style="text-align:left;">linseed</td>
+<td style="text-align:right;"><span class="lavender strong">2</span></td>
+</tr>
+<tr class="fragment" data-autoslide="250" data-fragment-index="6">
+<td style="text-align:right;">260</td>
+<td style="text-align:left;">linseed</td>
+<td style="text-align:right;"><span class="lavender strong">6</span></td>
+</tr>
+<tr class="fragment" data-fragment-index="10">
+<td style="text-align:right;">380</td>
+<td style="text-align:left;">meatmeal</td>
+<td style="text-align:right;"><span class="coral strong">10</span></td>
+</tr>
+<tr class="fragment" data-autoslide="250" data-fragment-index="7">
+<td style="text-align:right;">263</td>
+<td style="text-align:left;">meatmeal</td>
+<td style="text-align:right;"><span class="coral strong">7</span></td>
+</tr>
+<tr class="fragment" data-autoslide="250" data-fragment-index="9">
+<td style="text-align:right;">325</td>
+<td style="text-align:left;">meatmeal</td>
+<td style="text-align:right;"><span class="coral strong">9</span></td>
+</tr>
+<tr class="fragment" data-autoslide="250" data-fragment-index="5">
+<td style="text-align:right;">258</td>
+<td style="text-align:left;">meatmeal</td>
+<td style="text-align:right;"><span class="coral strong">5</span></td>
+</tr>
+<tr class="fragment" data-autoslide="250" data-fragment-index="8">
+<td style="text-align:right;">303</td>
+<td style="text-align:left;">meatmeal</td>
+<td style="text-align:right;"><span class="coral strong">8</span></td>
+</tr>
+</tbody>
+</table>
+</div>
+<!-- Right: ranks graphic as reference -->
+<div class="no-hang full-height">
+<div class="framed">
+<p class="strong">Where the ranks come from</p>
+<p class="small muted">
+              Read each point's rank from the ordered list, then place it into the table row for that observation.
+              No ties here, so ranks are \(1\) through \(10\).
+            </p>
+<img alt="Chicken feed ranks" class="graphic" src="lib/img/chicken_feed_ranks.svg" style="width:100%;align-self:center;justify-self:center;"/>
+<p class="smaller no-hang fragment" data-fragment-index="11" style="margin-top:0.9vmin;">
+              Rank sums:
+              $$R_{\text{linseed}}=\class{lavender}{1+4+3+2+6}= \class{lavender}{16},$$
+              $$R_{\text{meatmeal}}=\class{coral}{10+7+9+5+8}= \class{coral}{39}.$$
+            </p>
+</div>
+</div>
+</div>
+</div>
+</div>
+<aside class="notes">
+    Emphasize: ranks are computed from the pooled ordering, but the table keeps the original row order.
+    After ranks are assigned, computing R is just summing ranks within each group.
+  </aside>
+</section>
+<!-- Slide — Mann&mdash;Whitney U / Rank-Sum (ranksums) Calculation -->
+<section>
+<div class="grid-wrapper">
+<div class="header">
+<h2>Rank-Based Tests</h2>
+</div>
+<div class="content">
+<div class="grid-generic" style="grid-template-columns:2fr 1.25fr;gap:2vmin;">
+<!-- Left: data, ranks, U and z -->
+<div>
+<p class="smaller fragment" data-fragment-index="1">
+            Calculate the sum of ranks for each group:<br/>
+            $R_{\text{linseed}} = \class{lavender}{16}, R_{\text{meatmeal}} = \class{coral}{39}$
+          </p>
+<p class="smaller fragment strong" data-fragment-index="2">Calculate the Mann—Whitney U statistic:</p>
+<p class="small fragment" data-fragment-index="3">
+            \(W_{\text{linseed}} = R_{\text{linseed}} - \frac{n_1(n_1+1)}{2}
+            = 16 - \frac{5\cdot6}{2} = 16 - 15 = 1.\)
+          </p>
+<p class="small fragment" data-fragment-index="3">
+            \(W_{\text{meatmeal}} = R_{\text{meatmeal}} - \frac{n_2(n_2+1)}{2}
+            = 39 - \frac{5\cdot6}{2} = 39 - 15 = 24.\)
+          </p>
+<p class="small fragment" data-fragment-index="4">
+<b>Mann—Whitney</b> \(U = W_{\text{linseed}} = 1\) (use the smaller U).
+          </p>
+<p class="small fragment" data-fragment-index="5">
+<b>Normal approximation</b> (two-sided):<br/>
+            \(\mu_U = \frac{n_1 n_2}{2} = \frac{5\cdot5}{2} = 12.5,\quad
+              \sigma_U^2 = \frac{n_1 n_2 (n_1+n_2+1)}{12} = \frac{5\cdot5\cdot11}{12} = 22.9167\).
+            <br/>
+            \(z = \dfrac{U_1 - \mu_U}{\sqrt{\sigma_U^2}}
+               = \dfrac{1 - 12.5}{\sqrt{22.9167}}
+               \approx -2.402.\)
+          </p>
+<p class="smaller fragment no-hang" data-fragment-index="6">
+<span class="strong">Two-sided p-value</span> from \(z\):<br/>
+            \[
+              p = P(Z \leq -|z|) + P(Z \geq |z|) = 2 \cdot \Phi(-2.402)
+            \]
+            For \(z = -2.402\), \(p \approx 0.016\).
+          </p>
+</div>
+<!-- Right: figure -->
+<div class="no-hang">
+<img alt="Chicken feed ranks" class="graphic" src="lib/img/chicken_feed_ranks.svg" style="align-self: center;justify-self: center;"/>
+<img alt="Chicken feed sample distributions" src="lib/img/chicken_feed_samples.svg" style="width:100%;border:1px solid #ccc;"/>
+</div>
+</div>
+</div>
+</div>
+<aside class="notes">
+  n1 = n2 = 5, no ties. Use W = R - n(n+1)/2, then U = W (equivalently U = n1*n2 + n1(n1+1)/2 - R). 
+  Normal approx: z = (U - n1 n2 / 2) / sqrt(n1 n2 (n1 + n2 + 1) / 12). 
+  Report exact p for small samples; ranksums gives z-based p ≈ 0.016.
+  </aside>
+</section>
+<!-- Rank-Based Tests -->
+<section>
+<div class="grid-wrapper">
+<div class="header">
+<h2>Rank-Based Tests</h2>
+</div>
+<div class="content">
+<div class="grid-generic" style="grid-template-columns:2fr 1.2fr;grid-auto-rows:auto;gap:1vmin;">
+<div class="left-justify">
+<p class="smaller">
+          Rank-based tests are a type of non-parametric test that are used to test the difference between two groups.
+        </p>
+<p class="smaller">
+          The idea is to rank the data, effectively putting the data in a uniform scale, robust to small sample sizes, and non-Gaussian distributed, then testing the difference between the mean ranks.
+        </p>
+<p class="fragment strong small" data-fragment-index="1">Procedure:</p>
+<ul class="small">
+<li class="emoji-goggles fragment" data-fragment-index="1">Assume a <span class="s-quote">Big Box</span> and merge the data:<br>
+          $\left[ \class{lavender}{169,244,213,181,260}, \class{coral}{380,263,325,258,303} \right]$</br></li>
+<li class="emoji-goggles fragment" data-fragment-index="2">Rank the data:<br>
+          $\left[ \class{lavender}{1,4,3,2,6}, \class{coral}{10,7,9,5,8} \right]$</br></li>
+<li class="emoji-goggles fragment" data-fragment-index="3">Calculate the mean rank for each group:<br>
+          $\class{lavender}{3.2}, \class{coral}{7.8}$</br></li>
+<li class="emoji-goggles fragment" data-fragment-index="4">Calculate the difference in mean ranks $\Delta$: $-4.6$.</li>
+</ul>
+<p class="fragment small" data-fragment-index="5">
+          Is this big? <span class="muted fragment" data-fragment-index="6">Do bigger ranks fall within one group or the other more frequently?</span>
+</p>
+</div>
+<div>
+<img alt="Chicken feed null ranks" class="graphic fragment full-width" data-fragment-index="4" src="lib/img/chicken_feed_null_rank.svg" style="align-self: center;justify-self: center;"/>
+<p class="fragment smaller" data-fragment-index="7">
+          The p-value is the probability of observing a difference in mean ranks at least as extreme as the observed difference, <span class="danger">assuming the null hypothesis is true</span>.
+        </p>
+</div>
+</div>
+</div>
+</div>
+<aside class="notes">
+<p>What is the null hypothesis here? The p-value answers the question: "If two samples are drawn from the same population, what's the chance of finding a difference in mean ranks at least as extreme as the one observed?"</p>
+</aside>
+</section>
+<!-- Bootstrapping -->
+<section>
+<div class="grid-wrapper">
+<div class="header">
+<h2>Bootstrapping</h2>
+</div>
+<div class="content">
+<div class="grid-generic" style="grid-template-columns:1fr;grid-auto-rows:auto;gap:1vmin;">
+<div class="space-h-sm smaller">
+<pre class="lang-matlab"><code data-trim="">% Compute ranks for pooled samples
+joined = [datasetA(:); datasetB(:)];
+ranks = tiedrank(joined);
+
+% Get group sizes
+nA = numel(datasetA);
+nB = numel(datasetB);
+
+% Split ranks by group
+rankA = ranks(1:nA);
+rankB = ranks(nA+1:end);
+
+% Observed difference in mean ranks
+orig_diff = mean(rankA) - mean(rankB);
+
+% Bootstrap to build null distribution
+nBoots = 10000;
+differences = zeros(1, nBoots);
+
+for i = 1:nBoots
+    % Bootstrap: resample full pooled data
+    boot_data = datasample(joined, numel(joined), 'Replace', true);
+    % Re-compute ranks in resample
+    boot_ranks = tiedrank(boot_data);
+    % Split ranks by group
+    boot_rankA = boot_ranks(1:nA);
+    boot_rankB = boot_ranks(nA+1:end);
+    % Store difference in mean ranks
+    differences(i) = mean(boot_rankA) - mean(boot_rankB);
+end</code></pre>
+</div>
+</div>
+</div>
+</div>
+<!-- </section> -->
+</section>
+<section data-background-image="lib/img/bg-mice-examine-dark-06.webp" id="section-title-2">
+<div class="grid-wrapper">
+<div class="section-title-content" id="section-content-2">
+<div class="section-number">
+<span class="large-number">
+                  2
+                </span>
+</div>
+<div class="headlines">
+<h2 class="r-fit-text">
+                  Effect Size
+                </h2>
+<h3>
+                  For Two
+                </h3>
+<h3>
+                  Samples
+                </h3>
+</div>
+</div>
+</div>
+<style>
+  #section-content-2.section-title-content {
+    background-color: rgba(240, 240, 240, 0.6) !important;
+    border-radius: 2rem !important;
+    box-shadow: 0 0 2rem 2rem rgba(240, 240, 240, 0.6) !important;
+  }
+</style>
+<aside class="notes">
+<p>Section Notes</p>
+</aside>
+</section>
+<!-- What Is Effect Size -->
+<section>
+<div class="grid-wrapper">
+<div class="header">
+<h2>What Is Effect Size</h2>
+</div>
+<div class="content">
+<div class="grid-generic" style="grid-template-columns:1fr;grid-auto-rows:auto;gap:1vmin;">
+<div style="justify-self:center;justify-items:center;">
+<img alt="Effect Size Nakagawa Cuthill" src="lib/img/effect_size_nakagawa_cuthill.png" style="width:50%;"/>
+</div>
+<div class="quoted smallest">
+<p>
+          Null hypothesis significance testing (NHST) is the dominant statistical approach in biology, although it has many,
+          frequently unappreciated, problems. Most importantly, NHST does not provide us with two crucial pieces of
+          information: (1) the magnitude of an effect of interest, and (2) the precision of the estimate of the magnitude of
+          that effect. ... Combined use of an effect size and its CIs enables one to assess the relationships within data more effectively
+          than the use of p values, regardless of statistical significance.
+        </p>
+</div>
+</div>
+</div>
+</div>
+</section>
+<!-- Effect Size -->
+<section>
+<div class="grid-wrapper">
+<div class="header">
+<h2>Effect Size</h2>
+</div>
+<div class="content">
+<div class="grid-generic" style="grid-template-columns:2fr 1fr;grid-auto-rows:auto;gap:1vmin;">
+<p class="left-justify sided border-info" style="grid-column:1/3;">
+<span class="info">Effect Size</span> is a measure of the magnitude of the <span class="success">Statistic of Interest</span> between two groups.
+      </p>
+<div class="left-justify smaller">
+<p class="fragment" data-fragment-index="1">
+          The new idea here is to put a confidence interval on the $\Delta$. Similar to the confidence interval on the statistic of interest, we can put a confidence interval, e.g., pivotal or percentile, on the observed effect.
+        </p>
+<div class="info">
+<ul>
+<li class="fragment" data-fragment-index="2">There is no "Null" hypothesis.</li>
+<li class="fragment" data-fragment-index="3">Resample new <span class="s-quote">statistics</span> from each group separately.</li>
+<li class="fragment" data-fragment-index="4">Calculate the <span class="success">Statistic of Interest</span> (difference, raito, etc.) from the resampled statistics.</li>
+<li class="fragment" data-fragment-index="5">Repeat the process <span class="info">10,000</span> times.</li>
+<li class="fragment" data-fragment-index="6">Calculate the <span class="success">Confidence Interval</span> on the statistic of interest.</li>
+</ul>
+</div>
+</div>
+<div class="fragment" data-fragment-index="2">
+<img alt="Box Model for Difference" src="lib/img/box_model_diff.svg" style="width:100%;"/>
+</div>
+</div>
+</div>
+</div>
+<aside class="notes">
+<p>We will refer to "Statistic of Interest" as "Effect Size" from here on.</p>
+</aside>
+</section>
+<section>
+<div class="grid-wrapper">
+<div class="header">
+<h2>Effects Of Catalyst On Product Yield</h2>
+</div>
+<div class="content">
+<div class="grid-generic" style="grid-template-columns:1fr;grid-auto-rows:auto;gap:5px;">
+<div class="grid-generic" style="grid-template-columns:1.2fr 1fr;grid-template-rows:1fr;gap:5px;margin-bottom:1vmin;">
+<div>
+<p class="left-justify">
+              Two catalysts are being analyzed to determine
+              how they affect the mean yield of a chemical
+              process. Specifically, catalyst 1 is currently used;
+              but catalyst 2 is acceptable. Because catalyst 2 is
+              cheaper, it should be adopted, <span class="em pop">if it does not
+                change the process yield.</span>
+</p>
+<div class="full-width">
+<table class="fragment" data-fragment-index="1" style="border-collapse: collapse; border: none;">
+<thead>
+<tr class="small strong">
+<th style="border-bottom: double;">Catalyst</th>
+<th style="border-bottom: double;">Mean (mol)</th>
+<th style="border-bottom: double;">95% CI (mol)</th>
+<th style="border-bottom: double;">Count</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="border-bottom: 1px solid black;">Catalyst 1</td>
+<td style="border-bottom: 1px solid black;">89.91</td>
+<td style="border-bottom: 1px solid black;">(89.89, 89.94)</td>
+<td style="border-bottom: 1px solid black;">8</td>
+</tr>
+<tr>
+<td>Catalyst 2</td>
+<td>92.86</td>
+<td>(92.84, 92.94)</td>
+<td>8</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+<div>
+<img class="fragment" data-fragment-index="2" src="lib/img/catalyst_yield_data.svg" style="width:100%;"/>
+</div>
+</div>
+<div>
+<p class="question bg-info-white fragment" data-fragment-index="3">Are the mean product yields different</p>
+<p class="fragment em" data-fragment-index="4">What is the uncertainty in our observed effect size?</p>
+</div>
+</div>
+</div>
+</div>
+</section>
+<!-- Null Sampling Distribution: Two Box -->
+<section>
+<div class="grid-wrapper">
+<div class="header no-hang">
+<h2>Bootstrap Effect Size ($\hat{\Delta}$)</h2>
+</div>
+<div class="content">
+<div class="grid-generic" style="grid-template-columns:1fr;grid-auto-rows:auto;gap:1vmin;">
+<div style="height:85vh;max-height:85vh;">
+<vizzy data-src="lib/interactive/t-simulation-welch.html" style="height:100%;">
+            [
+              {
+                activate: () =&gt; {
+                  window.set_A(8, 89.90, 1.711886);
+                  window.set_B(8, 92.86, 14.965279, true);
+                  window.resetAll();
+                },
+                reverse: () =&gt; window.resetAll(),
+                index: 1,
+              },
+              {
+                activate: () =&gt; window.bootstrap(1),
+                reverse: () =&gt; window.resetAll(),
+                index: 2,
+              },
+              {
+                activate: () =&gt; window.bootstrap(9999),
+                reverse: () =&gt; window.resetAll(),
+                index: 3,
+              }
+            ]
+          </vizzy>
+</div>
+</div>
+</div>
+</div>
+</section>
+<!-- Catalyst Yield results -->
+<section>
+<div class="grid-wrapper">
+<div class="header">
+<h2>Effects Of Catalyst On Product Yield</h2>
+</div>
+<div class="content">
+<div class="grid-generic" style="grid-template-columns:1fr;grid-auto-rows:auto;gap:5px;">
+<div class="grid-generic" style="grid-template-columns:1.2fr 1fr;grid-template-rows:1fr;gap:5px;margin-bottom:1vmin;">
+<div>
+<p class="left-justify">
+              Reviewing the results from our catalyst yield experiment, we can then evaluate the effect size to make a better informed decision about whether to switch to the new catalyst.
+            </p>
+<div class="full-width">
+<table style="border-collapse: collapse; border: none;">
+<thead>
+<tr class="small strong">
+<th style="border-bottom: double;">Method</th>
+<th style="border-bottom: double;">Statistic</th>
+<th style="border-bottom: double;">Calculation</th>
+<th style="border-bottom: double;">p-value</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="border-bottom: 1px solid black;">Bootstrap</td>
+<td class="danger" style="border-bottom: 1px solid black;">$\Delta \bar{x}$</td>
+<td style="border-bottom: 1px solid black;">2.946</td>
+<td style="border-bottom: 1px solid black;">0.0259</td>
+</tr>
+<tr>
+<td style="border-bottom: 1px solid black;">Formula</td>
+<td style="border-bottom: 1px solid black;"><span class="em">t</span>-Welch</td>
+<td style="border-bottom: 1px solid black;">2.0408</td>
+<td style="border-bottom: 1px solid black;">0.0732</td>
+</tr>
+<tr class="fragment" data-fragment-index="1">
+<td class="small" style="border-bottom: 1px solid black;">Effect Size</td>
+<td class="info" style="border-bottom: 1px solid black;">$\Delta \bar{x}$</td>
+<td class="smaller" style="border-bottom: 1px solid black;">$(0.64,\, 5.96)$</td>
+<td style="border-bottom: 1px solid black;">-</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+<div>
+<svg id="catalyst_yield_null_effects" style="width:100%;" viewbox="0 0 648 432">
+<use xlink:href="lib/img/catalyst_yield_null_effects.svg#axes_1"></use>
+<!-- <use xlink:href="lib/img/catalyst_yield_null_effects.svg#axes_3" class="fragment" data-fragment-index="2"></use> -->
+<use class="fragment" data-fragment-index="2" xlink:href="lib/img/catalyst_yield_null_effects.svg#axes_2"></use>
+<use class="fragment" data-fragment-index="2" xlink:href="lib/img/catalyst_yield_null_effects.svg#axes_4"></use>
+<use class="fragment" data-fragment-index="3" xlink:href="lib/img/catalyst_yield_null_effects.svg#axes_5"></use>
+</svg>
+</div>
+</div>
+<div class="grid-generic" style="grid-template-columns:1fr 1fr;grid-auto-rows:auto;gap:1vmin;">
+<p class="fragment smaller" data-fragment-index="2" style="grid-column:1/3;">
+<i class="arrowr" style="font-size:150%"></i> We can visualize our <span class="info">effect size distribution</span>, centered on the observed effect size.
+          </p>
+<p class="question bg-info-white fragment small" data-fragment-index="3">Assessing our confidence interval</p>
+<p class="fragment em" data-fragment-index="4">Is 0.64 <span class="info">impactfully</span> different from 0?</p>
+</div>
+</div>
+</div>
+</div>
+<aside class="notes">
+<p>Since our confidence interval does not include 0, we might consider there to be a possible effect. However, the lower 2.5% is not that difference from 0, should we be be certain? Probably not.</p>
+<p>What is the magnitude and direction of the effect? We could say that the effect is better yield, under our testing conditions, and cheaper, what would you suggest to your PI?</p>
+</aside>
+</section>
+<!-- Bootstrap Algorithm -->
+<section>
+<div class="grid-wrapper">
+<div class="header">
+<h2>Bootstrap Algorithm</h2>
+</div>
+<div class="content">
+<div class="grid-generic" style="grid-template-columns:2fr 1fr;grid-auto-rows:auto;gap:1vmin;">
+<div class="smaller">
+<div class="space-h-sm small">
+<pre class="lang-matlab"><code data-trim="">% Initialize
+nBootstraps = 10000;
+descriptor = @mean;
+bootstrapDifferences = zeros(1, nBootstraps);
+
+% Get Lengths
+nA = length(boxA);
+nB = length(boxB);
+
+% Bootstrap Loop
+for i = 1:nBootstraps
+    resampledBoxA = datasample(boxA, nA, 'Replace', true);
+    resampledBoxB = datasample(boxB, nB, 'Replace', true);
+    bootstrapDifferences(i) = descriptor(resampledBoxA) - descriptor(resampledBoxB);
+end
+
+% Use percentile method to determine Critical Interval alpha=0.05
+confidenceLimits = [0.025, 0.975];
+CI95 = prctile(bootstrapDifferences, confidenceLimits * 100);
+          </code></pre>
+</div>
+<p class="fragment small em" data-fragment-index="1">
+            Note: The <span class="s-quote">percentile method</span> is shown, but we could use the BCa, or Pivotal method just as well.
+          </p>
+</div>
+<div>
+<img alt="Box Model for Difference" src="lib/img/box_model_diff.svg" style="width:100%;"/>
+</div>
+</div>
+</div>
+</div>
+</section>
+<!-- Cohen's d -->
+<section>
+<div class="grid-wrapper">
+<div class="header">
+<h2>Cohen's Effect Size (d,$\delta$)</h2>
+</div>
+<div class="content">
+<div class="grid-generic" style="display:grid; grid-template-columns:1fr 1fr; grid-auto-rows:auto; gap:1vmin;">
+<!-- Main formula and info -->
+<div class="small">
+<p class="smaller">
+<strong>What is Cohen's d?</strong> <br/>
+            A unitless, standardized measure of the size of a mean difference. It tells us how many standard deviations apart two group means are.
+          </p>
+<p class="smaller bg-info-alpha-02 fragment" data-fragment-index="2" style="margin-bottom:4px;">
+            $$d = \frac{\bar{x}_A - \bar{x}_B}{s}$$
+            <br/>
+            where \( \bar{x}_A, \bar{x}_B \) are <span class="u">sample means</span>, and \( s \) is a standard deviation.<br/>
+<span class="muted smallest">For true populations, use \( \mu \), \( \sigma \). For sample data, use sample means/stddev.</span>
+</p>
+</div>
+<div>
+<p class="smaller no-hang fragment" data-fragment-index="3">
+<strong>So what is <span class="math">s</span> ($s_p$, $s_w$)?</strong>
+</p>
+<div class="grid-generic" style="grid-template-columns:1fr 1fr;grid-auto-rows:auto;gap:1vmin;">
+<div>
+<p class="smaller no-hang fragment" data-fragment-index="4">
+                For <span class="u">equal variance</span>, use:
+              </p>
+<p class="monospaced smallest no-hang fragment" data-fragment-index="5" style="margin-bottom:0;">
+                $$s_p = \sqrt{ \frac{(n_A-1)s_A^2 + (n_B-1)s_B^2 }{ n_A + n_B - 2 } }$$
+              </p>
+</div>
+<div>
+<p class="smaller no-hang fragment" data-fragment-index="6">
+                For <span class="u">unequal variance</span>, use:
+              </p>
+<p class="monospaced smallest no-hang fragment" data-fragment-index="7">
+                $$s_w = \sqrt{ \frac{s_A^2 + s_B^2}{2}}$$
+              </p>
+</div>
+</div>
+<p class="smallest info-light fragment" data-fragment-index="8" style="margin-top:5px;">
+<b>Relationship to t-stat:</b>
+            $$t = d \times \sqrt{\frac{n_A n_B}{n_A + n_B}}$$
+          </p>
+</div>
+<!-- Interpretation and guidance (shrunk to fit) -->
+<div class="grid-generic smaller" style="grid-column:1/3;grid-template-columns:1fr 2fr;grid-auto-rows:auto;gap:1vmin;">
+<div>
+<span class="em fragment" data-fragment-index="9">How do we interpret $\delta$?</span>
+<ul class="smaller fragment" data-fragment-index="10" style="margin-top:0.35em;">
+<li><span class="strong">Small:</span> \( |d| \sim 0.2-0.3 \)</li>
+<li><span class="strong">Medium:</span> \( |d| \sim 0.5 \)</li>
+<li><span class="strong">Large:</span> \( |d| \sim 0.8+ \)</li>
+</ul>
+</div>
+<div class="framed border-muted fragment" data-fragment-index="11">
+<p class="smallest warning" style="margin-top:2px;">
+<em>These are rough guidelines (Cohen, 1969); context matters!</em>
+</p>
+<hr class="muted" style="margin:1px 0 1px 0;"/>
+<ul class="smallest" style="margin-top:4px;">
+<li>Because $\delta$ is unitless, it allows comparison of effect size across studies and scales.</li>
+<li>Reporting $\delta$ alongside a confidence interval for the mean difference helps answer: not just "is there an effect?" but "how much of an effect?".</li>
+<li>If group spreads differ <em>greatly</em>, interpretation may be tricky—report $s_A$, $s_B$ explicitly.</li>
+</ul>
+</div>
+</div>
+</div>
+</div>
+</div>
+<aside class="notes">
+<p>Equal vairance is used by default, this s_pooled is the same as student's t-test.</p>
+<p>More welch like, we use the average varaince, assuming they are different.</p>
+<p>
+      Cohen's d lets us quantify the size of a difference in a standardized way—how much did the means separate, relative to the "noise"? "One standard deviation" is conceptually large in many fields. Always clarify if you use sample or population sd, and don't over-interpret d thresholds; they're helpful for context, not for rigid decisions.
+    </p>
+<p>This is just like Cohen's d, except that t uses the <i>estimated</i> standard error in the denominator (which depends on both the sample standard deviations and sample sizes), whereas d uses the pooled standard deviation. In fact, <strong>t = d × \(\sqrt{\frac{n_A n_B}{n_A + n_B}}\)</strong> for equal variance and sample sizes.<br/>
+<span class="muted smallest">So, Cohen's d is like a "standardized" version of t that removes the effect of sample size and focuses on the size of the difference itself.</span>
+</p>
+</aside>
+</section>
+<!-- Slide — Effect Size Measures for Difference in Means -->
+<section>
+<div class="grid-wrapper">
+<div class="header">
+<h2>Effect Size</h2>
+<p>Measures for Difference in Means</p>
+</div>
+<div class="content">
+<div class="grid-generic" style="grid-template-columns:1fr 1.2fr;gap:2vmin;">
+<!-- Left column: explanation -->
+<div class="small">
+<p>
+            The <b>effect size</b> expresses the magnitude of a difference in units of variability, independent of sample size.
+            For mean comparisons, several versions exist depending on how variability is standardized.
+          </p>
+</div>
+<!-- Right column: table -->
+<div>
+<table class="gpt-table-styled smallest" style="font-size:70%;line-height:1.2;">
+<thead>
+<tr>
+<th>Name</th>
+<th>Formula</th>
+<th>Notes</th>
+</tr>
+</thead>
+<tbody>
+<tr class="fragment" data-fragment-index="0">
+<td><b>Cohen's (d<sub>p</sub>)</b> (pooled)</td>
+<td>$({\bar X}_A - {\bar X}_B) / s_p$</td>
+<td>equal variances</td>
+</tr>
+<tr class="fragment" data-fragment-index="1">
+<td><b>Glass's Δ</b></td>
+<td>$({\bar X}_A - {\bar X}_B) / s_B$</td>
+<td>uses control SD only</td>
+</tr>
+<tr class="fragment" data-fragment-index="2">
+<td><b>Hedges's (g)</b></td>
+<td>bias-corrected version of $d_p$</td>
+<td>small-sample adjustment</td>
+</tr>
+<tr class="fragment" data-fragment-index="3">
+<td><b>d<sub>unpooled</sub></b></td>
+<td>$({\bar X}_A - {\bar X}_B) / \sqrt{(s_A^2 + s_B^2)/2}$</td>
+<td>assumes different spreads</td>
+</tr>
+</tbody>
+</table>
+</div>
+<div class="small" style="grid-column:1/3;">
+<p class="small fragment" data-fragment-index="4">
+            These standardized measures allow comparison across experiments that use different scales, variances,
+            or sample sizes. The choice of denominator reflects assumptions about
+            <i>variance equality</i> and <i>which group defines the reference scale</i>.
+          </p>
+<p class="muted smallest fragment" data-fragment-index="5">
+            Larger absolute values indicate greater separation between groups,
+            but interpretation depends on context, avoiding arbitrary thresholds.
+          </p>
+</div>
+</div>
+</div>
+</div>
+<aside class="notes">
+<p>Explain that each version standardizes the mean difference differently:
+      Cohen's assumes equal variances, Glass's references the control group,
+      Hedges's corrects bias in small samples, and the unpooled form handles heteroscedasticity.
+      All reduce to similar values when group variances and sizes are comparable.</p>
+</aside>
+<!-- </section> -->
+</section>
+<section>
+<div class="grid-wrapper">
+<div class="header">
+<h2>Practice: Homework (Parts 1-7)</h2>
+</div>
+<div class="content">
+<div class="grid-generic full-width left-justify small" style="grid-template-columns: 1fr; row-gap: 2vmin;">
+<p class="em">The following are provided as practice prompts for the next MATLAB assignment.</p>
+<ul class="smallest" style="list-style: none; padding-left: 0;">
+<li class="border-bottom" style="padding: 0.4em 0;"><strong>Part 1</strong> — Part lengths (mm), <em>known</em> <span class="math">$\sigma$</span>. One-sample z: test process mean vs target (two-sided). Compute <span class="math">$\bar x$</span>, SE, <span class="math">$z$</span>, p-value, 95% CI; MC: <span class="math">$H_0$</span> / <span class="math">$H_A$</span>.</li>
+<li class="border-bottom" style="padding: 0.4em 0;"><strong>Part 2</strong> — Tensile strength (MPa), <em>unknown</em> <span class="math">$\sigma$</span>. One-sample t: test mean vs design target (two-sided). Compute <span class="math">$\bar x$</span>, <span class="math">$s$</span>, SE, <span class="math">$t$</span>, <span class="math">$\nu$</span>, p-value, 95% CI; MC: <span class="math">$H_0$</span> / <span class="math">$H_A$</span>.</li>
+<li class="border-bottom" style="padding: 0.4em 0;"><strong>Part 3</strong> — Vibration amplitude (mm), two rotor designs A and B; equal variances. Pooled t: group summaries, <span class="math">$s_p^2$</span>, <span class="math">$\mathrm{SE}_p$</span>, <span class="math">$t$</span>, <span class="math">$\nu$</span>, p-value, 95% CI for <span class="math">$\mu_A - \mu_B$</span>; interpret which design; MC: <span class="math">$H_0$</span> / <span class="math">$H_A$</span>.</li>
+<li class="border-bottom" style="padding: 0.4em 0;"><strong>Part 4</strong> — Yield (mol), two catalysts; unequal variances. Welch t: group summaries, Welch SE, <span class="math">$t$</span>, <span class="math">$\nu$</span>, p-value, 95% CI; when to use Welch vs pooled; MC: <span class="math">$H_0$</span> / <span class="math">$H_A$</span>.</li>
+<li class="border-bottom" style="padding: 0.4em 0;"><strong>Part 5</strong> — Fatigue life (cycles), <em>same</em> specimens before/after treatment (paired). Paired t: form differences, <span class="math">$\bar d$</span>, <span class="math">$s_d$</span>, SE, <span class="math">$t$</span>, <span class="math">$\nu$</span>, p-value, 95% CI for mean gain; interpret in cycles and justify paired analysis; MC: <span class="math">$H_0$</span> / <span class="math">$H_A$</span>.</li>
+<li class="border-bottom" style="padding: 0.4em 0;"><strong>Part 6</strong> — Scratch depth (µm), two polishing processes; small <span class="math">$n$</span>, ties. Mann–Whitney U: pool data, ranks (<code>tiedrank</code>), rank sums, <span class="math">$U$</span>, null mean and tie-corrected variance, <span class="math">$z$</span>, p-value; MC: <span class="math">$H_0$</span> / <span class="math">$H_A$</span> (distributions/location).</li>
+<li style="padding: 0.4em 0;"><strong>Part 7</strong> — RMS vibration (g), control vs damped. Welch for mean difference (damped − control) plus <strong>Glass's <span class="math">$\Delta$</span></strong>: Welch SE, <span class="math">$\nu$</span>, 95% CI, <span class="math">$t$</span>, p-value, and <span class="math">$\Delta = (\bar x_\mathrm{damped} - \bar x_\mathrm{control}) / s_\mathrm{control}$</span>; state decision; MC: <span class="math">$H_0$</span> / <span class="math">$H_A$</span>. Data provided (not graded).</li>
+</ul>
+</div>
+</div>
+</div>
+<aside class="notes">
+  Overview of the seven prompts that follow; each part is described so students know what to expect.
+</aside>
+</section>
+<section>
+<!-- Practice: Parts 1-7 (no answers). One slide per part. -->
+<!-- Part 1: One-sample z (known σ) -->
+<div class="grid-wrapper">
+<div class="header">
+<h2>Part 1 - One-sample z</h2>
+</div>
+<div class="content">
+<div class="grid-generic" style="grid-template-columns: 1.1fr 0.9fr; grid-auto-rows: auto; gap: 2vmin; align-items: start;">
+<div style="display: grid; gap: 1.25vmin;">
+<div>
+<p class="strong">Context</p>
+<p class="small">A manufacturing process produces parts with target mean <span class="math">$\mu_0$</span> (mm). Population SD <span class="math">$\sigma$</span> is <span class="em">known</span>. Test process mean vs target (two-sided), <span class="math">$\alpha = 0.05$</span>.</p>
+</div>
+<div class="framed border-muted smaller">
+<p class="strong">Given</p>
+<p class="smallest">Sample of lengths (mm) in code; <span class="math">$\mu_0$</span> and <span class="math">$\sigma$</span> provided. Use <span class="math">$\sigma$</span> (not <span class="math">$s$</span>) for SE.</p>
+</div>
+<div class="framed border-info smaller">
+<p class="strong">Report</p>
+<p class="smallest"><span class="math">$\bar x$</span>, SE, <span class="math">$z$</span>, two-tailed p-value, 95% CI for <span class="math">$\mu$</span>; decision; interpret in mm. MC: <span class="math">$H_0$</span> / <span class="math">$H_A$</span>.</p>
+</div>
+</div>
+<div style="display: grid; gap: 1.25vmin;">
+<div class="framed smaller">
+<p class="strong">Hypotheses</p>
+<p class="math small">$H_0:\ \mu=\mu_0 \quad\text{vs}\quad H_A:\ \mu\neq\mu_0.$</p>
+</div>
+<div class="framed smaller">
+<p class="strong">Formulas</p>
+<p class="math small">$\mathrm{SE} = \frac{\sigma}{\sqrt{n}},\quad z = \frac{\bar x - \mu_0}{\mathrm{SE}}.$</p>
+<p class="smallest">Standard normal for p-value and 95% CI.</p>
+</div>
+</div>
+</div>
+</div>
+</div>
+</section>
+<!-- Part 2: One-sample t (unknown σ) -->
+<section>
+<div class="grid-wrapper">
+<div class="header">
+<h2>Part 2 - One-sample t</h2>
+</div>
+<div class="content">
+<div class="grid-generic" style="grid-template-columns: 1.1fr 0.9fr; grid-auto-rows: auto; gap: 2vmin; align-items: start;">
+<div style="display: grid; gap: 1.25vmin;">
+<div>
+<p class="strong">Context</p>
+<p class="small">Alloy tensile strength (MPa); design target <span class="math">$\mu_0$</span>. Population SD <span class="em">unknown</span>. Test mean vs target (two-sided), <span class="math">$\alpha = 0.05$</span>.</p>
+</div>
+<div class="framed border-muted smaller">
+<p class="strong">Given</p>
+<p class="smallest">Sample and <span class="math">$\mu_0$</span> in code. Estimate SE with sample SD <span class="math">$s$</span>.</p>
+</div>
+<div class="framed border-info smaller">
+<p class="strong">Report</p>
+<p class="smallest"><span class="math">$\bar x$</span>, <span class="math">$s$</span>, SE, <span class="math">$t$</span>, <span class="math">$\nu$</span>, p-value, 95% CI; decision; interpret in MPa. MC: <span class="math">$H_0$</span> / <span class="math">$H_A$</span>.</p>
+</div>
+</div>
+<div style="display: grid; gap: 1.25vmin;">
+<div class="framed smaller">
+<p class="strong">Hypotheses</p>
+<p class="math small">$H_0:\ \mu=\mu_0 \quad\text{vs}\quad H_A:\ \mu\neq\mu_0.$</p>
+</div>
+<div class="framed smaller">
+<p class="strong">Formulas</p>
+<p class="math small">$\mathrm{SE} = \frac{s}{\sqrt{n}},\ t = \frac{\bar x - \mu_0}{\mathrm{SE}},\ \nu = n-1.$</p>
+<p class="smallest"><span class="math">$t$</span>-distribution for p-value and 95% CI.</p>
+</div>
+</div>
+</div>
+</div>
+</div>
+</section>
+<!-- Part 3: Two-sample pooled t -->
+<section>
+<div class="grid-wrapper">
+<div class="header">
+<h2>Part 3 - Two-sample pooled t</h2>
+</div>
+<div class="content">
+<div class="grid-generic" style="grid-template-columns: 1.1fr 0.9fr; grid-auto-rows: auto; gap: 2vmin; align-items: start;">
+<!-- Left Column: Prompts and Explanations -->
+<div style="display: grid; gap: 1.25vmin;">
+<div>
+<p class="strong">Context</p>
+<p>Compare mean vibration amplitude (mm) for two rotor designs, A and B. <span class="em">Independent</span> samples; assume <span class="em">equal population variances</span> (pooled t-test). Test at <span class="math">$\alpha = 0.05$</span> (two-sided).</p>
+</div>
+<div class="framed smaller">
+<p class="strong">Given</p>
+<p class="smallest">Two vectors (mm). Get <span class="math">$\bar x_A,\, \bar x_B,\, s_A^2,\, s_B^2,\, n_A,\, n_B$</span> first.</p>
+</div>
+<div class="framed border-info smaller">
+<p class="strong">Report</p>
+<p class="smallest">Group summaries; <span class="math">$s_p^2$</span>, <span class="math">$\mathrm{SE}_p$</span>, <span class="math">$t$</span>, <span class="math">$\nu$</span>, p-value, 95% CI for <span class="math">$\mu_A - \mu_B$</span>; decision; which design has higher mean and by how much. MC: <span class="math">$H_0$</span> / <span class="math">$H_A$</span>.</p>
+</div>
+</div>
+<!-- Right Column: Hypotheses, formulas, code -->
+<div style="display: grid; gap: 1.25vmin;">
+<div class="framed smaller">
+<p class="strong">Hypotheses</p>
+<p class="math">$H_0:\ \mu_A - \mu_B = 0 \quad\text{vs}\quad H_A:\ \mu_A - \mu_B \neq 0.$</p>
+<p class="smallest muted">MC: Which are <span class="math">$H_0$</span> and <span class="math">$H_A$</span>?</p>
+</div>
+<div class="framed smallest">
+<p class="strong">Formulas</p>
+<p class="math small">$s_p^2 = \frac{(n_A-1)s_A^2 + (n_B-1)s_B^2}{n_A + n_B - 2},\ \mathrm{SE}_p = \sqrt{s_p^2\bigl(\frac{1}{n_A}+\frac{1}{n_B}\bigr)},\ t = \frac{\bar x_A - \bar x_B}{\mathrm{SE}_p},\ \nu = n_A + n_B - 2.$</p>
+</div>
+</div>
+</div>
+</div>
+</div>
+</section>
+<!-- Part 4: Two-sample Welch t -->
+<section>
+<div class="grid-wrapper">
+<div class="header">
+<h2>Part 4 - Two-sample Welch t</h2>
+</div>
+<div class="content">
+<div class="grid-generic" style="grid-template-columns: 1.1fr 0.9fr; grid-auto-rows: auto; gap: 2vmin; align-items: start;">
+<div style="display: grid; gap: 1.25vmin;">
+<div>
+<p class="strong">Context</p>
+<p class="small">Yield (mol), two catalysts. <span class="em">Independent</span> samples; <span class="em">unequal variances</span> — use <strong>Welch's t</strong>. Two-sided, <span class="math">$\alpha = 0.05$</span>.</p>
+</div>
+<div class="framed border-muted smaller">
+<p class="strong">Given</p>
+<p class="smallest">Two vectors (mol), different <span class="math">$n$</span>. Welch SE uses separate <span class="math">$s_1^2/n_1 + s_2^2/n_2$</span>.</p>
+</div>
+<div class="framed border-info smaller">
+<p class="strong">Report</p>
+<p class="smallest">Group summaries; Welch SE, <span class="math">$t$</span>, <span class="math">$\nu$</span>, p-value, 95% CI; decision; when to use Welch vs pooled t. MC: <span class="math">$H_0$</span> / <span class="math">$H_A$</span>.</p>
+</div>
+</div>
+<div style="display: grid; gap: 1.25vmin;">
+<div class="framed smaller">
+<p class="strong">Hypotheses</p>
+<p class="math small">$H_0:\ \mu_1 - \mu_2 = 0 \quad\text{vs}\quad H_A:\ \mu_1 - \mu_2 \neq 0.$</p>
+</div>
+<div class="framed smaller">
+<p class="strong">Formulas</p>
+<p class="math small">$\mathrm{SE}_\mathrm{Welch} = \sqrt{\frac{s_1^2}{n_1} + \frac{s_2^2}{n_2}},\ t = \frac{\bar x_1 - \bar x_2}{\mathrm{SE}_\mathrm{Welch}}.$</p>
+<p class="smallest">Welch-Satterthwaite <span class="math">$\nu$</span> (round).</p>
+</div>
+</div>
+</div>
+</div>
+</div>
+</section>
+<!-- Part 5: Paired t -->
+<section>
+<div class="grid-wrapper">
+<div class="header">
+<h2>Part 5 - Paired t</h2>
+</div>
+<div class="content">
+<div class="grid-generic" style="grid-template-columns: 1.1fr 0.9fr; grid-auto-rows: auto; gap: 2vmin; align-items: start;">
+<!-- Left column -->
+<div style="display: grid; gap: 1.25vmin;">
+<div>
+<p class="strong">Context</p>
+<p>Fatigue life (cycles) is measured on the <span class="em">same</span> specimens <strong>before</strong> and <strong>after</strong> a surface treatment (paired design). Test whether the mean <em>gain</em> (after − before) is different from zero at <span class="math">$\alpha = 0.05$</span> (two-sided).</p>
+</div>
+<div class="framed smaller">
+<p class="strong">Given</p>
+<p class="smallest"><code>life_before</code>, <code>life_after</code> (cycles × 10⁶), same length. Form <span class="math">$d_i = \text{After}_i - \text{Before}_i$</span>; analyze differences.</p>
+</div>
+<div class="framed border-info smaller">
+<p class="strong">Report</p>
+<p class="smallest"><span class="math">$\bar d$</span>, <span class="math">$s_d$</span>, SE, <span class="math">$t$</span>, <span class="math">$\nu$</span>, p-value, 95% CI for mean gain; decision; interpret in cycles; why paired (not independent) analysis. MC: <span class="math">$H_0$</span> / <span class="math">$H_A$</span>.</p>
+</div>
+</div>
+<!-- Right column -->
+<div style="display: grid; gap: 1.25vmin;">
+<div class="framed smaller">
+<p class="strong">Hypotheses</p>
+<p class="math small">$H_0:\ \mu_d = 0 \quad\text{vs}\quad H_A:\ \mu_d \neq 0$ (mean of paired differences).</p>
+<p class="smallest muted">MC: Which are <span class="math">$H_0$</span> and <span class="math">$H_A$</span>?</p>
+</div>
+<div class="framed smallest">
+<p class="strong">Formulas</p>
+<p class="math small">$\bar d,\, s_d,\, \mathrm{SE}_d = s_d/\sqrt{n},\ t = \bar d/\mathrm{SE}_d,\ \nu = n-1.$</p>
+</div>
+</div>
+</div>
+</div>
+</div>
+</section>
+<!-- Part 6: Mann-Whitney U -->
+<section>
+<div class="grid-wrapper">
+<div class="header">
+<h2>Part 6 - Mann-Whitney U</h2>
+</div>
+<div class="content">
+<div class="grid-generic" style="grid-template-columns: 1.1fr 0.9fr; grid-auto-rows: auto; gap: 2vmin; align-items: start;">
+<!-- Left column -->
+<div style="display: grid; gap: 1.25vmin;">
+<div>
+<p class="strong">Context</p>
+<p>Scratch depth (µm) for two polishing processes (A and B). <span class="em">Small</span> independent samples; data contain <span class="em">ties</span> (repeated values). Use a <strong>nonparametric</strong> test to compare location/distribution. Test at <span class="math">$\alpha = 0.05$</span> (two-sided).</p>
+</div>
+<div class="framed smaller">
+<p class="strong">Given</p>
+<p class="smallest">Two vectors of scratch depths (µm); <span class="math">$n_A = 5$</span>, <span class="math">$n_B = 6$</span>. When ranking, use average ranks for ties (e.g. MATLAB <code>tiedrank</code>).</p>
+</div>
+<div class="framed border-info smaller">
+<p class="strong">Report</p>
+<p class="smallest">Rank sums, <span class="math">$U$</span> statistics, null mean and tie-corrected variance, <span class="math">$z$</span>, two-tailed p-value; decision at <span class="math">$\alpha = 0.05$</span>. MC: <span class="math">$H_0$</span> / <span class="math">$H_A$</span>.</p>
+</div>
+</div>
+<!-- Right column -->
+<div style="display: grid; gap: 1.25vmin;">
+<div class="framed smaller">
+<p class="strong">Hypotheses</p>
+<p class="math small"><span class="math">$H_0$</span>: same distribution (location). <span class="math">$H_A$</span>: one group tends larger.</p>
+<p class="smallest muted">MC: Which are <span class="math">$H_0$</span> and <span class="math">$H_A$</span>?</p>
+</div>
+<div class="framed smallest">
+<p class="strong">Formulas</p>
+<p class="smallest">Pool; rank (1 = smallest); rank sums <span class="math">$R_1,\, R_2$</span>; <span class="math">$U_i = n_i n_j + \frac{n_i(n_i+1)}{2} - R_i$</span>; use smaller <span class="math">$U$</span>; tie-corrected variance → <span class="math">$z$</span>, p-value.</p>
+</div>
+</div>
+</div>
+</div>
+</div>
+</section>
+<section>
+<div class="grid-wrapper">
+<div class="header">
+<h2>Part 7 - Welch + Glass's Δ</h2>
+</div>
+<div class="content">
+<div class="grid-generic" style="grid-template-columns: 1.1fr 0.9fr; grid-auto-rows: auto; gap: 2vmin; align-items: start;">
+<!-- Left column -->
+<div style="display: grid; gap: 1.25vmin;">
+<div>
+<p class="strong">Context</p>
+<p class="small">RMS vibration (g): <strong>control</strong> vs <strong>damped</strong> mount. Use <strong>Welch's t</strong> for mean difference (damped − control) and <strong>Glass's <span class="math">$\Delta$</span></strong> for effect size. <span class="math">$\alpha = 0.05$</span> (two-sided).</p>
+</div>
+<div class="framed smaller">
+<p class="strong">Given</p>
+<p class="smallest"><code>rms_control</code>, <code>rms_damped</code> (g). Focus on calculations and decision.</p>
+</div>
+<div class="framed border-info smaller">
+<p class="strong">Report</p>
+<p class="smallest">Mean difference, Welch SE, <span class="math">$\nu$</span>, 95% CI, <span class="math">$t$</span>, p-value, Glass's <span class="math">$\Delta$</span>; decision. MC: <span class="math">$H_0$</span> / <span class="math">$H_A$</span>.</p>
+</div>
+</div>
+<!-- Right column -->
+<div style="display: grid; gap: 1.25vmin;">
+<div class="framed smaller">
+<p class="strong">Hypotheses</p>
+<p class="math small">$H_0:\ \mu_\mathrm{damped} - \mu_\mathrm{control} = 0 \quad\text{vs}\quad H_A:\ \mu_\mathrm{damped} - \mu_\mathrm{control} \neq 0.$</p>
+<p class="smallest muted">MC: Which are <span class="math">$H_0$</span> and <span class="math">$H_A$</span>?</p>
+</div>
+<div class="framed smallest">
+<p class="strong">Formulas</p>
+<p class="smallest">Welch: <span class="math">$\mathrm{SE} = \sqrt{\frac{s_1^2}{n_1}+\frac{s_2^2}{n_2}}$</span>, <span class="math">$\nu$</span> (Welch-Satterthwaite), <span class="math">$t$</span>, 95% CI. Glass's <span class="math">$\Delta = \frac{\bar x_\mathrm{damped} - \bar x_\mathrm{control}}{s_\mathrm{control}}$</span>.</p>
+</div>
+</div>
+</div>
+</div>
+</div>
+</section>
+<!-- Your Turn -->
+<section>
+<div class="grid-wrapper">
+<div class="header"><h2>Your Turn (Homework)</h2></div>
+<div class="content">
+<div class="grid-generic" style="grid-template-columns:1fr;gap:3vmin;">
+<p><strong>For each of Parts 1-7:</strong></p>
+<ol>
+<li class="fragment">Complete the multiple-choice hypothesis task (identify <span class="math">$H_0$</span> / <span class="math">$H_A$</span>).</li>
+<li class="fragment">Work through the calculations; report test statistic, df (if applicable), p-value, and 95% CI where asked.</li>
+<li class="fragment">State your decision at <span class="math">$\alpha = 0.05$</span> and interpret in context.</li>
+</ol>
+<p class="fragment" style="margin-top: 2em;"><em>No answers on slides — use as homework (by hand or MATLAB).</em></p>
+</div>
+</div>
+</div>
+<!-- </section> -->
+</section>
+</div>
+<footer class="main-footer">
+<span>
+          Lecture 12
+        </span>
+<span style="text-align:center;">
+</span>
+<span style="text-align:right;">
+<a href="https:\\khrisgriffis.com" rel="noopener noreferrer" target="_blank">Khris Griffis ©2026</a>
+</span>
+</footer>
+</div>
+<script src="./src/reveal.js">
+</script>
+<script src="./src/plugin/notes/notes.js">
+</script>
+<script src="./src/plugin/highlight/highlight.js">
+</script>
+<script src="./src/plugin/math/math.js">
+</script>
+<script src="./src/plugin/reveal-splash/reveal-splash.js">
+</script>
+<script src="./src/plugin/vizzy-reveal/vizzy.js">
+</script>
+<script>
+      Reveal.initialize({
+              autoSlide: 0,
+              center: true,
+              controls: true,
+              controlsBackArrows: "faded",
+              controlsLayout: "bottom-right",
+              display: "block",
+              fragments: true,
+              fragmentInURL: true,
+              hash: true,
+              hideCursorTime: 5000,
+              keyboard: true,
+              mobileViewDistance: 3,
+              mouseWheel: false,
+              navigationMode: "linear",
+              overview: true,
+              pdfMaxPagesPerSlide: 1,
+              pdfSeparateFragments: false,
+              preloadIframes: null,
+              progress: false,
+              showNotes: false,
+              showSlideNumber: "print",
+              sortFragmentsOnSync: true,
+              touch: true,
+              transition: "fade",
+              transitionSpeed: "default",
+              viewDistance: 3,
+              backgroundTransition: "fade",
+              controlsTutorial: false,
+              embedded: false,
+              help: true,
+              hideInactiveCursor: true,
+              history: false,
+              loop: false,
+              previewLinks: false,
+              rtl: false,
+              shuffle: false,
+              slideNumber: false,
+              width: 1920,
+              height: 1080,
+              margin: 0.081,
+              minScale: 0.08,
+              maxScale: 1.67,
+              mathjax4: {
+                mathjax: "./src/plugin/mathjax/tex-chtml.js",
+                loader: {
+                  load: [
+                    "[tex]/html",
+                  ],
+                },
+                tex: {
+                  packages: {
+                    '[+]': [
+                      "html",
+                    ],
+                  },
+                  inlineMath: [
+                    ["$", "$"],
+                    ["\\(", "\\)"],
+                  ],
+                  displayMath: [
+                    ["$$", "$$"],
+                    ["\\[", "\\]"],
+                  ],
+                  processEscapes: true,
+                  processEnvironments: true,
+                  processRefs: true,
+                },
+                options: {
+                  skipHtmlTags: [
+                    "script",
+                    "noscript",
+                    "style",
+                    "textarea",
+                    "pre",
+                  ],
+                  enableMenu: true,
+                  menuOptions: {
+                    settings: {
+                      enrich: false,
+                      speech: false,
+                      braille: false,
+                      subtitles: false,
+                      inTabOrder: false,
+                      assistiveMml: false,
+                      showTex: true,
+                      semantics: true,
+                    },
+                    annotationTypes: {
+                      TeX: [
+                        "TeX",
+                        "LaTeX",
+                        "application/x-tex",
+                      ],
+                    },
+                  },
+                },
+                chtml: {
+                  scale: 0.8,
+                  minScale: 0.4,
+                },
+                Safe: {
+                  sizeMin: 0.4,
+                  sizeMax: 1.25,
+                },
+                output: {
+                  linebreaks: {
+                    inline: true,
+                    width: "100%",
+                    lineleading: 0.2,
+                    LinebreakVisitor: null,
+                  },
+                },
+              },
+              notes: {
+
+              },
+              highlight: {
+
+              },
+              vizzy: {
+                autoRunTransitions: true,
+                autoTransitionDelay: 100,
+                devMode: false,
+                onSlideChangedDelay: 0,
+              },
+              splash: {
+                splashImage: "lib/img/ME3040_splash.png",
+                text: "Welcome to ME3040!",
+                minimumDisplay: 2,
+              },
+            plugins: [RevealNotes, RevealHighlight, RevealMath.MathJax4, Splash, Vizzy]
+            });
+    </script>
+</body>
+</html>

@@ -362,6 +362,9 @@ html.print-pdf .reveal content {
   max-height: 900px !important;
 }
 
+.reveal section .section-title-content .headlines h2, .reveal section .section-title-content .headlines h3, .reveal section .section-title-content .headlines h4 {
+  text-shadow: 0.2rem 0.2rem 0.4rem rgba(0, 0, 0, 0.4);
+}
 .reveal section {
   /**
    * Two-Column List Utilities
@@ -389,10 +392,6 @@ html.print-pdf .reveal content {
    *   - "two-column-list-rowwise" uses CSS grid to create two columns, filling items left-to-right per row.
    *   - Both remove default list styling and padding.
    */
-  /* Emoji size */
-}
-.reveal section .section-title-content .headlines h2, .reveal section .section-title-content .headlines h3, .reveal section .section-title-content .headlines h4 {
-  text-shadow: 0.2rem 0.2rem 0.4rem rgba(0, 0, 0, 0.4);
 }
 .reveal section ul.two-column-list,
 .reveal section ol.two-column-list {
@@ -412,6 +411,14 @@ html.print-pdf .reveal content {
   list-style-type: none;
   padding: 0;
   column-gap: 3vw;
+}
+.reveal section {
+  /** Semi-transparent frosted panel: rounded corners and soft shadow. */
+}
+.reveal section .panel-frosted {
+  background-color: rgba(240, 240, 240, 0.6) !important;
+  border-radius: 2rem !important;
+  box-shadow: 0 0 2rem 2rem rgba(240, 240, 240, 0.6) !important;
 }
 .reveal section .excited-text {
   display: inline-block !important;
@@ -707,6 +714,9 @@ html.print-pdf .reveal content {
   text-align: justify;
   line-height: 1.6;
 }
+.reveal section {
+  /* Emoji size */
+}
 .reveal section#bigemoji {
   margin-bottom: 0.4em;
 }
@@ -862,26 +872,6 @@ root {
   padding: 0 !important;
 }
 
-.reveal .slides {
-  /**
-   * Grid Utility Classes
-   * 
-   * This section generates utility classes for grid layout alignment and placement.
-   * 
-   * Usage:
-   *   - Add the generated classes to any element inside a grid container to control alignment.
-   *   - Example: 
-   *       <div class="grid-justify-center grid-align-end">...</div>
-   *     will set justify-items: center and align-items: end for that element.
-   *   - Available classes:
-   *       .grid-justify-{value}    // sets justify-items
-   *       .grid-align-{value}      // sets align-items
-   *       .grid-content-{value}    // sets justify-content or align-content
-   *       .place-{value}           // sets place-items shorthand
-   *   - Values are based on the corresponding Sass maps ($justify-items, $align-items, etc).
-   *   - See the $place-items map for valid values for .place-{value} (center, start, end, stretch).
-   */
-}
 .reveal .slides .l-multiple {
   display: flex;
   justify-content: space-around;
@@ -946,6 +936,26 @@ root {
   margin-top: 5px;
   margin-bottom: 0;
   padding: 0;
+}
+.reveal .slides {
+  /**
+   * Grid Utility Classes
+   * 
+   * This section generates utility classes for grid layout alignment and placement.
+   * 
+   * Usage:
+   *   - Add the generated classes to any element inside a grid container to control alignment.
+   *   - Example: 
+   *       <div class="grid-justify-center grid-align-end">...</div>
+   *     will set justify-items: center and align-items: end for that element.
+   *   - Available classes:
+   *       .grid-justify-{value}    // sets justify-items
+   *       .grid-align-{value}      // sets align-items
+   *       .grid-content-{value}    // sets justify-content or align-content
+   *       .place-{value}           // sets place-items shorthand
+   *   - Values are based on the corresponding Sass maps ($justify-items, $align-items, etc).
+   *   - See the $place-items map for valid values for .place-{value} (center, start, end, stretch).
+   */
 }
 .reveal .slides .grid-justify-start,
 .reveal .slides .grid-generic.grid-justify-start {
@@ -1302,9 +1312,6 @@ hr {
   align-items: stretch;
 }
 
-.reveal .slides section {
-  /* Ensure line numbers align with code lines */
-}
 .reveal .slides section .strong {
   font-weight: bold;
 }
@@ -1455,6 +1462,9 @@ hr {
   width: 100%;
   tab-size: 4;
   line-height: 1.3; /* Set a normal line height for code */
+}
+.reveal .slides section {
+  /* Ensure line numbers align with code lines */
 }
 .reveal .slides section pre .hljs-ln-numbers {
   text-align: right;
@@ -2411,7 +2421,6 @@ i[role=emoji] {
   height: 1em;
   vertical-align: -0.1em;
   overflow: hidden;
-  text-indent: -9999px;
 }
 i[role=emoji]::before {
   content: "";
@@ -2429,6 +2438,9 @@ i[role=emoji]::before {
   pointer-events: none;
   background: none;
   border: none;
+}
+i[role=emoji] {
+  text-indent: -9999px;
 }
 i[role=emoji]::before {
   content: attr(title);

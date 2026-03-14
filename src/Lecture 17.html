@@ -1,0 +1,1527 @@
+<!DOCTYPE html>
+
+<html lang="en-US">
+<head>
+<meta charset="utf-8"/>
+<meta content="notranslate" name="google"/>
+<meta content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" name="viewport"/>
+<title>
+      Lecture 17 - Extended Linear Models Introduction To ANOVA
+    </title>
+<link href="favicon.ico" rel="icon" type="image/x-icon"/>
+<link href="./src/css/reset.css" rel="stylesheet"/>
+<link href="./src/css/reveal.css" rel="stylesheet"/>
+<link href="./src/css/revealpack.css" rel="stylesheet"/>
+<link href="./src/theme/drG.css" id="theme" rel="stylesheet"/>
+<!-- highlight.js theme -->
+<link href="./src/theme/magula.css" id="highlight-theme" rel="stylesheet"/>
+<!-- Custom CSS -->
+<!-- Custom Scripts -->
+<!-- Print PDF and Show logic -->
+<script>
+      const params = window.location.search.replace('?', '').split('+');
+            const hasPrintPDF = params.includes('print-pdf');
+            const hasShow = params.includes('show');
+
+            const link = document.createElement('link');
+            link.rel = 'stylesheet';
+            link.type = 'text/css';
+            link.href = hasPrintPDF ? './src/css/print/pdf.css' : './src/css/print/paper.css';
+            document.head.appendChild(link);
+
+            if (hasPrintPDF && hasShow) {
+                const style = document.createElement('style');
+                style.innerHTML = `
+                    html.print-pdf .reveal .slides .pdf-page section .print-invisible,
+                    html.reveal-print .reveal .slides .pdf-page section .print-invisible {
+                        visibility: visible !important;
+                        display: block !important;
+                    }
+                `;
+                document.head.appendChild(style);
+            }
+    </script>
+<!-- Deck CSS Injections -->
+<!-- Deck Script Injections -->
+<!-- Deck Raw Injections -->
+</head>
+<body>
+<div class="reveal">
+<div class="slides">
+<section data-background-image="lib/img/multigroup_3.png" id="deck-title-slide">
+<div class="title-slide background">
+<div class="headline">
+<h2 class="r-fit-text">
+                Lecture 17 - Extended Linear Models
+              </h2>
+<h3>
+                Introduction To ANOVA
+              </h3>
+</div>
+<div class="sub-header">
+<p class="by">
+                Khris Griffis, Ph.D.
+              </p>
+</div>
+<div class="byline">
+<p class="byinfo">
+                CSULA: ME3040
+              </p>
+</div>
+</div>
+</section>
+<section>
+<div class="grid-wrapper">
+<div class="header">
+<h2>Student Learning Outcomes</h2>
+</div>
+<div class="content">
+<div class="grid-generic full-width left-justify small" style="grid-template-columns: 1fr; grid-template-rows: auto repeat(4, 1fr) auto; row-gap: 4vmin">
+<p class="smaller muted em">By the end of this lecture you should be able to…</p>
+<div class="border-bottom fragment small" data-fragment-index="1">
+<p><i class="target"></i> Perform a <span class="warning">hypothesis test for the regression slope</span> ($H_0: \beta_1 = 0$) using the t-statistic and construct a confidence interval for $\hat\beta_1$.</p>
+</div>
+<div class="border-bottom fragment small" data-fragment-index="2">
+<p><i class="target"></i> Write the <span class="warning">multiple linear regression</span> model ($Y = \beta_0 + \beta_1 X_1 + \cdots + \beta_k X_k + \epsilon$) and interpret each coefficient as a partial effect holding other predictors constant.</p>
+</div>
+<div class="border-bottom fragment small" data-fragment-index="3">
+<p><i class="target"></i> State the key assumptions of multiple regression (<span class="warning">linearity, independence, homoscedasticity, normality, no multicollinearity</span>) and explain why each matters.</p>
+</div>
+<div class="border-bottom fragment small" data-fragment-index="4">
+<p><i class="target"></i> Define <span class="warning">multicollinearity</span>, recognize it visually (e.g., infinite solution surfaces), and describe strategies such as VIF to diagnose and address it.</p>
+</div>
+<div></div>
+</div>
+</div>
+</div>
+<aside class="notes">
+<p>SLOs cover slope inference (CI and t-test), multiple regression model and coefficient interpretation, regression assumptions, and multicollinearity diagnostics. Exam 2 preparation content is excluded from these objectives.</p>
+</aside>
+<!-- </section> -->
+</section>
+<section data-background-image="lib/img/inferences_bg_3.png" id="section-title-1">
+<div class="grid-wrapper">
+<div class="section-title-content" id="section-content-1">
+<div class="section-number">
+<span class="large-number">
+                  1
+                </span>
+</div>
+<div class="headlines">
+<h2 class="r-fit-text">
+                  Last Time...
+                </h2>
+<h3>
+                  Recap Of Linear Regression
+                </h3>
+</div>
+</div>
+</div>
+<style>
+  #section-content-2.section-title-content {
+    background-color: rgba(240, 240, 240, 0.6) !important;
+    border-radius: 2rem !important;
+    box-shadow: 0 0 2rem 2rem rgba(240, 240, 240, 0.6) !important;
+  }
+</style>
+<aside class="notes">
+<p>Let's look back at the derivation for the regression coefficients</p>
+<p>Note, looking over project proposals, instead of spending too much more time on linear regression, we will move into ANOVA. This seems to be the general direction of the projects.</p>
+</aside>
+</section> <!-- End section title -->
+<!-- Setup -->
+<section>
+<div class="grid-wrapper">
+<div class="header">
+<h2>Determining Coefficients</h2>
+</div>
+<div class="content">
+<div class="grid-generic" style="grid-template-columns:1fr;grid-template-rows:1fr;gap:5px;">
+<div style="font-size:80%;">
+<p>
+            Given the system: \(\mathrm {X} {\boldsymbol {\beta }}=\mathbf {y} ,\) where
+  
+  \[{\displaystyle \mathrm {X} ={\begin{bmatrix}X_{11}&amp;X_{12}&amp;\cdots &amp;X_{1p}\\X_{21}&amp;X_{22}&amp;\cdots &amp;X_{2p}\\\vdots &amp;\vdots &amp;\ddots &amp;\vdots \\X_{n1}&amp;X_{n2}&amp;\cdots &amp;X_{np}\end{bmatrix}},\qquad {\boldsymbol {\beta }}={\begin{bmatrix}\beta _{1}\\\beta _{2}\\\vdots \\\beta _{p}\end{bmatrix}},\qquad \mathbf {y} ={\begin{bmatrix}y_{1}\\y_{2}\\\vdots \\y_{n}\end{bmatrix}}.}\]
+          </p>
+<p>
+            The estimated solution is: \({\displaystyle {\hat {\boldsymbol {\beta }}}=(\mathbf {X} ^{\mathsf {T}}\mathbf {X} )^{-1}\mathbf {X} ^{\mathsf {T}}\mathbf {y} .}\)
+          </p>
+</div>
+</div>
+</div>
+</div>
+<aside class="notes">
+<p>These are estimates!</p>
+</aside>
+</section>
+<!-- Setup 2 -->
+<section>
+<div class="grid-wrapper">
+<div class="header">
+<h2>Determining Coefficients</h2>
+</div>
+<div class="content">
+<div class="grid-generic" style="grid-template-columns:1fr 1fr;grid-template-rows:1fr;gap:5px;font-size:90%;">
+<div style="text-align:left;">
+<p>
+            Consider the model: $\begin{align}
+            Y = \beta_0+\beta_1 X +\epsilon,
+            \end{align}$
+          </p>
+<p>
+            where $\epsilon$ is a $\mathcal{N}(0,\sigma^2)$ random variable independent of $X$. 
+            We can determine the $\beta$ coefficients by first taking the <span class="em">Expected Value</span> 
+            from both sides and rearranging the equation: 
+            $$\begin{align} %
+            \mathbb{E}Y &amp;= \beta_0+\beta_1 \mathbb{E}X +\mathbb{E}[\epsilon]\\
+            &amp;=\beta_0+\beta_1 \mathbb{E}X\\
+            \beta_0&amp;=EY-\beta_1 EX.
+            \end{align}$$
+          </p>
+</div>
+<div style="text-align:left;">
+<p>
+            For $\beta_1$, we turn to $\textrm{Cov}(X,Y)$ where
+          </p>
+<p>
+            $\begin{align}
+            \textrm{Cov}(X,Y) &amp;= \textrm{Cov}(X,\beta_0+\beta_1 X +\epsilon)\\
+            &amp;=\beta_0 \textrm{Cov}(X,1)+\beta_1\textrm{Cov}(X,X)+\textrm{Cov}(X, \epsilon)\\
+            &amp;=0+\beta_1 \textrm{Cov}(X,X)+0 \quad (\textrm{since $X$ and $\epsilon$ are independent})\\
+            &amp;=\beta_1 \textrm{Var}(X)\\
+            \therefore\beta_1&amp;=\frac{\textrm{Cov}(X,Y)}{\textrm{Var}(X)}
+            \end{align}$
+          </p>
+<p class="framed border-success">
+            $$\begin{align}
+            &amp;\hat{\beta_1}=\frac{s_{xy}}{s_{xx}},\\
+            &amp;\hat{\beta_0}=\overline{y}-\hat{\beta_1} \overline{x}.
+            \end{align}$$
+          </p>
+</div>
+</div>
+</div>
+</div>
+<aside class="notes">
+<p>These are estimates!</p>
+</aside>
+</section>
+<section>
+<div class="grid-wrapper">
+<div class="header">
+<h2>Uncertainty in $\hat{\beta}$ Estimates</h2>
+</div>
+<div class="content">
+<div class="grid-generic" style="grid-template-columns:1fr 1fr;grid-auto-rows:auto;gap:5vmin;">
+<!-- MSE Definition -->
+<div class="small fragment sided border-info no-hang" data-fragment-index="1" style="grid-column:1/3;">
+<p class="small">
+            We can relate the sampling distributions for the $\beta$ estimates ($\hat{\beta}$ 
+            is the estimator for the population $\beta$) by estimating standard error 
+            of the regression from the variance of the residuals (<span class="em">Mean Squared Error</span>):
+          </p>
+<p>$$ MSE = \frac{SSE}{n - p - 1} $$</p>
+<p class="smallest">Recall \( SSE \) is the Sum of Squared Errors, $SSE = \sum (y_i - \hat{y})^2$, \( n \) is the number of observations, and \( p \) is the number of predictors (<span class="em">excluding</span> the intercept).</p>
+<p class="smallest">
+            MSE is an estimate of the variance of the error term \( \epsilon \) 
+            in the population model: $Y=\beta_0+\beta_1X+\epsilon$.
+          </p>
+</div>
+<!-- SE for Slope (b1) -->
+<div class="fragment no-hang" data-fragment-index="2">
+<p><span class="em">Standard Error of Slope \( \hat{\beta}_1 \):</span></p>
+<div class="smallest">$$ SE(\hat{\beta}_1) = \sqrt{\text{Var}(\hat{\beta}_1)} = \sqrt{\frac{MSE}{\sum (x_i - \bar{x})^2}} $$</div>
+<p class="smallest">The standard error of \( \hat{\beta}_1 \) quantifies the precision of the slope estimate. It's calculated as the square root of the variance of \( \hat{\beta}_1 \), which is derived from the mean of the squared deviations of our predictor \( x \) from its mean \( \bar{x} \), scaled by the MSE. This variance reflects how much the slope would vary across different samples from the same population.</p>
+</div>
+<!-- SE for Intercept (b0) -->
+<div class="fragment no-hang" data-fragment-index="3">
+<p><span class="em">Standard Error of Intercept \( \hat{\beta}_0 \):</span></p>
+<div class="smallest">$$ SE(\hat{\beta}_0) = \sqrt{MSE \left(\frac{1}{n} + \frac{\bar{x}^2}{\sum (x_i - \bar{x})^2}\right)} $$</div>
+<p class="smallest">The standard error of \( \hat{\beta}_0 \) represents the spread of the intercept's sampling distribution. The formula accounts for the average squared distance of \( x \) values from their mean, suggesting as this distance increases, or as the sample size \( n \) grows, our estimate of \( \hat{\beta}_0 \) becomes more precise.</p>
+</div>
+</div>
+</div>
+</div>
+<aside class="notes">
+<p>
+      Just like estimating the se of the mean (recall sqrt(var(x)/(n-1))), we 
+      can estimate the standard error the beta coefficients by assessing the 
+      spread of the residuals wrt to the prediction, and standardizing it.
+    </p>
+<p>
+      That is, we take the SSE and standardize it by the variation in the x variable, or by scaling it with the average fractional variation in x.
+    </p>
+</aside>
+<!-- </section> -->
+</section>
+<section>
+<!-- <section data-auto-animate> -->
+<div class="grid-wrapper">
+<div class="header">
+<h2>High-Precision Positioning</h2>
+</div>
+<div class="content">
+<div class="grid-generic full-width" style="grid-template-columns:2.5fr 1fr;grid-template-rows:1fr;gap:5px;grid-auto-rows:1fr;">
+<div style="text-align:justify;text-justify:inter-word;font-size:100%;display:grid;grid-template-columns:1fr;grid-auto-rows:auto;row-gap:2vmin;">
+<p>
+            Inferences from our LVDT device.
+          </p>
+<div style="width:80%;">
+<svg viewbox="0 0 460.8 345.6" width="100%">
+<use xlink:href="lib/img/regression-example-lvdt.svg#axes_1"></use>
+<use style="opacity:0;visibility:hidden;" xlink:href="lib/img/regression-example-lvdt.svg#axes_2"></use>
+<use style="opacity:0;visibility:hidden;" xlink:href="lib/img/regression-example-lvdt.svg#axes_3"></use>
+</svg>
+</div>
+</div>
+<div class="full-width" style="font-size:90%;text-align:center;">
+<table border="1" class="dataframe">
+<thead>
+<tr style="text-align: center;">
+<th>x</th>
+<th>y</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>3.96</td>
+<td>4.212</td>
+</tr>
+<tr>
+<td>8.00</td>
+<td>7.981</td>
+</tr>
+<tr>
+<td>7.75</td>
+<td>6.954</td>
+</tr>
+<tr>
+<td>2.83</td>
+<td>2.461</td>
+</tr>
+<tr>
+<td>2.39</td>
+<td>2.655</td>
+</tr>
+<tr>
+<td>6.18</td>
+<td>6.169</td>
+</tr>
+<tr>
+<td>8.80</td>
+<td>8.359</td>
+</tr>
+<tr>
+<td>4.60</td>
+<td>4.367</td>
+</tr>
+<tr>
+<td>7.05</td>
+<td>7.157</td>
+</tr>
+<tr>
+<td>3.44</td>
+<td>3.065</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+</div>
+</div>
+<aside class="notes">
+<p>Now, let's look back at our linear variable differential transformer.</p>
+</aside>
+</section>
+<section data-auto-animate="">
+<div class="grid-wrapper">
+<div class="header">
+<h2>High-Precision Positioning</h2>
+</div>
+<div class="content">
+<div class="grid-generic" style="grid-template-columns:2fr 1.5fr;grid-template-rows:1fr;gap:5px;width:80%;">
+<div style="text-align:justify;text-justify:inter-word;font-size:100%;display:grid;grid-template-columns:1fr;grid-auto-rows:auto;row-gap:2vmin;">
+<div class="grid-generic" style="width:80%;align-self:start;justify-self:center;;grid-template-columns:1fr;grid-template-rows:1fr auto;">
+<div style="align-self:start;justify-self:center;">
+<p data-id="mathblock" style="font-size:60%;justify-self:center;">
+                $\begin{align}
+                S_{xx}&amp;=\sum_{i=1}^n (x_i-\overline{x})^2&amp;=49.29 \\
+                TSS&amp;=\sum_{i=1}^{n}(y_i-\bar{y})^2&amp;=45.57\\
+                SSE&amp;=\sum_{i=1}^{n}(y_i-\hat{y}_i)^2&amp;=0.927
+                \end{align}$
+              </p>
+<p style="font-size:60%;justify-self:center;">
+                $\begin{align}R^2&amp;=1-\frac{\mathrm{SSE}}{\mathrm{TSS}}=1-\frac{0.927}{45.57}&amp;=0.9797\\
+                \mathrm{RMSE}&amp;=\sqrt{\frac{1}{n}SSE}=\sqrt{\frac{1}{10}0.927}&amp;=0.304
+                \end{align}$
+              </p>
+</div>
+<div data-id="img" style="width:100%;height:100%;align-self:start;justify-self:center;">
+<svg height="80%" viewbox="0 0 460.8 345.6">
+<use xlink:href="lib/img/regression-example-lvdt.svg#axes_1"></use>
+<use xlink:href="lib/img/regression-example-lvdt.svg#axes_2"></use>
+<use xlink:href="lib/img/regression-example-lvdt.svg#axes_3"></use>
+</svg>
+</div>
+</div>
+</div>
+<div class="full-width" style="font-size:70%;text-align:center;">
+<table border="1" class="dataframe">
+<thead style="white-space: nowrap;">
+<tr style="text-align:center;">
+<th>x</th>
+<th>y</th>
+<th>$(y_i-\hat{y}_i)^2$</th>
+<th>$(y_i-\bar{y})^2$</th>
+<th>$(x-\bar{x})^2$</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>3.96</td>
+<td>4.212</td>
+<td>0.115354</td>
+<td>1.267876</td>
+<td>2.3716</td>
+</tr>
+<tr>
+<td>8.00</td>
+<td>7.981</td>
+<td>0.069547</td>
+<td>6.985449</td>
+<td>6.2500</td>
+</tr>
+<tr>
+<td>7.75</td>
+<td>6.954</td>
+<td>0.275998</td>
+<td>2.611456</td>
+<td>5.0625</td>
+</tr>
+<tr>
+<td>2.83</td>
+<td>2.461</td>
+<td>0.112846</td>
+<td>8.277129</td>
+<td>7.1289</td>
+</tr>
+<tr>
+<td>2.39</td>
+<td>2.655</td>
+<td>0.076634</td>
+<td>7.198489</td>
+<td>9.6721</td>
+</tr>
+<tr>
+<td>6.18</td>
+<td>6.169</td>
+<td>0.033795</td>
+<td>0.690561</td>
+<td>0.4624</td>
+</tr>
+<tr>
+<td>8.80</td>
+<td>8.359</td>
+<td>0.014317</td>
+<td>9.126441</td>
+<td>10.8900</td>
+</tr>
+<tr>
+<td>4.60</td>
+<td>4.367</td>
+<td>0.013101</td>
+<td>0.942841</td>
+<td>0.8100</td>
+</tr>
+<tr>
+<td>7.05</td>
+<td>7.157</td>
+<td>0.118229</td>
+<td>3.308761</td>
+<td>2.4025</td>
+</tr>
+<tr>
+<td>3.44</td>
+<td>3.065</td>
+<td>0.097638</td>
+<td>5.166529</td>
+<td>4.2436</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+</div>
+</div>
+</section>
+<!-- Null Hypothesis For the Slope -->
+<section>
+<div class="grid-wrapper">
+<div class="header">
+<h2>Inference About the Slope</h2>
+</div>
+<div class="content">
+<div class="grid-generic no-hang" style="grid-template-columns:2fr 1fr;grid-template-rows:1fr;gap:5px;width:100%;">
+<div class="full-width small no-hang" style="display:grid;grid-template-columns:1fr;grid-auto-rows:auto;row-gap:2vmin;">
+<p class="small">
+            To quantify our uncertainty we need:
+          </p>
+<p class="smaller">
+            $\text{MSE}=\frac{SSE}{n-p-1}=\frac{0.927}{10-1-1}=0.116$, and $SE(\hat{\beta}_1)=\sqrt{\frac{0.116}{49.29}}=0.0485$
+          </p>
+<p class="smaller">Then, 95% CI: 
+            $\hat{\beta}_1 \pm t_{\alpha/2,\nu}\times SE(\hat{\beta}_1)=\hat{\beta}_1\pm 0.961\times 0.0485=\class{success}{0.952\pm 0.047}$.
+          </p>
+<p class="fragment" data-fragment-index="1">
+            With $\hat{\beta}_1$, we can state our <span class="danger">null</span> and <span class="success">alternate</span> hypotheses:
+            $$
+            \begin{align}
+            \class{danger}{H_0}:\, \hat{\beta}_1 &amp;=0,\mathrm{\, there\, is\, no\, change\, in\, Y|X\, (no\, relationship)},\\
+            \class{success}{H_a}:\, \hat{\beta}_1 &amp;\neq 0,\mathrm{\, there\, is\, a\, change\, in\, Y|X\, (a\, relationship)}.
+            \end{align}
+            $$
+          </p>
+<p class="fragment" data-fragment-index="2">
+            Like other $t$-statistics, this one is: $t=\frac{\hat{\beta}_1-\beta_{1}}{SE(\hat{\beta}_1)}$.
+          </p>
+<p class="fragment small" data-fragment-index="3">
+            $t=\frac{0.952-\class{danger}{H_0}}{0.0485}=19.629$ 
+            </p>
+<p class="fragment small" data-fragment-index="3">
+            We find the <span class="info">two-tailed</span> critical value, 
+            $T_{1-0.05/2,\nu=8}=2.306 \ll 19.629$. So, we reject the null 
+            hypothesis and state that
+            we have a <span class="success">statistically significant linear 
+              relationship</span> between <span class="em">Displacement</span> 
+              and <span class="em">Output Voltage</span>. 
+          </p>
+<p class="fragment" data-fragment-index="4" style="font-size:90%;">
+<i class="fa-solid fa-circle-exclamation warning"></i> Does the 95% confidence interval exclude $0\frac{mV}{mm}$? Is $T_{\frac{\alpha}{2},\nu}\ll t$?
+          </p>
+</div>
+<div class="full-width" style="justify-self:start;">
+<svg viewbox="0 0 288 432" width="100%">
+<use xlink:href="lib/img/regression-example-lvdt-residuals.svg#axes_1"></use>
+<use xlink:href="lib/img/regression-example-lvdt-residuals.svg#axes_2"></use>
+<use xlink:href="lib/img/regression-example-lvdt-residuals.svg#axes_3"></use>
+</svg>
+</div>
+</div>
+</div>
+</div>
+<aside class="notes">
+<p>
+      Of course we could do the same with the intercept parameter, you should try it on your own.
+    </p>
+</aside>
+<!-- </section> -->
+</section>
+<section data-background-image="lib/img/multigroup_5.png" id="section-title-2">
+<div class="grid-wrapper">
+<div class="section-title-content" id="section-content-2">
+<div class="section-number">
+<span class="large-number">
+                  2
+                </span>
+</div>
+<div class="headlines">
+<h2 class="r-fit-text">
+                  Multiple Linear Regression
+                </h2>
+<h3>
+                  More Than 1 Explanatory Variables
+                </h3>
+</div>
+</div>
+</div>
+<style>
+  #section-content-3.section-title-content {
+    background-color: rgba(240, 240, 240, 0.6) !important;
+    border-radius: 2rem !important;
+    box-shadow: 0 0 2rem 2rem rgba(240, 240, 240, 0.6) !important;
+  }
+</style>
+<aside class="notes">
+<p>Section Notes</p>
+</aside>
+</section> <!-- End section title -->
+<!-- Multiple Linear Regression Introduction -->
+<section>
+<div class="grid-wrapper">
+<div class="header">
+<h2>Multiple Linear Regression</h2>
+</div>
+<div class="content">
+<div class="grid-generic" style="grid-template-columns:1fr;grid-auto-rows:auto;gap:1vmin;">
+<p class="small sided border-info">Multiple linear regression extends simple linear regression by including multiple predictor variables to explain the response variable.</p>
+<div class="left-justify">
+<p class="fragment" data-fragment-index="1">The general form is:</p>
+<p class="fragment math" data-fragment-index="2">$Y = \beta_0 + \beta_1X_1 + \beta_2X_2 + ... + \beta_kX_k + \epsilon$</p>
+<ul class="fragment small" data-fragment-index="3">
+<li><strong>$Y$</strong>: Response variable</li>
+<li><strong>$X_1, X_2, ..., X_k$</strong>: Predictor variables</li>
+<li><strong>$\beta_0$</strong>: Y-intercept</li>
+<li><strong>$\beta_1, \beta_2, ..., \beta_k$</strong>: Regression coefficients</li>
+<li><strong>$\epsilon$</strong>: Random error term</li>
+</ul>
+</div>
+</div>
+</div>
+</div>
+</section>
+<!-- Key Assumptions -->
+<section>
+<div class="grid-wrapper">
+<div class="header">
+<h2>Key Assumptions</h2>
+</div>
+<div class="content">
+<div class="grid-generic" style="grid-template-columns:1fr;grid-auto-rows:auto;gap:1vmin;">
+<div class="left-justify">
+<ol>
+<li class="fragment emoji-microscope" data-fragment-index="1"><strong>Linearity:</strong> The relationship between predictors and response is linear</li>
+<li class="fragment emoji-chart" data-fragment-index="2"><strong>Independence:</strong> Observations are independent of each other</li>
+<li class="fragment emoji-graph" data-fragment-index="3"><strong>Homoscedasticity:</strong> Constant variance of residuals</li>
+<li class="fragment emoji-brain" data-fragment-index="4"><strong>Normality:</strong> Residuals follow normal distribution</li>
+<li class="fragment emoji-warning_icon" data-fragment-index="5"><strong>No Multicollinearity:</strong> Predictors are not highly correlated</li>
+</ol>
+</div>
+</div>
+</div>
+</div>
+</section>
+<!-- Interpretation -->
+<section>
+<div class="grid-wrapper">
+<div class="header">
+<h2>Interpreting Coefficients</h2>
+</div>
+<div class="content">
+<div class="grid-generic" style="grid-template-columns:1fr 1fr;grid-auto-rows:auto;gap:1vmin;">
+<div>
+<p class="fragment" data-fragment-index="1"><i class="bulb"></i> Each coefficient represents:</p>
+<p class="fragment small sided-bg-info" data-fragment-index="2">The expected change in $Y$ for a one-unit increase in $X_i$, holding all other predictors constant</p>
+</div>
+<div class="fragment" data-fragment-index="3">
+<p><i class="warning"></i> Important Considerations:</p>
+<ul class="small">
+<li>Units matter</li>
+<li>Coefficients are partial effects</li>
+<li>Interpretation depends on model scale</li>
+</ul>
+</div>
+</div>
+</div>
+</div>
+</section>
+<!-- Colinearity -->
+<section>
+<div class="grid-wrapper">
+<div class="header">
+<h2>Colinearity</h2>
+</div>
+<div class="content">
+<div class="grid-generic" style="grid-template-columns:1fr 1fr;grid-auto-rows:auto;gap:1vmin;">
+<p class="small sided border-info" style="grid-column: 1/3;">Colinearity is when two or more predictor variables are highly correlated with each other.</p>
+<div style="height: 100%">
+<p>Multiple regression with no collinearity: <br/><span class="fragment success" data-fragment-index="1">Fit the surface</span></p>
+<div class="r-stack" style="height: 60vh;">
+<img alt="Static Image" class="graphic full-width static-img" src="lib/img/multiple-regression-3d.png"/>
+<img alt="Animated Image" class="graphic full-width fragment gif-img current-visble" data-fragment-index="1" src="lib/img/multiple-regression-3d.gif"/>
+</div>
+</div>
+<div style="height: 100%">
+<p>Multiple regression with collinearity: <span class="fragment success" data-fragment-index="2">Infinite number of solutions</span></p>
+<div class="r-stack" style="height: 60vh;">
+<img alt="Static Image" class="graphic full-width static-img" src="lib/img/multiple-regression-3d-collinear.png"/>
+<img alt="Animated Image" class="graphic full-width fragment gif-img current-visble" data-fragment-index="2" src="lib/img/multiple-regression-3d-collinear.gif"/>
+</div>
+</div>
+</div>
+</div>
+</div>
+</section>
+<!-- Potential Solutions -->
+<section>
+<div class="grid-wrapper">
+<div class="header">
+<h2>Potential Solutions</h2>
+</div>
+<div class="content">
+<div class="grid-generic" style="grid-template-columns:1fr;grid-auto-rows:auto;gap:1vmin;">
+<div class="left-justify smaller">
+<ol>
+<li class="fragment" data-fragment-index="1"><strong>Variance Inflation Factor (VIF):</strong>
+<ul>
+<li><strong>Calculate VIF:</strong> Assess the degree of multicollinearity by computing the VIF for each predictor. A VIF value exceeding 5 or 10 indicates significant multicollinearity.</li>
+<li><strong>Iterative Removal:</strong> Remove predictors with the highest VIF values one at a time, recalculating VIFs after each removal, until all VIFs are below the chosen threshold.</li>
+</ul>
+</li>
+<li class="fragment" data-fragment-index="2"><strong>Stepwise Regression:</strong>
+<ul>
+<li><strong>Procedure:</strong> Automatically add or remove predictors based on specific criteria (e.g., p-values) to identify a subset of variables that contribute significantly to the model.</li>
+<li><strong>Caution:</strong> Stepwise regression can sometimes remove important variables whose significance is affected by multicollinearity. It's essential to assess multicollinearity before applying stepwise methods.</li>
+</ul>
+</li>
+<li class="fragment" data-fragment-index="3"><strong>Alternative Methods:</strong>
+<ul>
+<li><strong>Principal Component Analysis (PCA):</strong> Transform correlated predictors into a set of uncorrelated components.</li>
+<li><strong>Regularization Techniques:</strong> Apply methods like Ridge Regression or LASSO, which can handle multicollinearity by adding a penalty to the regression coefficients.</li>
+</ul>
+</li>
+</ol>
+</div>
+</div>
+</div>
+</div>
+<!-- </section> -->
+</section>
+<section data-background-image="lib/img/bg-mice-ci.webp" id="section-title-3">
+<div class="grid-wrapper">
+<div class="section-title-content" id="section-content-3">
+<div class="section-number">
+<span class="large-number">
+                  3
+                </span>
+</div>
+<div class="headlines">
+<h2 class="r-fit-text">
+                  Exam 2
+                </h2>
+<h3>
+                  Practice Problems
+                </h3>
+</div>
+</div>
+</div>
+<style>
+  #section-content-4.section-title-content {
+    background-color: rgba(240, 240, 240, 0.6) !important;
+    border-radius: 2rem !important;
+    box-shadow: 0 0 2rem 2rem rgba(240, 240, 240, 0.6) !important;
+  }
+</style>
+<aside class="notes">
+<p>Section Notes</p>
+</aside>
+</section> <!-- End section title -->
+<!-- Slide 1: One-Sample Mean Test -->
+<!-- Q1 — Setup, Background, Prompt (MATLAB: data + definitions only) -->
+<section>
+<div class="grid-wrapper">
+<div class="header">
+<h2>Example 1 - Tensile Strength vs Target (One-Sample Mean t-Test)</h2>
+</div>
+<div class="content">
+<div class="grid-generic" style="grid-template-columns:1fr;grid-auto-rows:auto;gap:1.25vmin;">
+<div>
+<p class="strong">Context</p>
+<p>
+            A batch of alloy specimens was tested for tensile strength (MPa).
+            The design target is <span class="math">$\mu_0 = 550\ \text{MPa}$</span>.
+          </p>
+</div>
+<div class="framed smaller">
+<p class="strong">Hypotheses</p>
+<p class="math">
+            $$
+              H_0:\ \mu=\mu_0=550 \quad\text{vs}\quad H_A:\ \mu\neq 550.
+            $$
+          </p>
+</div>
+<div>
+<p class="strong">Prompt</p>
+<p>
+            Compute <span class="math">$\bar x, s, \mathrm{SE}, t, \nu, p$</span> and the
+            <span class="math">$95\%$</span> CI. State your decision on
+            <span class="math">$H_0$</span> and interpret in MPa.
+          </p>
+</div>
+<!-- MATLAB data & definitions only -->
+<div class="space-h-sm smaller">
+<pre class="lang-matlab"><code data-trim="">
+% Tensile strength dataset (MPa) and target mean
+tensileStrength_MPa = [560,545,558,570,552,548,555,562,549,553,557,551]';
+mu0 = 550;
+          </code></pre>
+</div>
+</div>
+</div>
+</div>
+</section>
+<!-- Q1 — By-Hand Calculations (numbers filled in, as revealing steps/fragments) -->
+<section>
+<div class="grid-wrapper">
+<div class="header">
+<h2>Example 1 - By-Hand Calculations &amp; Result</h2>
+</div>
+<div class="content">
+<div class="grid-generic" style="grid-template-columns:1fr;grid-auto-rows:auto;gap:1.25vmin;">
+<div>
+<p class="strong">One-Sample Mean <span class="math">(t-test)</span></p>
+<p class="math">
+            $$
+              H_0:\ \mu=550
+            $$
+          </p>
+<ol class="small">
+<li class="fragment"><span class="strong">Sample size:</span> $n = 12$</li>
+<li class="fragment">
+<span class="strong">Sample mean:</span> 
+              $\displaystyle \bar x = \frac{1}{n}\sum x_i = 555.000$
+            </li>
+<li class="fragment">
+<span class="strong">Sample std dev:</span>
+              $\displaystyle s = \sqrt{\frac{1}{n-1} \sum (x_i-\bar x)^2} = 6.915$
+            </li>
+<li class="fragment">
+<span class="strong">Standard error:</span>
+              $\displaystyle
+                \mathrm{SE} = \frac{s}{\sqrt n} = \frac{6.915}{\sqrt{12}} = 1.996
+              $
+            </li>
+<li class="fragment">
+<span class="strong">t-statistic:</span>
+              $\displaystyle
+                t = \frac{\bar x - \mu_0}{\mathrm{SE}} = \frac{555.000 - 550}{1.996} = 2.505
+              $
+            </li>
+<li class="fragment">
+<span class="strong">Degrees of freedom:</span> $\nu = n-1 = 11$
+            </li>
+<li class="fragment">
+<span class="strong">p-value:</span>
+              $\displaystyle
+                 p = 2\!\left(1-F_t(|t|;\nu)\right) = 2\!\left(1-F_t(2.505;\,11)\right) = 0.0293
+              $
+            </li>
+<li class="fragment">
+<span class="strong">95% CI:</span>
+              $\displaystyle
+                \bar x \pm t_{0.975,\nu}\mathrm{SE}
+                = 555.000 \pm 2.201 \times 1.996
+                = [550.606,\ 559.394]
+              $
+            </li>
+</ol>
+</div>
+</div>
+</div>
+</div>
+</section>
+<!-- Example 2: Defect Rate vs 10% — Setup, Background, Prompt -->
+<section>
+<div class="grid-wrapper">
+<div class="header">
+<h2>Example 2 – Defect Rate vs 10% (One-Sample Proportion z-Test)</h2>
+</div>
+<div class="content">
+<div class="grid-generic" style="grid-template-columns:1fr;grid-auto-rows:auto;gap:1.25vmin;">
+<div>
+<p class="strong">Context</p>
+<p>
+            Among <span class="math">$n$</span> inspected turbine blade coatings,
+            <span class="math">$x$</span> defects were found.
+            The acceptable defect rate is <span class="math">$p_0 = 0.10$</span>.
+          </p>
+</div>
+<div class="framed smaller">
+<p class="strong">Hypotheses</p>
+<p class="math">
+            $$
+              H_0:\ p=p_0=0.10 \quad\text{vs}\quad H_A:\ p\neq0.10
+            $$
+          </p>
+</div>
+<div>
+<p class="strong">Prompt</p>
+<p>
+            Compute <span class="math">$\hat p, \mathrm{SE}, z, p$</span> and a 
+            <span class="math">$95\%$</span> CI for <span class="math">$p$</span>.  
+            Conclude whether the defect rate differs from 10%.
+          </p>
+</div>
+<!-- MATLAB data and definitions only -->
+<div class="space-h-sm smaller">
+<pre class="lang-matlab"><code data-trim="">
+% Defect rate data
+n_blades = 60;     % total inspected blades
+x_defects = 9;     % number of observed defects
+p0 = 0.10;         % hypothesized defect proportion
+          </code></pre>
+</div>
+</div>
+</div>
+</div>
+</section>
+<!-- Example 2: Defect Rate vs 10% — By-Hand Calculations -->
+<section>
+<div class="grid-wrapper">
+<div class="header">
+<h2>Example 2 – By-Hand Calculations &amp; Result</h2>
+</div>
+<div class="content">
+<div class="grid-generic" style="grid-template-columns:1fr 1fr;grid-auto-rows:auto;gap:1.5vmin;">
+<div class="smallest">
+<!-- Step 1: State the test and hypotheses -->
+<div class="fragment" data-fragment-index="0">
+<p class="strong">One-Sample Proportion (z-test)</p>
+<p class="math" style="margin-bottom:0;">$H_0:\ p = 0.10$</p>
+</div>
+<!-- Step 2: Plug in data, compute sample proportion -->
+<div class="fragment" data-fragment-index="1">
+<p><span class="strong">Step 1: Sample Proportion</span></p>
+<p class="math">
+              $n = 60,\quad x = 9$<br/>
+              $\hat{p} = \dfrac{x}{n} = \dfrac{9}{60} = 0.150$
+            </p>
+</div>
+<!-- Step 3: Compute SE under null -->
+<div class="fragment" data-fragment-index="2">
+<p><span class="strong">Step 2: Standard Error (Null)</span></p>
+<p class="math">
+              $\mathrm{SE} = \sqrt{\dfrac{p_0(1 - p_0)}{n}} = \sqrt{\dfrac{0.10 \times 0.90}{60}} = 0.0387$
+            </p>
+</div>
+</div>
+<div class="smallest">
+<!-- Step 4: z statistic -->
+<div class="fragment" data-fragment-index="3">
+<p><span class="strong">Step 3: Test Statistic</span></p>
+<p class="math">
+              $z = \dfrac{\hat{p} - p_0}{\mathrm{SE}} = \dfrac{0.150 - 0.10}{0.0387} = 1.291$
+            </p>
+</div>
+<!-- Step 5: p-value -->
+<div class="fragment" data-fragment-index="4">
+<p><span class="strong">Step 4: p-value (two-tailed)</span></p>
+<p class="math">
+              $p = 2 \left[1-\Phi(|z|)\right] = 2\left[1-\Phi(1.291)\right] = 0.1967$
+            </p>
+</div>
+<!-- Step 6: Confidence interval -->
+<div class="fragment" data-fragment-index="5">
+<p><span class="strong">Step 5: 95% Confidence Interval for <span class="math">$p$</span></span></p>
+<p class="math" style="margin-bottom:0;">
+              $95\%~\mathrm{CI}:\quad \hat{p} \pm z_{0.975}\, \mathrm{SE}$
+            </p>
+<p class="math" style="margin-bottom:0;">
+              $= 0.150 \pm 1.960 \times 0.0387$
+            </p>
+<p class="math" style="margin-bottom:0;">
+              $=[0.074,\ 0.226]$
+            </p>
+</div>
+<!-- Step 7: Interpretation and conclusion -->
+<div class="fragment" data-fragment-index="6">
+<p class="strong">Interpretation</p>
+<p>
+              Since <span class="math">$p = 0.197 &gt; 0.05$</span>, we fail to reject <span class="math">$H_0$</span>.<br/>
+              The observed defect rate of 15% is <em>not</em> significantly different from the acceptable 10%.
+            </p>
+</div>
+</div>
+</div>
+</div>
+</div>
+</section>
+<!-- Example 3: Vibration Amplitude (A vs B) — Setup, Background, Prompt -->
+<section>
+<div class="grid-wrapper">
+<div class="header">
+<h2>Example 3 – Vibration Amplitude (Design A vs B)</h2>
+</div>
+<div class="content">
+<div class="grid-generic" style="grid-template-columns:1fr;grid-auto-rows:auto;gap:1.25vmin;">
+<div>
+<p class="strong">Context</p>
+<p>
+            Compare mean vibration amplitude (mm) for two rotor designs, A and B (independent samples).
+          </p>
+</div>
+<div class="framed smaller">
+<p class="strong">Hypotheses</p>
+<p class="math">
+            $$
+              H_0:\ \mu_A-\mu_B=0 \quad\text{vs}\quad H_A:\ \mu_A-\mu_B\neq 0.
+            $$
+          </p>
+</div>
+<div class="framed smallest">
+<p class="strong">Formulas (reference)</p>
+<p class="math">
+            $$
+              s_p^2=\frac{(n_A-1)s_A^2+(n_B-1)s_B^2}{n_A+n_B-2},\quad
+              \mathrm{SE}_p=\sqrt{s_p^2\!\left(\frac{1}{n_A}+\frac{1}{n_B}\right)}
+            $$
+            $$
+              t=\frac{\bar x_A-\bar x_B}{\mathrm{SE}},\quad 
+              \nu=\begin{cases}
+                n_A+n_B-2 &amp; \text{(pooled)}\\[2pt]
+                \text{Welch–Satterthwaite} &amp; \text{(Welch)}
+              \end{cases}
+            $$
+          </p>
+</div>
+<div>
+<p class="strong">Prompt</p>
+<p>
+            Report both paths (pooled and Welch): compute 
+            <span class="math">$t,\nu,p$</span> and the 
+            <span class="math">$95\%$</span> CI; state which path is appropriate and conclude.
+          </p>
+</div>
+<!-- MATLAB data definitions only -->
+<div class="space-h-sm smaller">
+<pre class="lang-matlab"><code data-trim="">
+% Vibration amplitude data (mm): Design A vs Design B
+vibA_mm = [1.52, 1.55, 1.47, 1.60, 1.50, 1.53, 1.49, 1.57, 1.51, 1.54]';
+vibB_mm = [1.48, 1.50, 1.45, 1.55, 1.52, 1.49, 1.46, 1.51, 1.50, 1.47]';
+          </code></pre>
+</div>
+</div>
+</div>
+</div>
+</section>
+<!-- Example 3: Vibration Amplitude (A vs B) — By-Hand Calculations & Result (Slides 1 & 2) -->
+<!-- Slide 1: Stats + Pooled -->
+<section>
+<div class="grid-wrapper">
+<div class="header">
+<h2>Example 3 – By-Hand Calculations &amp; Result</h2>
+</div>
+<div class="content">
+<div class="grid-generic smaller" style="grid-template-columns:1fr 1fr;grid-auto-rows:auto;gap:1.25vmin;">
+<!-- Step 1: Summary statistics -->
+<div class="fragment" data-fragment-index="1">
+<p class="strong">Step 1: Summary statistics</p>
+<p class="math">
+            $$
+              \bar x_A = 1.528,\quad \bar x_B = 1.493
+            $$
+            $$
+              s_A^2 = 0.00151,\quad s_B^2 = 0.00089
+            $$
+          </p>
+</div>
+<!-- Step 2: Equal-variance (pooled) path -->
+<div class="fragment" data-fragment-index="2">
+<p class="strong">Step 2: Equal-variance (pooled) path</p>
+<ul>
+<li>
+<span class="math">
+                $s_p^2 = \frac{(n_A-1)s_A^2 + (n_B-1)s_B^2}{n_A + n_B - 2}
+                = 0.00120$
+              </span>
+</li>
+<li>
+<span class="math">
+                $\mathrm{SE}_p = \sqrt{
+                  s_p^2\left( \frac{1}{n_A} + \frac{1}{n_B} \right)
+                } = 0.01548$
+              </span>
+</li>
+<li>
+<span class="math">
+                $t = \frac{\bar x_A - \bar x_B}{\mathrm{SE}_p}
+                  = 2.261,\quad \nu = 18$
+              </span>
+</li>
+<li>
+<span class="math">
+                $p = 2\left[1 - F_t(|t|; \nu)\right] = 0.0364$
+              </span>
+</li>
+<li>
+<span class="math">
+                $95\%~\mathrm{CI} : (\bar x_A - \bar x_B)
+                  \pm t_{0.975,\,\nu} \mathrm{SE}_p
+                  = \left[ 0.002,\, 0.068 \right]$
+              </span>
+</li>
+</ul>
+</div>
+</div>
+</div>
+</div>
+</section>
+<!-- Slide 2: Welch + Interpretation -->
+<section>
+<div class="grid-wrapper">
+<div class="header">
+<h2>Example 3 – By-Hand Calculations &amp; Result</h2>
+</div>
+<div class="content">
+<div class="grid-generic smaller" style="grid-template-columns:1fr 1fr;grid-auto-rows:auto;gap:1.25vmin;">
+<!-- Step 3: Welch (unequal-variance) path -->
+<div class="fragment" data-fragment-index="3">
+<p class="strong">Step 3: Welch (unequal-variance) path</p>
+<ul>
+<li>
+<span class="math">
+                $\mathrm{SE}_\mathrm{Welch}
+                = \sqrt{\frac{s_A^2}{n_A} + \frac{s_B^2}{n_B}}
+                = 0.01548$
+              </span>
+</li>
+<li>
+<span class="math">
+                $t = \frac{\bar x_A - \bar x_B}{\mathrm{SE}_\mathrm{Welch}}
+                = 2.261,\quad \nu \approx 16.88$
+              </span>
+</li>
+<li>
+<span class="math">
+                $p = 2\left[1 - F_t(|t|; \nu)\right] = 0.0373$
+              </span>
+</li>
+<li>
+<span class="math">
+                $95\%~\mathrm{CI} : (\bar x_A - \bar x_B)
+                  \pm t_{0.975,\,\nu} \mathrm{SE}_\mathrm{Welch}
+                  = \left[ 0.002,\, 0.068 \right]$
+              </span>
+</li>
+</ul>
+</div>
+<!-- Step 4: Interpretation -->
+<div class="fragment" data-fragment-index="4">
+<p class="strong">Interpretation</p>
+<p>
+            Both methods give nearly identical results, since the two sample variances are similar.
+            <br/>
+<strong>Conclusion:</strong>
+<span class="math">$p \approx 0.036 &lt; 0.05$</span>,
+            so there is a statistically significant difference:
+            <br/>
+<span class="em">Design A exhibits a higher mean vibration amplitude than Design B (by ~0.035 mm).</span>
+</p>
+</div>
+</div>
+</div>
+</div>
+</section>
+<!-- Example 4: Fatigue Life Gain — Setup, Background, Prompt -->
+<section>
+<div class="grid-wrapper">
+<div class="header">
+<h2>Example 4 – Fatigue Life Gain (Paired Samples)</h2>
+</div>
+<div class="content">
+<div class="grid-generic" style="grid-template-columns:1fr;grid-auto-rows:auto;gap:1.25vmin;">
+<div>
+<p class="strong">Context</p>
+<p>
+            The same <span class="math">$n$</span> specimens are tested before and after a surface treatment
+            (dependent pairs). Analyze the improvement 
+            <span class="math">$d_i=\text{After}_i-\text{Before}_i$</span>.
+          </p>
+</div>
+<div class="framed smaller">
+<p class="strong">Hypotheses</p>
+<p class="math">
+            $$
+              H_0:\ \mu_d=0 \quad\text{vs}\quad H_A:\ \mu_d\neq 0
+            $$
+          </p>
+</div>
+<div>
+<p class="strong">Prompt</p>
+<p>
+            Compute <span class="math">$\bar d, s_d, \mathrm{SE}_d, t, \nu, p$</span> 
+            and the <span class="math">$95\%$</span> CI for the mean gain. 
+            Interpret in fatigue life cycles.
+          </p>
+</div>
+<!-- MATLAB data definitions only -->
+<div class="space-h-sm smaller">
+<pre class="lang-matlab"><code data-trim="">
+% Fatigue life data (cycles × 10^6)
+life_before = [1.20, 1.18, 1.25, 1.22, 1.24, 1.19, 1.23, 1.21]' * 1e6;
+life_after  = [1.28, 1.26, 1.30, 1.27, 1.29, 1.25, 1.28, 1.26]' * 1e6;
+          </code></pre>
+</div>
+</div>
+</div>
+</div>
+</section>
+<!-- Example 4: Fatigue Life Gain — By-Hand Calculations & Result -->
+<section>
+<div class="grid-wrapper">
+<div class="header">
+<h2>Example 4 – By-Hand Calculations &amp; Result</h2>
+</div>
+<div class="content">
+<div class="grid-generic" style="grid-template-columns:1fr 1fr;grid-auto-rows:auto;gap:1.5vmin;">
+<div class="smaller">
+<div class="math fragment" data-fragment-index="1">
+            $$
+            \textbf{Paired Samples (After – Before)}
+            $$
+            $$
+            n=8,\quad 
+            \bar d=\frac{1}{n}\sum d_i=58{,}750,\quad 
+            s_d=\sqrt{\frac{1}{n-1}\sum(d_i-\bar d)^2}=13{,}562
+            $$
+          </div>
+<div class="math fragment" data-fragment-index="2">
+            $$
+            \mathrm{SE}_d=\frac{s_d}{\sqrt n}
+            =\frac{13{,}562}{\sqrt{8}}=4{,}795
+            $$
+          </div>
+<div class="math fragment" data-fragment-index="3">
+            $$
+            t=\frac{\bar d}{\mathrm{SE}_d}
+            =\frac{58{,}750}{4{,}795}=12.253,\quad 
+            \nu=n-1=7
+            $$
+          </div>
+</div>
+<div class="smaller">
+<div class="math fragment" data-fragment-index="4">
+            $$
+            p=2\!\left(1-F_t(|t|;\nu)\right)
+            =2\!\left(1-F_t(12.253;\,7)\right)\approx 0.0000
+            $$
+          </div>
+<div class="math fragment" data-fragment-index="5">
+            $$
+            95\%\,\mathrm{CI}:\ 
+            \bar d \pm t_{0.975,\nu}\mathrm{SE}_d
+            =58{,}750 \pm 2.365\cdot4{,}795
+            =\left[47{,}412,\,70{,}088\right]
+            $$
+          </div>
+<div class="fragment" data-fragment-index="6">
+<p class="strong">Interpretation</p>
+<p>
+              The mean increase in fatigue life after treatment is 
+              <span class="math">$58{,}750\ \text{cycles}$</span> (95% CI ≈ 47 k–70 k cycles).  
+              With <span class="math">$p&lt;0.001$</span>, the treatment significantly improves specimen life.
+            </p>
+</div>
+</div>
+</div>
+</div>
+</div>
+</section>
+<!-- Example 5: Bootstrap vs Parametric CI for the Mean — Setup, Background, Prompt -->
+<section>
+<div class="grid-wrapper">
+<div class="header">
+<h2>Example 5 – Bootstrap vs Parametric CI</h2>
+</div>
+<div class="content">
+<div class="grid-generic smaller" style="grid-template-columns:1fr;grid-auto-rows:auto;gap:1.25vmin;">
+<div>
+<p class="strong">Context</p>
+<p>
+            Using the tensile strength data from Example 1, compare the parametric 
+            <span class="math">\(t\)</span>-based CI for <span class="math">\(\mu\)</span> with a bootstrap percentile CI.
+          </p>
+</div>
+<div class="framed smaller">
+<p class="strong">Parametric CI (recall)</p>
+<p class="math">
+            \[
+              95\%~\mathrm{CI}:\ 
+              \bar x \pm t_{(1-\alpha/2,\ \nu)}\,\frac{s}{\sqrt{n}},
+              \qquad \nu=n-1.
+            \]
+          </p>
+</div>
+<div class="framed smallest">
+<p class="strong">Bootstrap (percentile) CI procedure</p>
+<ol>
+<li>Resample with replacement \(B\) times; compute \(\bar x^{*(b)}\) for \(b=1,\dots,B\).</li>
+<li>Let \(\mathrm{CI}_{\text{boot}}=[q_{2.5},\,q_{97.5}]\) be the empirical percentiles of \(\{\bar x^{*(b)}\}\).</li>
+</ol>
+</div>
+<div>
+<p class="strong">Prompt</p>
+<p>
+            Compute the parametric <span class="math">\(95\%\)</span> CI and the bootstrap percentile 
+            <span class="math">\(95\%\)</span> CI (use \(B=5000\)). 
+            Compare the intervals and discuss assumptions.
+          </p>
+</div>
+<!-- MATLAB data & definitions only -->
+<div class="space-h-sm smaller">
+<pre class="lang-matlab"><code data-trim="">
+% Tensile strength data (MPa) reused from Example 1
+tensileStrength_MPa = [560,545,558,570,552,548,555,562,549,553,557,551]';
+
+% Bootstrap settings
+B = 5000;   % number of bootstrap replications
+          </code></pre>
+</div>
+</div>
+</div>
+</div>
+</section>
+<!-- Example 5: Bootstrap vs Parametric CI for the Mean — By-Hand Calculations & Result -->
+<section>
+<div class="grid-wrapper">
+<div class="header">
+<h2>Example 5 – By-Hand Calculations &amp; Result</h2>
+</div>
+<div class="content">
+<div class="grid-generic" style="grid-template-columns:1fr;grid-auto-rows:auto;gap:1.5vmin;">
+<div class="math fragment" data-fragment-index="1">
+          \[
+            \textbf{Bootstrap vs Parametric CI for the Mean}
+          \]
+        </div>
+<div class="math fragment" data-fragment-index="2">
+          \[
+            \text{Parametric }95\%\ \mathrm{CI}:\ 
+            \bar x \pm t_{0.975,\nu}\mathrm{SE}
+            = \left[550.606,\,559.394\right]
+          \]
+        </div>
+<div class="math fragment" data-fragment-index="3">
+          \[
+            \text{Bootstrap }95\%\ \mathrm{CI}:\ 
+            \text{percentile}
+            = \left[551.500,\,558.917\right],\quad B=5000
+          \]
+        </div>
+<div class="fragment" data-fragment-index="4">
+<p class="strong">Interpretation</p>
+<p>
+            The bootstrap percentile CI is slightly narrower and centered similarly to the parametric 
+            <span class="math">\(t\)</span>-based CI, suggesting approximate normality is reasonable here. 
+            Discuss: parametric CI relies on the \(t\)-assumption (normal sampling distribution of \(\bar{x}\)), 
+            while the bootstrap CI relies on the empirical resampling distribution of the mean.
+          </p>
+</div>
+</div>
+</div>
+</div>
+</section>
+<!-- Slide 6: Median Difference Effect Size (Bootstrap) -->
+<section>
+<div class="grid-wrapper">
+<div class="header"><h2>Problem 6: Bootstrap for Median Diff</h2></div>
+<div class="content">
+<div class="grid-generic" style="grid-template-columns:1fr 1fr;gap:3vmin;">
+<div>
+<p><strong>Scenario:</strong> Compare median response times (ms) of two treatments. The data is skewed — parametric tests assume normality. Bootstrap to the rescue!</p>
+<div class="space-h-sm small">
+<pre class="lang-matlab"><code data-trim="">response_A = [12.5, 13.1, 14.3, 11.9, ...
+              12.8, 13.5, 12.2, 14.0]';
+response_B = [11.8, 12.2, 13.0, 11.5, ...
+              12.0, 12.6, 11.9, 12.5]';
+nBoot = 5000;
+            </code></pre>
+</div>
+<p class="fragment"><em>Bootstrap for median difference:</em></p>
+<ol class="small">
+<li class="fragment">Observed effect: $\Delta_{\mathrm{obs}} = \tilde m_A - \tilde m_B$</li>
+<li class="fragment">Resample each group independently $B$ times</li>
+<li class="fragment">For each bootstrap iteration $b$: compute $\tilde m_A^*$ and $\tilde m_B^*$</li>
+<li class="fragment">Bootstrap difference: $\Delta^*_b = \tilde m_A^* - \tilde m_B^*$</li>
+<li class="fragment">95% CI = [2.5th, 97.5th percentile] of $\{\Delta^*_b\}$</li>
+<li class="fragment">If CI excludes 0, the medians differ significantly</li>
+</ol>
+</div>
+<div class="fragment">
+<p><strong>In MATLAB:</strong></p>
+<div class="space-h-sm small">
+<pre class="lang-matlab"><code data-trim="">% Bootstrap the median difference
+bootfun = @(A, B) median(A) - median(B);
+Delta_boot = bootstrp(nBoot, bootfun, ...
+                      response_A, response_B);
+ci_median_diff = prctile(Delta_boot, [2.5 97.5]);
+
+% Observed difference
+Delta_obs = median(response_A) - median(response_B);
+            </code></pre>
+</div>
+<p class="small">No normality assumption needed — perfect for skewed data!</p>
+</div>
+</div>
+</div>
+</div>
+</section>
+<!-- Slide: Summary / Next Steps -->
+<section>
+<div class="grid-wrapper">
+<div class="header"><h2>Your Turn: Practice Problems</h2></div>
+<div class="content">
+<div class="grid-generic" style="grid-template-columns:1fr;gap:3vmin;">
+<p><strong>For each of the six problems:</strong></p>
+<ol>
+<li class="fragment">Work through the manual calculations step-by-step using the formulas provided</li>
+<li class="fragment">Copy the MATLAB data setup and run the corresponding test/bootstrap code</li>
+<li class="fragment">Compare your manual results to MATLAB's output — they should match!</li>
+<li class="fragment">If they don't match, check for rounding errors or assumption violations</li>
+</ol>
+<p class="fragment" style="margin-top: 2em;"><em>Mastering both manual calculations and MATLAB implementation is crucial for exam success and real-world data analysis.</em></p>
+</div>
+</div>
+</div>
+<!-- </section> -->
+</section>
+</div>
+<footer class="main-footer">
+<span>
+          Lecture 19
+        </span>
+<span style="text-align:center;">
+</span>
+<span style="text-align:right;">
+<a href="https:\\khrisgriffis.com" rel="noopener noreferrer" target="_blank">Khris Griffis ©2025</a>
+</span>
+</footer>
+</div>
+<script src="./src/reveal.js">
+</script>
+<script src="./src/plugin/notes/notes.js">
+</script>
+<script src="./src/plugin/highlight/highlight.js">
+</script>
+<script src="./src/plugin/math/math.js">
+</script>
+<script src="./src/plugin/reveal-splash/reveal-splash.js">
+</script>
+<script src="./src/plugin/vizzy-reveal/vizzy.js">
+</script>
+<script>
+      Reveal.initialize({
+              autoSlide: 0,
+              center: true,
+              controls: true,
+              controlsBackArrows: "faded",
+              controlsLayout: "bottom-right",
+              display: "block",
+              fragments: true,
+              fragmentInURL: true,
+              hash: true,
+              hideCursorTime: 5000,
+              keyboard: true,
+              mobileViewDistance: 3,
+              mouseWheel: false,
+              navigationMode: "linear",
+              overview: true,
+              pdfMaxPagesPerSlide: 1,
+              pdfSeparateFragments: false,
+              preloadIframes: null,
+              progress: false,
+              showNotes: false,
+              showSlideNumber: "print",
+              sortFragmentsOnSync: true,
+              touch: true,
+              transition: "fade",
+              transitionSpeed: "default",
+              viewDistance: 3,
+              backgroundTransition: "fade",
+              controlsTutorial: false,
+              embedded: false,
+              help: true,
+              hideInactiveCursor: true,
+              history: false,
+              loop: false,
+              previewLinks: false,
+              rtl: false,
+              shuffle: false,
+              slideNumber: false,
+              width: 1920,
+              height: 1080,
+              margin: 0.081,
+              minScale: 0.08,
+              maxScale: 1.67,
+              mathjax4: {
+                mathjax: "./src/plugin/mathjax/tex-chtml.js",
+                loader: {
+                  load: [
+                    "[tex]/html",
+                  ],
+                },
+                tex: {
+                  packages: {
+                    '[+]': [
+                      "html",
+                    ],
+                  },
+                  inlineMath: [
+                    ["$", "$"],
+                    ["\\(", "\\)"],
+                  ],
+                  displayMath: [
+                    ["$$", "$$"],
+                    ["\\[", "\\]"],
+                  ],
+                  processEscapes: true,
+                  processEnvironments: true,
+                  processRefs: true,
+                },
+                options: {
+                  skipHtmlTags: [
+                    "script",
+                    "noscript",
+                    "style",
+                    "textarea",
+                    "pre",
+                  ],
+                  enableMenu: true,
+                  menuOptions: {
+                    settings: {
+                      enrich: false,
+                      speech: false,
+                      braille: false,
+                      subtitles: false,
+                      inTabOrder: false,
+                      assistiveMml: false,
+                      showTex: true,
+                      semantics: true,
+                    },
+                    annotationTypes: {
+                      TeX: [
+                        "TeX",
+                        "LaTeX",
+                        "application/x-tex",
+                      ],
+                    },
+                  },
+                },
+                chtml: {
+                  scale: 0.8,
+                  minScale: 0.4,
+                },
+                Safe: {
+                  sizeMin: 0.4,
+                  sizeMax: 1.25,
+                },
+                output: {
+                  linebreaks: {
+                    inline: true,
+                    width: "100%",
+                    lineleading: 0.2,
+                    LinebreakVisitor: null,
+                  },
+                },
+              },
+              notes: {
+
+              },
+              highlight: {
+
+              },
+              vizzy: {
+                autoRunTransitions: true,
+                autoTransitionDelay: 100,
+                devMode: false,
+                onSlideChangedDelay: 0,
+              },
+              splash: {
+                splashImage: "lib/img/ME3040_splash.png",
+                text: "Welcome to ME3040!",
+                minimumDisplay: 2,
+              },
+            plugins: [RevealNotes, RevealHighlight, RevealMath.MathJax4, Splash, Vizzy]
+            });
+    </script>
+</body>
+</html>
