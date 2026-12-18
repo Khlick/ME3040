@@ -8,7 +8,6 @@
 <title>
       Lecture 07 - Descriptive Statistics and Visualizations Part 2
     </title>
-<link href="favicon.ico" rel="icon" type="image/x-icon"/>
 <link href="./src/css/reset.css" rel="stylesheet"/>
 <link href="./src/css/reveal.css" rel="stylesheet"/>
 <link href="./src/css/revealpack.css" rel="stylesheet"/>
@@ -745,11 +744,11 @@ disp(outliers);
 </div>
 <script src="./src/reveal.js">
 </script>
-<script src="./src/plugin/notes/notes.js">
+<script src="./src/plugin/notes.js">
 </script>
-<script src="./src/plugin/highlight/highlight.js">
+<script src="./src/plugin/highlight.js">
 </script>
-<script src="./src/plugin/math/math.js">
+<script src="./src/plugin/math.js">
 </script>
 <script src="./src/plugin/reveal-splash/reveal-splash.js">
 </script>
@@ -838,7 +837,6 @@ disp(outliers);
                       enrich: false,
                       speech: false,
                       braille: false,
-                      subtitles: false,
                       inTabOrder: false,
                       assistiveMml: false,
                       showTex: true,
@@ -887,7 +885,8 @@ disp(outliers);
                 text: "Welcome to ME3040!",
                 minimumDisplay: 2,
               },
-            plugins: [RevealNotes, RevealHighlight, RevealMath.MathJax4, Splash, Vizzy]
+            plugins: [RevealNotes, RevealHighlight, RevealMath.MathJax4, Splash, Vizzy],
+
             });
     </script>
 </body>

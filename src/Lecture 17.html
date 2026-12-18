@@ -8,7 +8,6 @@
 <title>
       Lecture 17 - Extended Linear Models Introduction To ANOVA
     </title>
-<link href="favicon.ico" rel="icon" type="image/x-icon"/>
 <link href="./src/css/reset.css" rel="stylesheet"/>
 <link href="./src/css/reveal.css" rel="stylesheet"/>
 <link href="./src/css/revealpack.css" rel="stylesheet"/>
@@ -371,9 +370,9 @@
 <tr style="text-align:center;">
 <th>x</th>
 <th>y</th>
-<th>$(y_i-\hat{y}_i)^2$</th>
-<th>$(y_i-\bar{y})^2$</th>
-<th>$(x-\bar{x})^2$</th>
+<th style="white-space: nowrap;">$(y_i-\hat{y}_i)^2$</th>
+<th style="white-space: nowrap;">$(y_i-\bar{y})^2$</th>
+<th style="white-space: nowrap;">$(x-\bar{x})^2$</th>
 </tr>
 </thead>
 <tbody>
@@ -622,19 +621,59 @@
 </div>
 <div class="content">
 <div class="grid-generic" style="grid-template-columns:1fr 1fr;grid-auto-rows:auto;gap:1vmin;">
-<p class="small sided border-info" style="grid-column: 1/3;">Colinearity is when two or more predictor variables are highly correlated with each other.</p>
+<p class="small sided border-info" style="grid-column: 1/3;">
+          Colinearity is when two or more predictor variables are highly correlated with each other.
+        </p>
 <div style="height: 100%">
-<p>Multiple regression with no collinearity: <br/><span class="fragment success" data-fragment-index="1">Fit the surface</span></p>
-<div class="r-stack" style="height: 60vh;">
-<img alt="Static Image" class="graphic full-width static-img" src="lib/img/multiple-regression-3d.png"/>
-<img alt="Animated Image" class="graphic full-width fragment gif-img current-visble" data-fragment-index="1" src="lib/img/multiple-regression-3d.gif"/>
+<p>
+            Multiple regression with no collinearity:
+            <br/><span class="fragment success" data-fragment-index="1">Fit the surface</span>
+</p>
+<div style="position: relative; height: 60vh; width: 100%;">
+<img alt="Static Image" src="lib/img/multiple-regression-3d.png" style="
+                position: absolute;
+                top: 50%;
+                left: 50%;
+                transform: translate(-50%, -50%);
+                max-height: 100%;
+                max-width: 100%;
+                display: block;
+              "/>
+<img alt="Animated Image" class="fragment" data-fragment-index="1" src="lib/img/multiple-regression-3d.gif" style="
+                position: absolute;
+                top: 50%;
+                left: 50%;
+                transform: translate(-50%, -50%);
+                max-height: 100%;
+                max-width: 100%;
+                display: block;
+              "/>
 </div>
 </div>
 <div style="height: 100%">
-<p>Multiple regression with collinearity: <span class="fragment success" data-fragment-index="2">Infinite number of solutions</span></p>
-<div class="r-stack" style="height: 60vh;">
-<img alt="Static Image" class="graphic full-width static-img" src="lib/img/multiple-regression-3d-collinear.png"/>
-<img alt="Animated Image" class="graphic full-width fragment gif-img current-visble" data-fragment-index="2" src="lib/img/multiple-regression-3d-collinear.gif"/>
+<p>
+            Multiple regression with collinearity:
+            <span class="fragment success" data-fragment-index="2">Infinite number of solutions</span>
+</p>
+<div style="position: relative; height: 60vh; width: 100%;">
+<img alt="Static Image" src="lib/img/multiple-regression-3d-collinear.png" style="
+                position: absolute;
+                top: 50%;
+                left: 50%;
+                transform: translate(-50%, -50%);
+                max-height: 100%;
+                max-width: 100%;
+                display: block;
+              "/>
+<img alt="Animated Image" class="fragment" data-fragment-index="2" src="lib/img/multiple-regression-3d-collinear.gif" style="
+                position: absolute;
+                top: 50%;
+                left: 50%;
+                transform: translate(-50%, -50%);
+                max-height: 100%;
+                max-width: 100%;
+                display: block;
+              "/>
 </div>
 </div>
 </div>
@@ -676,12 +715,446 @@
 </div>
 <!-- </section> -->
 </section>
-<section data-background-image="lib/img/bg-mice-ci.webp" id="section-title-3">
+<section data-background-image="lib/img/multigroup_2.png" id="section-title-3">
 <div class="grid-wrapper">
 <div class="section-title-content" id="section-content-3">
 <div class="section-number">
 <span class="large-number">
                   3
+                </span>
+</div>
+<div class="headlines">
+<h2 class="r-fit-text">
+                  Multiple Explanatory Variables
+                </h2>
+<h3>
+                  When Category Is A Predictor
+                </h3>
+</div>
+</div>
+</div>
+<style>
+  #section-content-4.section-title-content {
+    background-color: rgba(240,240,240,0.7) !important;
+    border-radius: 2rem !important;
+    box-shadow: 0 0 2rem 2rem rgba(240,240,240,0.7) !important;
+  }
+</style>
+<aside class="notes">
+<p>
+    We spent a lot of time on linear regression, and frankly, we aren't done with them yet.
+  </p>
+<p>
+    Now, we need to introduce another concept to build upon our linear models. 
+    To do so, we need to step back a little to the idea of categorical variables 
+    being predictors, rather than the continuous variables we just discussed.
+  </p>
+</aside>
+</section>
+<section>
+<div class="grid-wrapper">
+<div class="header">
+<h2>Multiple Explanatory Categories</h2>
+</div>
+<div class="content">
+<p>
+        Previously, we explored inference about the difference in central tendencies of 2 groups.
+      </p>
+<div class="full-width flex-row">
+<div class="half-width flex-column">
+<div>
+<p>
+              How do we perform hypothesis testing for a <span class="danger">difference in central tendency across more than two categories</span>?
+            </p>
+<p class="em">
+              Could a similar approach to 2-groups work for multiple categorical variables be applied?
+            </p>
+<p class="fragment framed full-width border-danger danger strong">
+              It's not that simple!
+            </p>
+</div>
+</div>
+<div class="half-width flex-column">
+<img src="lib/img/multiple-means-ex.svg" width="100%"/>
+</div>
+</div>
+</div>
+</div>
+<aside class="notes">
+<p>STOP. Can anyone tell me why I am not allowed to just perform a bunch of 2-group t-tests? Answer on next slide.</p>
+</aside>
+</section>
+<!-- ANOVA INTRO: WHAT IS VARIABILITY -->
+<section data-auto-animate="">
+<div class="grid-wrapper">
+<div class="header">
+<h2>Consider The Categorical Relationships</h2>
+</div>
+<div class="content" style="font-size:80%;">
+<div class="grid-generic" style="grid-template-columns:1fr;grid-auto-rows:auto;gap:1vmin;">
+<div style="width:80%">
+<svg data-id="anova-fig" viewbox="0 0 864 288" width="100%">
+<use style="opacity:0;visibility:hidden;" xlink:href="lib/img/anova-all-spreads.svg#axes_9"></use>
+<use style="opacity:0;visibility:hidden;" xlink:href="lib/img/anova-all-spreads.svg#axes_10"></use>
+<use xlink:href="lib/img/anova-all-spreads.svg#axes_1"></use>
+<use xlink:href="lib/img/anova-all-spreads.svg#axes_2"></use>
+</svg>
+</div>
+<p>
+          We must consider the variability of the data and how 
+          <span class="em">they relate</span> to their <span class="pop">own group</span> 
+          as well as <span class="pink">all the other groups</span>.
+        </p>
+<p class="strong">
+          In which panel are the differences between groups most apparent?
+        </p>
+<p data-id="pop-note" style="display:none;">
+<i class="fas fa-arrow-circle-right pop"></i>
+          While the <span class="u">variability</span> between groups in the two panels 
+          are similar, the increased <span class="u">variability</span> of the data 
+          within the groups (right panel) makes it harder to differentiate the different 
+          groups.
+        </p>
+</div>
+</div>
+</div>
+<aside class="notes">
+<p>
+      The above panels show 3 groups where 
+      the corresponding groups in either panel has the same mean.
+    </p>
+</aside>
+</section>
+<section data-auto-animate="">
+<div class="grid-wrapper">
+<div class="header">
+<h2>Consider The Categorical Relationships</h2>
+</div>
+<div class="content" style="font-size:80%;">
+<div class="grid-generic" style="grid-template-columns:1fr;grid-auto-rows:auto;gap:1vmin;">
+<div style="width:80%">
+<svg data-id="anova-fig" viewbox="0 0 864 288" width="100%">
+<use xlink:href="lib/img/anova-all-spreads.svg#axes_9"></use>
+<use xlink:href="lib/img/anova-all-spreads.svg#axes_10"></use>
+<use xlink:href="lib/img/anova-all-spreads.svg#axes_1"></use>
+<use xlink:href="lib/img/anova-all-spreads.svg#axes_2"></use>
+</svg>
+</div>
+<p>
+        We must consider the variability of the data and how 
+        <span class="em">they relate</span> to their <span class="pop">own group</span> 
+        as well as <span class="pink">all the other groups</span>.
+      </p>
+<p class="strong">
+        In which panel are the differences between groups most apparent?
+      </p>
+<p data-id="pop-note">
+<i class="fas fa-arrow-circle-right pop"></i>
+        While the <span class="u">variability</span> between groups in the two panels 
+        are similar, the increased <span class="u">variability</span> of the data 
+        within the groups (right panel) makes it harder to differentiate the different 
+        groups.
+      </p>
+</div>
+</div>
+</div>
+</section>
+<section data-auto-animate="">
+<div class="grid-wrapper">
+<div class="header">
+<h2>Consider The Categorical Relationships</h2>
+</div>
+<div class="content" style="font-size:80%;">
+<div class="grid-generic" style="grid-template-columns:1fr;grid-auto-rows:auto;gap:1vmin;">
+<div style="width:80%">
+<svg data-id="anova-fig" viewbox="0 0 864 288" width="100%">
+<use xlink:href="lib/img/anova-all-spreads.svg#axes_9"></use>
+<use xlink:href="lib/img/anova-all-spreads.svg#axes_10"></use>
+<use xlink:href="lib/img/anova-all-spreads.svg#axes_1"></use>
+<use xlink:href="lib/img/anova-all-spreads.svg#axes_2"></use>
+</svg>
+</div>
+<p data-id="desc-text">
+          An assessment of the difference in means between several groups depends on <span class="u">two kinds of variability</span>:
+          <ol>
+<li>
+<span class="strong">How different the group means are <span class="em">between</span> each other</span>
+</li>
+<li>
+<span class="strong">How different each datum is to the mean <span class="em">within</span> its group</span>
+</li>
+</ol>
+</p>
+<p data-id="pop-note">
+<i class="fas fa-arrow-circle-right danger"></i>
+<span class="danger u">Just knowing the sample means for the groups is not enough</span>. 
+          If the values within each sample are very close to each other, we can detect a small 
+          difference in means as significant (as in the left panel). If there is more 
+          variability in the samples (as in the right panel), we need the group means to be farther apart.
+        </p>
+</div>
+</div>
+</div>
+</section>
+<!-- Variabiilty Differences -->
+<section>
+<div class="grid-wrapper">
+<div class="header">
+<h2>Different Variabilities Differ</h2>
+</div>
+<div class="content">
+<div class="grid-generic" style="grid-template-columns:1fr;grid-auto-rows:auto;gap:1vmin;">
+<p class="framed bg-pink-light black box-width">
+            Why analyze variability to test for a difference between multiple means?
+          </p>
+<p>
+            If the null hypothesis is true (no difference between the sample means), the samples ALL come from the same underlying population.
+          </p>
+<p class="em fragment" style="font-size:90%">
+             If we select samples of size eight from a population where the mean is 38, how likely is it to see sample means as different as 30.75, 34.0, and 49.25?
+          </p>
+<ol class="fragment" style="font-size:80%">
+<li>
+               We know that variability in sample means (sampling distribution) depends not only on the <span class="strong">sample size</span> but also on the <span class="strong">variability in the population</span>.
+            </li>
+<li>
+              Furthermore, while we can easily find the difference between any pair of group means, we want a <span class="strong">single measure</span> that reflects how far apart the means are for all groups (<i class="fas fa-arrow-right danger"></i> better chance to avoid <span class="danger">type 1 error</span>).
+            </li>
+</ol>
+<p class="fragment small">
+<i class="fas fa-arrow-circle-right danger"></i>
+            We address both of these issues by measuring <span class="strong">different aspects of the variability in the data</span>.
+          </p>
+<p class="em fragment">
+            Let's investigate the different aspects of variability in data.
+          </p>
+</div>
+</div>
+</div>
+</section>
+<!-- Multi-group Variability 1 -->
+<section>
+<div class="grid-wrapper">
+<div class="header">
+<h2>Multiple-Groups Variabilities</h2>
+</div>
+<div class="content">
+<div class="grid-generic" style="grid-template-columns:1fr;grid-auto-rows:auto;gap:1vmin;">
+<div class="box-width">
+<svg viewbox="0 0 864 288" width="100%">
+<use class="fragment" data-fragment-index="1" xlink:href="lib/img/anova-all-spreads.svg#axes_3"></use>
+<use class="fragment" data-fragment-index="1" xlink:href="lib/img/anova-all-spreads.svg#axes_4"></use>
+<use class="fragment" data-fragment-index="2" xlink:href="lib/img/anova-all-spreads.svg#axes_5"></use>
+<use class="fragment" data-fragment-index="2" xlink:href="lib/img/anova-all-spreads.svg#axes_6"></use>
+<use class="fragment" data-fragment-index="3" xlink:href="lib/img/anova-all-spreads.svg#axes_11"></use>
+<use class="fragment" data-fragment-index="3" xlink:href="lib/img/anova-all-spreads.svg#axes_12"></use>
+<use xlink:href="lib/img/anova-all-spreads.svg#axes_7"></use>
+<use xlink:href="lib/img/anova-all-spreads.svg#axes_8"></use>
+<use xlink:href="lib/img/anova-all-spreads.svg#axes_1"></use>
+<use xlink:href="lib/img/anova-all-spreads.svg#axes_2"></use>
+</svg>
+</div>
+<div class="q3-width" style="font-size:90%;">
+<p class="fragment">
+<i class="fas fa-arrow-circle-right"></i>
+              We want a single measure that reflects how far apart the means are for all groups, without the need to calculate the difference between all the pairs of group means (as the number of groups increases, the number of pairs would increase even more).
+            </p>
+<p class="fragment">
+<i class="fas fa-arrow-circle-right pop"></i>
+              We could calculate how far each group mean is from the <span class="pop">"Grand mean"</span> (the overall combined mean) instead.
+            </p>
+</div>
+</div>
+</div>
+</div>
+</section>
+<!-- Multi-group Variability 2 -->
+<section>
+<div class="grid-wrapper">
+<div class="header">
+<h2>Multiple-Groups Variabilities</h2>
+</div>
+<div class="content">
+<div class="grid-generic" style="grid-template-columns:1fr;grid-auto-rows:auto;gap:1vmin;">
+<div class="box-width">
+<svg viewbox="0 0 720 288" width="90%">
+<use xlink:href="lib/img/anova-all-variabilities.svg#axes_1"></use>
+<use xlink:href="lib/img/anova-all-variabilities.svg#axes_2"></use>
+<use class="fragment" data-fragment-index="1" xlink:href="lib/img/anova-all-variabilities.svg#axes_3"></use>
+<use class="fragment" data-fragment-index="2" xlink:href="lib/img/anova-all-variabilities.svg#axes_4"></use>
+<use class="fragment" data-fragment-index="3" xlink:href="lib/img/anova-all-variabilities.svg#axes_5"></use>
+</svg>
+</div>
+<div class="full-width" style="font-size:90%;gap:1vmin;">
+<div class="grid-generic fragment" data-fragment-index="1" style="grid-template-columns:1fr 1.5fr;grid-template-rows:1fr;gap:1vmin;">
+<div style="justify-self:end;text-align:right;">
+<p class="u em danger right">
+                Variability between groups:
+              </p>
+</div>
+<div style="justify-self:start;text-align:left;">
+<p>
+                distance from each group's mean to the <span class="pop">Grand Mean</span>.
+              </p>
+</div>
+</div>
+<div class="grid-generic fragment" data-fragment-index="2" style="grid-template-columns:1fr 1.5fr;grid-template-rows:1fr;gap:1vmin;">
+<div style="justify-self:end;text-align:right;">
+<p class="u em info right">
+                Variability within groups:
+              </p>
+</div>
+<div style="justify-self:start;text-align:left;">
+<p>
+                distance from each data point to the <span class="strong">Group Mean</span>.
+              </p>
+</div>
+</div>
+<div class="grid-generic fragment" data-fragment-index="3" style="grid-template-columns:1fr 1.5fr;grid-template-rows:1fr;gap:1vmin;">
+<div style="justify-self:end;text-align:right;">
+<p class="u em warning right">
+                Total variability:
+              </p>
+</div>
+<div style="justify-self:start;text-align:left;">
+<p>
+                distance from each data point to the <span class="pop">Grand Mean</span>.
+              </p>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+</section>
+<!-- Multi-group Variability 3 -->
+<section>
+<div class="grid-wrapper">
+<div class="header">
+<h2>Multiple-Groups Variabilities</h2>
+</div>
+<div class="content">
+<div class="grid-generic" style="grid-template-columns:1fr;grid-auto-rows:auto;gap:1vmin;">
+<div class="box-width">
+<svg viewbox="0 0 720 288" width="90%">
+<use xlink:href="lib/img/anova-all-variabilities.svg#axes_1"></use>
+<use xlink:href="lib/img/anova-all-variabilities.svg#axes_2"></use>
+<use xlink:href="lib/img/anova-all-variabilities.svg#axes_3"></use>
+<use xlink:href="lib/img/anova-all-variabilities.svg#axes_4"></use>
+<use xlink:href="lib/img/anova-all-variabilities.svg#axes_5"></use>
+</svg>
+</div>
+<p class="small">
+<i class="fa fa-arrow-circle-right"></i>
+          In simple terms: when the <span class="warning">total variability</span> is fixed,
+          the more the <span class="u-danger strong">variability between groups</span> stands out compared to the <span class="u-info strong">variability within groups</span>,
+          the easier it is to tell the groups apart. In other words, a bigger difference between groups (relative to the spread within each group) means the groups are more likely to be truly <span class="u">different</span> from each other.
+        </p>
+</div>
+</div>
+</div>
+</section>
+<!-- ANOVA -->
+<section>
+<div class="grid-wrapper">
+<div class="header">
+<h2>Analysis Of Variance</h2>
+</div>
+<div class="content">
+<div class="grid-generic" style="grid-template-columns:1fr;grid-auto-rows:auto;gap:1vmin;">
+<p class="quoted no-margin-top" style="font-size:80%;">
+        An <span class="strong">AN</span>alysis <span class="strong">O</span>f 
+        <span class="strong">VA</span>riance (ANOVA) is a comparison between the 
+        <span class="em">variability between groups</span> to the 
+        <span class="em">variability within groups</span>. The statistic of interest 
+        that reflects this comparison between the two types of variability when 
+        performing an ANOVA is the <span class="strong u em">F-statistic</span>.
+      </p>
+<div class="grid-generic" style="grid-template-columns:6fr 1fr 6fr 1fr 6fr;grid-template-rows:1fr;gap:5px;">
+<div class="framed border-warning" style="height:100%;display:grid;align-content:center;">
+<p>
+            Total Variability
+          </p>
+</div>
+<div>
+          $$\phantom{ }=\phantom{ }$$
+        </div>
+<div class="framed border-danger" style="height:100%;display:grid;align-content:center;">
+<p>
+            Between Groups Variability
+          </p>
+</div>
+<div>
+          $$\phantom{ }+\phantom{ }$$
+        </div>
+<div class="framed border-info" style="height:100%;display:grid;align-content:center;">
+<p>
+            Within Groups Variability
+          </p>
+</div>
+</div>
+<p style="text-align:left;">
+        Each of these variabilities relies on the 
+        <span class="u">calculation of the sums of squares</span> 
+        (<span class="strong">$SS$</span>) deviations.
+      </p>
+<div class="grid-generic" style="grid-template-columns:6fr 1fr 6fr 1fr 6fr;grid-template-rows:1fr;gap:5px;">
+<div class="framed border-warning" style="height:100%;display:grid;align-content:center;">
+<p>
+            Total Variance $SS_{\mathrm{Total}}$
+          </p>
+</div>
+<div>
+          $$\phantom{ }=\phantom{ }$$
+        </div>
+<div class="framed border-danger" style="height:100%;display:grid;align-content:center;">
+<p>
+            Between Groups Variance $SS_{\mathrm{Groups}}$ (a.k.a $SS_{\mathrm{Between}}$)
+          </p>
+</div>
+<div>
+          $$\phantom{ }+\phantom{ }$$
+        </div>
+<div class="framed border-info" style="height:100%;display:grid;align-content:center;">
+<p>
+            "Error" Variance $SS_{\mathrm{Error}}$ (a.k.a. $SS_{\mathrm{Within}}$)
+          </p>
+</div>
+</div>
+<div class="grid-generic" style="grid-template-columns:6fr 1fr 6fr 1fr 6fr;grid-template-rows:1fr;gap:5px;">
+<div class="framed border-warning" style="height:100%;display:grid;align-content:center;">
+<p>
+            $$\sum_{i=1}^{n}(x_{i}-\hat{x})^2$$
+          </p>
+</div>
+<div>
+          $$\phantom{ }=\phantom{ }$$
+        </div>
+<div class="framed border-danger" style="height:100%;display:grid;align-content:center;">
+<p>
+            $$\sum_{g=1}^{k}n_{g}(\bar{x}_{g}-\hat{x})^2$$
+          </p>
+</div>
+<div>
+          $$\phantom{ }+\phantom{ }$$
+        </div>
+<div class="framed border-info" style="height:100%;display:grid;align-content:center;">
+<p>
+            $$\sum_{g=1}^{k}\sum_{i=1}^{n_g}(x_{gi}-\bar{x}_{g})^2$$
+          </p>
+</div>
+</div>
+</div>
+</div>
+</div>
+<!-- </section> -->
+</section>
+<section data-background-image="lib/img/bg-mice-ci.webp" id="section-title-4">
+<div class="grid-wrapper">
+<div class="section-title-content" id="section-content-4">
+<div class="section-number">
+<span class="large-number">
+                  4
                 </span>
 </div>
 <div class="headlines">
@@ -700,689 +1173,863 @@
     border-radius: 2rem !important;
     box-shadow: 0 0 2rem 2rem rgba(240, 240, 240, 0.6) !important;
   }
+
+  .exam2-fig {
+    max-height: 42vh;
+    width: auto;
+    object-fit: contain;
+  }
+
+  .exam2-table-wrap {
+    font-size: 75%;
+    overflow-x: auto;
+  }
+
+  .exam2-table-wrap table.dataframe {
+    margin: 0 auto !important;
+  }
+
+  .exam2-ref-cutoff-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1rem 1.4rem;
+    align-items: start;
+    margin: 0.35rem 0 0.75rem;
+  }
+
+  @media (max-width: 900px) {
+    .exam2-ref-cutoff-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  .exam2-ref-cutoff-block .exam2-ref-table-title {
+    text-align: center;
+    margin: 0 0 0.35rem;
+    font-size: 0.95em;
+  }
+
+  .exam2-ref-cutoff-block table.full-grid-table {
+    font-size: 0.9em;
+  }
+
+  .exam2-ref-pvalue-block table.gpt-styled-table-2 {
+    margin-top: 0.5rem;
+  }
+
+  .exam2-ref-table-slide .exam2-table-generated+.exam2-table-generated {
+    margin-top: 0.5rem;
+  }
 </style>
 <aside class="notes">
-<p>Section Notes</p>
+<p>Exam 2 practice: one-sample t, two two-sample problems (one with Cohen's d), and Pearson correlation. Reference
+    tables are generated from <code>handouts/exam2_table_utils.py</code>.</p>
 </aside>
 </section> <!-- End section title -->
-<!-- Slide 1: One-Sample Mean Test -->
-<!-- Q1 — Setup, Background, Prompt (MATLAB: data + definitions only) -->
+<!-- ========== Q1: One-sample yield strength ========== -->
 <section>
 <div class="grid-wrapper">
 <div class="header">
-<h2>Example 1 - Tensile Strength vs Target (One-Sample Mean t-Test)</h2>
+<h2>Problem 1 — Yield strength</h2>
 </div>
-<div class="content">
-<div class="grid-generic" style="grid-template-columns:1fr;grid-auto-rows:auto;gap:1.25vmin;">
-<div>
-<p class="strong">Context</p>
+<div class="content" style="font-size: 85%;">
+<div class="grid-generic full-width" style="grid-template-columns: 1fr 1.1fr; gap: 2vmin; align-items: start;">
+<div class="flex-column" style="text-align: left;">
 <p>
-            A batch of alloy specimens was tested for tensile strength (MPa).
-            The design target is <span class="math">$\mu_0 = 550\ \text{MPa}$</span>.
+            A team measured <span class="em">yield strength (MPa)</span> for eight machined alloy specimens to see
+            whether the batch average is consistent with a design reference.
           </p>
-</div>
-<div class="framed smaller">
-<p class="strong">Hypotheses</p>
-<p class="math">
-            $$
-              H_0:\ \mu=\mu_0=550 \quad\text{vs}\quad H_A:\ \mu\neq 550.
-            $$
+<p class="strong fragment" data-fragment-index="1">
+            Scientific question:
           </p>
-</div>
-<div>
-<p class="strong">Prompt</p>
-<p>
-            Compute <span class="math">$\bar x, s, \mathrm{SE}, t, \nu, p$</span> and the
-            <span class="math">$95\%$</span> CI. State your decision on
-            <span class="math">$H_0$</span> and interpret in MPa.
-          </p>
-</div>
-<!-- MATLAB data & definitions only -->
-<div class="space-h-sm smaller">
-<pre class="lang-matlab"><code data-trim="">
-% Tensile strength dataset (MPa) and target mean
-tensileStrength_MPa = [560,545,558,570,552,548,555,562,549,553,557,551]';
-mu0 = 550;
-          </code></pre>
-</div>
-</div>
-</div>
-</div>
-</section>
-<!-- Q1 — By-Hand Calculations (numbers filled in, as revealing steps/fragments) -->
-<section>
-<div class="grid-wrapper">
-<div class="header">
-<h2>Example 1 - By-Hand Calculations &amp; Result</h2>
-</div>
-<div class="content">
-<div class="grid-generic" style="grid-template-columns:1fr;grid-auto-rows:auto;gap:1.25vmin;">
-<div>
-<p class="strong">One-Sample Mean <span class="math">(t-test)</span></p>
-<p class="math">
-            $$
-              H_0:\ \mu=550
-            $$
-          </p>
-<ol class="small">
-<li class="fragment"><span class="strong">Sample size:</span> $n = 12$</li>
-<li class="fragment">
-<span class="strong">Sample mean:</span> 
-              $\displaystyle \bar x = \frac{1}{n}\sum x_i = 555.000$
-            </li>
-<li class="fragment">
-<span class="strong">Sample std dev:</span>
-              $\displaystyle s = \sqrt{\frac{1}{n-1} \sum (x_i-\bar x)^2} = 6.915$
-            </li>
-<li class="fragment">
-<span class="strong">Standard error:</span>
-              $\displaystyle
-                \mathrm{SE} = \frac{s}{\sqrt n} = \frac{6.915}{\sqrt{12}} = 1.996
-              $
-            </li>
-<li class="fragment">
-<span class="strong">t-statistic:</span>
-              $\displaystyle
-                t = \frac{\bar x - \mu_0}{\mathrm{SE}} = \frac{555.000 - 550}{1.996} = 2.505
-              $
-            </li>
-<li class="fragment">
-<span class="strong">Degrees of freedom:</span> $\nu = n-1 = 11$
-            </li>
-<li class="fragment">
-<span class="strong">p-value:</span>
-              $\displaystyle
-                 p = 2\!\left(1-F_t(|t|;\nu)\right) = 2\!\left(1-F_t(2.505;\,11)\right) = 0.0293
-              $
-            </li>
-<li class="fragment">
-<span class="strong">95% CI:</span>
-              $\displaystyle
-                \bar x \pm t_{0.975,\nu}\mathrm{SE}
-                = 555.000 \pm 2.201 \times 1.996
-                = [550.606,\ 559.394]
-              $
-            </li>
-</ol>
-</div>
-</div>
-</div>
-</div>
-</section>
-<!-- Example 2: Defect Rate vs 10% — Setup, Background, Prompt -->
-<section>
-<div class="grid-wrapper">
-<div class="header">
-<h2>Example 2 – Defect Rate vs 10% (One-Sample Proportion z-Test)</h2>
-</div>
-<div class="content">
-<div class="grid-generic" style="grid-template-columns:1fr;grid-auto-rows:auto;gap:1.25vmin;">
-<div>
-<p class="strong">Context</p>
-<p>
-            Among <span class="math">$n$</span> inspected turbine blade coatings,
-            <span class="math">$x$</span> defects were found.
-            The acceptable defect rate is <span class="math">$p_0 = 0.10$</span>.
-          </p>
-</div>
-<div class="framed smaller">
-<p class="strong">Hypotheses</p>
-<p class="math">
-            $$
-              H_0:\ p=p_0=0.10 \quad\text{vs}\quad H_A:\ p\neq0.10
-            $$
-          </p>
-</div>
-<div>
-<p class="strong">Prompt</p>
-<p>
-            Compute <span class="math">$\hat p, \mathrm{SE}, z, p$</span> and a 
-            <span class="math">$95\%$</span> CI for <span class="math">$p$</span>.  
-            Conclude whether the defect rate differs from 10%.
-          </p>
-</div>
-<!-- MATLAB data and definitions only -->
-<div class="space-h-sm smaller">
-<pre class="lang-matlab"><code data-trim="">
-% Defect rate data
-n_blades = 60;     % total inspected blades
-x_defects = 9;     % number of observed defects
-p0 = 0.10;         % hypothesized defect proportion
-          </code></pre>
-</div>
-</div>
-</div>
-</div>
-</section>
-<!-- Example 2: Defect Rate vs 10% — By-Hand Calculations -->
-<section>
-<div class="grid-wrapper">
-<div class="header">
-<h2>Example 2 – By-Hand Calculations &amp; Result</h2>
-</div>
-<div class="content">
-<div class="grid-generic" style="grid-template-columns:1fr 1fr;grid-auto-rows:auto;gap:1.5vmin;">
-<div class="smallest">
-<!-- Step 1: State the test and hypotheses -->
-<div class="fragment" data-fragment-index="0">
-<p class="strong">One-Sample Proportion (z-test)</p>
-<p class="math" style="margin-bottom:0;">$H_0:\ p = 0.10$</p>
-</div>
-<!-- Step 2: Plug in data, compute sample proportion -->
-<div class="fragment" data-fragment-index="1">
-<p><span class="strong">Step 1: Sample Proportion</span></p>
-<p class="math">
-              $n = 60,\quad x = 9$<br/>
-              $\hat{p} = \dfrac{x}{n} = \dfrac{9}{60} = 0.150$
-            </p>
-</div>
-<!-- Step 3: Compute SE under null -->
-<div class="fragment" data-fragment-index="2">
-<p><span class="strong">Step 2: Standard Error (Null)</span></p>
-<p class="math">
-              $\mathrm{SE} = \sqrt{\dfrac{p_0(1 - p_0)}{n}} = \sqrt{\dfrac{0.10 \times 0.90}{60}} = 0.0387$
-            </p>
-</div>
-</div>
-<div class="smallest">
-<!-- Step 4: z statistic -->
-<div class="fragment" data-fragment-index="3">
-<p><span class="strong">Step 3: Test Statistic</span></p>
-<p class="math">
-              $z = \dfrac{\hat{p} - p_0}{\mathrm{SE}} = \dfrac{0.150 - 0.10}{0.0387} = 1.291$
-            </p>
-</div>
-<!-- Step 5: p-value -->
-<div class="fragment" data-fragment-index="4">
-<p><span class="strong">Step 4: p-value (two-tailed)</span></p>
-<p class="math">
-              $p = 2 \left[1-\Phi(|z|)\right] = 2\left[1-\Phi(1.291)\right] = 0.1967$
-            </p>
-</div>
-<!-- Step 6: Confidence interval -->
-<div class="fragment" data-fragment-index="5">
-<p><span class="strong">Step 5: 95% Confidence Interval for <span class="math">$p$</span></span></p>
-<p class="math" style="margin-bottom:0;">
-              $95\%~\mathrm{CI}:\quad \hat{p} \pm z_{0.975}\, \mathrm{SE}$
-            </p>
-<p class="math" style="margin-bottom:0;">
-              $= 0.150 \pm 1.960 \times 0.0387$
-            </p>
-<p class="math" style="margin-bottom:0;">
-              $=[0.074,\ 0.226]$
-            </p>
-</div>
-<!-- Step 7: Interpretation and conclusion -->
-<div class="fragment" data-fragment-index="6">
-<p class="strong">Interpretation</p>
-<p>
-              Since <span class="math">$p = 0.197 &gt; 0.05$</span>, we fail to reject <span class="math">$H_0$</span>.<br/>
-              The observed defect rate of 15% is <em>not</em> significantly different from the acceptable 10%.
-            </p>
-</div>
-</div>
-</div>
-</div>
-</div>
-</section>
-<!-- Example 3: Vibration Amplitude (A vs B) — Setup, Background, Prompt -->
-<section>
-<div class="grid-wrapper">
-<div class="header">
-<h2>Example 3 – Vibration Amplitude (Design A vs B)</h2>
-</div>
-<div class="content">
-<div class="grid-generic" style="grid-template-columns:1fr;grid-auto-rows:auto;gap:1.25vmin;">
-<div>
-<p class="strong">Context</p>
-<p>
-            Compare mean vibration amplitude (mm) for two rotor designs, A and B (independent samples).
-          </p>
-</div>
-<div class="framed smaller">
-<p class="strong">Hypotheses</p>
-<p class="math">
-            $$
-              H_0:\ \mu_A-\mu_B=0 \quad\text{vs}\quad H_A:\ \mu_A-\mu_B\neq 0.
-            $$
-          </p>
-</div>
-<div class="framed smallest">
-<p class="strong">Formulas (reference)</p>
-<p class="math">
-            $$
-              s_p^2=\frac{(n_A-1)s_A^2+(n_B-1)s_B^2}{n_A+n_B-2},\quad
-              \mathrm{SE}_p=\sqrt{s_p^2\!\left(\frac{1}{n_A}+\frac{1}{n_B}\right)}
-            $$
-            $$
-              t=\frac{\bar x_A-\bar x_B}{\mathrm{SE}},\quad 
-              \nu=\begin{cases}
-                n_A+n_B-2 &amp; \text{(pooled)}\\[2pt]
-                \text{Welch–Satterthwaite} &amp; \text{(Welch)}
-              \end{cases}
-            $$
-          </p>
-</div>
-<div>
-<p class="strong">Prompt</p>
-<p>
-            Report both paths (pooled and Welch): compute 
-            <span class="math">$t,\nu,p$</span> and the 
-            <span class="math">$95\%$</span> CI; state which path is appropriate and conclude.
-          </p>
-</div>
-<!-- MATLAB data definitions only -->
-<div class="space-h-sm smaller">
-<pre class="lang-matlab"><code data-trim="">
-% Vibration amplitude data (mm): Design A vs Design B
-vibA_mm = [1.52, 1.55, 1.47, 1.60, 1.50, 1.53, 1.49, 1.57, 1.51, 1.54]';
-vibB_mm = [1.48, 1.50, 1.45, 1.55, 1.52, 1.49, 1.46, 1.51, 1.50, 1.47]';
-          </code></pre>
-</div>
-</div>
-</div>
-</div>
-</section>
-<!-- Example 3: Vibration Amplitude (A vs B) — By-Hand Calculations & Result (Slides 1 & 2) -->
-<!-- Slide 1: Stats + Pooled -->
-<section>
-<div class="grid-wrapper">
-<div class="header">
-<h2>Example 3 – By-Hand Calculations &amp; Result</h2>
-</div>
-<div class="content">
-<div class="grid-generic smaller" style="grid-template-columns:1fr 1fr;grid-auto-rows:auto;gap:1.25vmin;">
-<!-- Step 1: Summary statistics -->
-<div class="fragment" data-fragment-index="1">
-<p class="strong">Step 1: Summary statistics</p>
-<p class="math">
-            $$
-              \bar x_A = 1.528,\quad \bar x_B = 1.493
-            $$
-            $$
-              s_A^2 = 0.00151,\quad s_B^2 = 0.00089
-            $$
-          </p>
-</div>
-<!-- Step 2: Equal-variance (pooled) path -->
-<div class="fragment" data-fragment-index="2">
-<p class="strong">Step 2: Equal-variance (pooled) path</p>
-<ul>
-<li>
-<span class="math">
-                $s_p^2 = \frac{(n_A-1)s_A^2 + (n_B-1)s_B^2}{n_A + n_B - 2}
-                = 0.00120$
-              </span>
-</li>
-<li>
-<span class="math">
-                $\mathrm{SE}_p = \sqrt{
-                  s_p^2\left( \frac{1}{n_A} + \frac{1}{n_B} \right)
-                } = 0.01548$
-              </span>
-</li>
-<li>
-<span class="math">
-                $t = \frac{\bar x_A - \bar x_B}{\mathrm{SE}_p}
-                  = 2.261,\quad \nu = 18$
-              </span>
-</li>
-<li>
-<span class="math">
-                $p = 2\left[1 - F_t(|t|; \nu)\right] = 0.0364$
-              </span>
-</li>
-<li>
-<span class="math">
-                $95\%~\mathrm{CI} : (\bar x_A - \bar x_B)
-                  \pm t_{0.975,\,\nu} \mathrm{SE}_p
-                  = \left[ 0.002,\, 0.068 \right]$
-              </span>
-</li>
-</ul>
-</div>
-</div>
-</div>
-</div>
-</section>
-<!-- Slide 2: Welch + Interpretation -->
-<section>
-<div class="grid-wrapper">
-<div class="header">
-<h2>Example 3 – By-Hand Calculations &amp; Result</h2>
-</div>
-<div class="content">
-<div class="grid-generic smaller" style="grid-template-columns:1fr 1fr;grid-auto-rows:auto;gap:1.25vmin;">
-<!-- Step 3: Welch (unequal-variance) path -->
-<div class="fragment" data-fragment-index="3">
-<p class="strong">Step 3: Welch (unequal-variance) path</p>
-<ul>
-<li>
-<span class="math">
-                $\mathrm{SE}_\mathrm{Welch}
-                = \sqrt{\frac{s_A^2}{n_A} + \frac{s_B^2}{n_B}}
-                = 0.01548$
-              </span>
-</li>
-<li>
-<span class="math">
-                $t = \frac{\bar x_A - \bar x_B}{\mathrm{SE}_\mathrm{Welch}}
-                = 2.261,\quad \nu \approx 16.88$
-              </span>
-</li>
-<li>
-<span class="math">
-                $p = 2\left[1 - F_t(|t|; \nu)\right] = 0.0373$
-              </span>
-</li>
-<li>
-<span class="math">
-                $95\%~\mathrm{CI} : (\bar x_A - \bar x_B)
-                  \pm t_{0.975,\,\nu} \mathrm{SE}_\mathrm{Welch}
-                  = \left[ 0.002,\, 0.068 \right]$
-              </span>
-</li>
-</ul>
-</div>
-<!-- Step 4: Interpretation -->
-<div class="fragment" data-fragment-index="4">
-<p class="strong">Interpretation</p>
-<p>
-            Both methods give nearly identical results, since the two sample variances are similar.
-            <br/>
-<strong>Conclusion:</strong>
-<span class="math">$p \approx 0.036 &lt; 0.05$</span>,
-            so there is a statistically significant difference:
-            <br/>
-<span class="em">Design A exhibits a higher mean vibration amplitude than Design B (by ~0.035 mm).</span>
+<p class="fragment question big" data-fragment-index="2">Is the population mean yield strength <span class="info">different from</span> the design target <span class="math">$\mu_0 = 47.66$</span> MPa at
+            <span class="math">$\alpha = 0.05$</span>
 </p>
 </div>
+<div style="text-align: center;">
+<img alt="Swarmplot of yield strengths with reference mean and sample mean" class="exam2-fig" src="lib/img/exam2_q1_yield_swarm.png">
+</img></div>
 </div>
 </div>
 </div>
+<aside class="notes">
+<p>On Paper Exam 2, Fall 2025, Q1. Emphasize one-sample t with unknown variance and small n.</p>
+</aside>
 </section>
-<!-- Example 4: Fatigue Life Gain — Setup, Background, Prompt -->
 <section>
 <div class="grid-wrapper">
 <div class="header">
-<h2>Example 4 – Fatigue Life Gain (Paired Samples)</h2>
+<h2>Problem 1 — Given information</h2>
 </div>
 <div class="content">
-<div class="grid-generic" style="grid-template-columns:1fr;grid-auto-rows:auto;gap:1.25vmin;">
+<div class="grid-generic" style="grid-template-columns:1fr;grid-auto-rows:auto;gap:1vmin;">
 <div>
-<p class="strong">Context</p>
 <p>
-            The same <span class="math">$n$</span> specimens are tested before and after a surface treatment
-            (dependent pairs). Analyze the improvement 
-            <span class="math">$d_i=\text{After}_i-\text{Before}_i$</span>.
+<strong>Measured strengths (MPa):</strong> 59.68, 47.41, 47.25, 43.38, 51.94, 71.16, 58.28, 42.52.
           </p>
-</div>
-<div class="framed smaller">
-<p class="strong">Hypotheses</p>
-<p class="math">
-            $$
-              H_0:\ \mu_d=0 \quad\text{vs}\quad H_A:\ \mu_d\neq 0
-            $$
-          </p>
-</div>
-<div>
-<p class="strong">Prompt</p>
 <p>
-            Compute <span class="math">$\bar d, s_d, \mathrm{SE}_d, t, \nu, p$</span> 
-            and the <span class="math">$95\%$</span> CI for the mean gain. 
-            Interpret in fatigue life cycles.
+            Sample standard deviation <span class="math">$s = 9.78$</span> MPa; Design mean
+            <span class="math">$\mu_0 = 47.66$</span> MPa.
           </p>
 </div>
-<!-- MATLAB data definitions only -->
-<div class="space-h-sm smaller">
-<pre class="lang-matlab"><code data-trim="">
-% Fatigue life data (cycles × 10^6)
-life_before = [1.20, 1.18, 1.25, 1.22, 1.24, 1.19, 1.23, 1.21]' * 1e6;
-life_after  = [1.28, 1.26, 1.30, 1.27, 1.29, 1.25, 1.28, 1.26]' * 1e6;
-          </code></pre>
-</div>
-</div>
-</div>
-</div>
-</section>
-<!-- Example 4: Fatigue Life Gain — By-Hand Calculations & Result -->
-<section>
-<div class="grid-wrapper">
-<div class="header">
-<h2>Example 4 – By-Hand Calculations &amp; Result</h2>
-</div>
-<div class="content">
-<div class="grid-generic" style="grid-template-columns:1fr 1fr;grid-auto-rows:auto;gap:1.5vmin;">
-<div class="smaller">
-<div class="math fragment" data-fragment-index="1">
-            $$
-            \textbf{Paired Samples (After – Before)}
-            $$
-            $$
-            n=8,\quad 
-            \bar d=\frac{1}{n}\sum d_i=58{,}750,\quad 
-            s_d=\sqrt{\frac{1}{n-1}\sum(d_i-\bar d)^2}=13{,}562
-            $$
-          </div>
-<div class="math fragment" data-fragment-index="2">
-            $$
-            \mathrm{SE}_d=\frac{s_d}{\sqrt n}
-            =\frac{13{,}562}{\sqrt{8}}=4{,}795
-            $$
-          </div>
-<div class="math fragment" data-fragment-index="3">
-            $$
-            t=\frac{\bar d}{\mathrm{SE}_d}
-            =\frac{58{,}750}{4{,}795}=12.253,\quad 
-            \nu=n-1=7
-            $$
-          </div>
-</div>
-<div class="smaller">
-<div class="math fragment" data-fragment-index="4">
-            $$
-            p=2\!\left(1-F_t(|t|;\nu)\right)
-            =2\!\left(1-F_t(12.253;\,7)\right)\approx 0.0000
-            $$
-          </div>
-<div class="math fragment" data-fragment-index="5">
-            $$
-            95\%\,\mathrm{CI}:\ 
-            \bar d \pm t_{0.975,\nu}\mathrm{SE}_d
-            =58{,}750 \pm 2.365\cdot4{,}795
-            =\left[47{,}412,\,70{,}088\right]
-            $$
-          </div>
-<div class="fragment" data-fragment-index="6">
-<p class="strong">Interpretation</p>
-<p>
-              The mean increase in fatigue life after treatment is 
-              <span class="math">$58{,}750\ \text{cycles}$</span> (95% CI ≈ 47 k–70 k cycles).  
-              With <span class="math">$p&lt;0.001$</span>, the treatment significantly improves specimen life.
-            </p>
-</div>
-</div>
-</div>
-</div>
-</div>
-</section>
-<!-- Example 5: Bootstrap vs Parametric CI for the Mean — Setup, Background, Prompt -->
-<section>
-<div class="grid-wrapper">
-<div class="header">
-<h2>Example 5 – Bootstrap vs Parametric CI</h2>
-</div>
-<div class="content">
-<div class="grid-generic smaller" style="grid-template-columns:1fr;grid-auto-rows:auto;gap:1.25vmin;">
-<div>
-<p class="strong">Context</p>
-<p>
-            Using the tensile strength data from Example 1, compare the parametric 
-            <span class="math">\(t\)</span>-based CI for <span class="math">\(\mu\)</span> with a bootstrap percentile CI.
-          </p>
-</div>
-<div class="framed smaller">
-<p class="strong">Parametric CI (recall)</p>
-<p class="math">
-            \[
-              95\%~\mathrm{CI}:\ 
-              \bar x \pm t_{(1-\alpha/2,\ \nu)}\,\frac{s}{\sqrt{n}},
-              \qquad \nu=n-1.
-            \]
-          </p>
-</div>
-<div class="framed smallest">
-<p class="strong">Bootstrap (percentile) CI procedure</p>
-<ol>
-<li>Resample with replacement \(B\) times; compute \(\bar x^{*(b)}\) for \(b=1,\dots,B\).</li>
-<li>Let \(\mathrm{CI}_{\text{boot}}=[q_{2.5},\,q_{97.5}]\) be the empirical percentiles of \(\{\bar x^{*(b)}\}\).</li>
+<div class="framed border-info fragment" data-fragment-index="1">
+<p class="strong fragment" data-fragment-index="1">Answer the following:</p>
+<ol class="fragment" data-fragment-index="2" style="margin-left: 1.2em;">
+<li class="fragment" data-fragment-index="2">Which null-hypothesis testing procedure is appropriate (e.g., one-sample <span class="math">$t$</span>
+              vs <span class="math">$z$</span>)?</li>
+<li class="fragment" data-fragment-index="3">State <span class="math">$H_0$</span> and <span class="math">$H_1$</span> with <span class="em">tailedness</span> consistent with the scientific question.</li>
+<li class="fragment" data-fragment-index="4">Compute <span class="math">$\bar{x}$</span>, standard error SE, and the test statistic.</li>
+<li class="fragment" data-fragment-index="5">Using the <strong>reference tables</strong> (next slide), compare <span class="math">$|t_{\mathrm{obs}}|$</span> or <span class="math">$|z_{\mathrm{obs}}|$</span> to the
+              correct critical value(s) for your chosen test, <span class="math">$\alpha$</span>, and tailedness.</li>
+<li class="fragment" data-fragment-index="6">Report two-sided and one-sided <span class="math">$p$</span>-values that match your hypotheses (see
+              reference table).</li>
 </ol>
 </div>
-<div>
-<p class="strong">Prompt</p>
-<p>
-            Compute the parametric <span class="math">\(95\%\)</span> CI and the bootstrap percentile 
-            <span class="math">\(95\%\)</span> CI (use \(B=5000\)). 
-            Compare the intervals and discuss assumptions.
-          </p>
-</div>
-<!-- MATLAB data & definitions only -->
-<div class="space-h-sm smaller">
-<pre class="lang-matlab"><code data-trim="">
-% Tensile strength data (MPa) reused from Example 1
-tensileStrength_MPa = [560,545,558,570,552,548,555,562,549,553,557,551]';
-
-% Bootstrap settings
-B = 5000;   % number of bootstrap replications
-          </code></pre>
 </div>
 </div>
 </div>
-</div>
+<aside class="notes">
+<p>Students must justify one-sample <span class="math">$t$</span> vs <span class="math">$z$</span> and choose one-
+      vs two-sided inference from the prompt.</p>
+</aside>
 </section>
-<!-- Example 5: Bootstrap vs Parametric CI for the Mean — By-Hand Calculations & Result -->
 <section>
 <div class="grid-wrapper">
 <div class="header">
-<h2>Example 5 – By-Hand Calculations &amp; Result</h2>
+<h2>Problem 1 — Solution (statistics)</h2>
 </div>
 <div class="content">
-<div class="grid-generic" style="grid-template-columns:1fr;grid-auto-rows:auto;gap:1.5vmin;">
-<div class="math fragment" data-fragment-index="1">
-          \[
-            \textbf{Bootstrap vs Parametric CI for the Mean}
-          \]
-        </div>
-<div class="math fragment" data-fragment-index="2">
-          \[
-            \text{Parametric }95\%\ \mathrm{CI}:\ 
-            \bar x \pm t_{0.975,\nu}\mathrm{SE}
-            = \left[550.606,\,559.394\right]
-          \]
-        </div>
-<div class="math fragment" data-fragment-index="3">
-          \[
-            \text{Bootstrap }95\%\ \mathrm{CI}:\ 
-            \text{percentile}
-            = \left[551.500,\,558.917\right],\quad B=5000
-          \]
-        </div>
+<div class="grid-generic bigger" style="grid-template-columns:1fr 2fr;grid-auto-rows:auto;gap:1vmin;">
+<p class="info smallest as-code" style="grid-column: 1 / 3;">
+          [59.68, 47.41, 47.25, 43.38, 51.94, 71.16, 58.28, 42.52].
+        </p>
+<div class="full-height">$$\bar{x} = \dfrac{1}{n} \sum_i x_i$$</div>
+<div class="full-height print-invisible fragment" data-fragment-index="1">$$\frac{421.6200}{8} = 52.7025\ \text{MPa}$$</div>
+<div class="full-height fragment" data-fragment-index="2">$$\mathrm{SE} = \frac{s}{\sqrt{n}}$$</div>
+<div class="full-height print-invisible fragment" data-fragment-index="3">$$\frac{9.7800}{\sqrt{8}} = 3.4578\ \text{MPa}$$</div>
+<div class="full-height fragment" data-fragment-index="4">$$t = \frac{\bar{x} - \mu_0}{\mathrm{SE}}$$</div>
+<div class="full-height print-invisible fragment" data-fragment-index="5">$$\frac{52.7025 - 47.6600}{3.4578} = 1.4583$$</div>
+</div>
+</div>
+</div>
+<aside class="notes">
+<p>Mean, SE, and t computed from summaries; compare to critical value next.</p>
+</aside>
+</section>
+<section>
+<div class="grid-wrapper">
+<div class="header">
+<h2>Problem 1 — Solution (decision)</h2>
+</div>
+<div class="content">
+<div class="grid-generic" style="grid-template-columns:1fr 1fr;grid-auto-rows:1fr;gap:1vmin;">
+<div class="no-hang bigger" style="grid-column: 1 / 3;">
+<p class="fragment" data-fragment-index="1">
+            $H_0: \bar{x} = \mu = 47.6600\ \text{MPa},\;\;\; H_1: \bar{x} \neq \mu$ <span class="fragment success" data-fragment-index="2">two-sided!</span>
+</p>
+<p class="fragment" data-fragment-index="3">
+            $t^*_{\alpha/2,\,\nu} = 2.3646\quad (\nu = n-1 = 7)$
+          </p>
+<p class="fragment" data-fragment-index="4">
+            $|t_{\mathrm{obs}}| = 1.4583$<span class="fragment" data-fragment-index="5">$\Rightarrow\; \class{danger}{\text{fail to reject}\; H_0}$ at $\alpha = 0.05$</span>
+</p>
+<p class="fragment" data-fragment-index="7">
+            $p_{\text{two}} \approx 0.1881,\;\; P(T &gt; t_{\mathrm{obs}}) \approx 0.0941,\;\; P(T &lt; t_{\mathrm{obs}}) \approx 0.9059$
+          </p>
+</div>
 <div class="fragment" data-fragment-index="4">
-<p class="strong">Interpretation</p>
+<p class="exam2-ref-table-title"><strong>One-Tailed Critical Values</strong></p>
+<table class="full-grid-table">
+<thead>
+<tr>
+<th>Dist.</th>
+<th>$\alpha = 0.05$</th>
+<th>$\alpha = 0.01$</th>
+<th>$\alpha = 0.001$</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>$|Z|$</td>
+<td>1.645</td>
+<td>2.326</td>
+<td>3.090</td>
+</tr>
+<tr>
+<td>$|t|$ (one-sample)</td>
+<td>1.895</td>
+<td>2.998</td>
+<td>4.785</td>
+</tr>
+</tbody>
+</table>
+</div>
+<div class="fragment" data-fragment-index="4">
+<p class="exam2-ref-table-title"><strong>Two-Tailed Critical Values</strong></p>
+<table class="full-grid-table">
+<thead>
+<tr>
+<th>Dist.</th>
+<th>$\alpha = 0.05$</th>
+<th>$\alpha = 0.01$</th>
+<th>$\alpha = 0.001$</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>$Z$</td>
+<td>1.960</td>
+<td>2.576</td>
+<td>3.291</td>
+</tr>
+<tr>
+<td>$t$ (one-sample)</td>
+<td>2.365</td>
+<td>3.499</td>
+<td>5.408</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+</div>
+<aside class="notes">
+<p>Not significant at 0.05; sample mean is higher but evidence is insufficient for a population shift.</p>
+</aside>
+</div></section>
+<!-- ========== Q2: Welch + Cohen d (fluids) ========== -->
+<section>
+<div class="grid-wrapper">
+<div class="header">
+<h2>Problem 2 — Surface roughness</h2>
+</div>
+<div class="content" style="font-size: 85%;">
+<div class="grid-generic full-width" style="grid-template-columns: 1fr 1.1fr; gap: 2vmin; align-items: start;">
+<div class="flex-column" style="text-align: left;">
 <p>
-            The bootstrap percentile CI is slightly narrower and centered similarly to the parametric 
-            <span class="math">\(t\)</span>-based CI, suggesting approximate normality is reasonable here. 
-            Discuss: parametric CI relies on the \(t\)-assumption (normal sampling distribution of \(\bar{x}\)), 
-            while the bootstrap CI relies on the empirical resampling distribution of the mean.
+            A machining study compares <span class="em">Fluid A</span> and <span class="em">Fluid B</span> with respect
+            to average surface roughness <span class="math">$R_a$</span> (<span class="math">$\mu$m</span>).
+          </p>
+<p class="strong fragment" data-fragment-index="1">
+            Scientific question:
+          </p>
+<p class="fragment question big" data-fragment-index="2">
+            At a significance level of <span class="math">$\alpha = 0.01$</span>, is there evidence of a difference in
+            mean <span class="math">$R_a$</span> between fluids
           </p>
 </div>
+<div style="text-align: center;">
+<img alt="Swarmplot of mean Ra by fluid with SEM" class="exam2-fig" src="lib/img/exam2_q4_fluids_swarm.png">
+</img></div>
 </div>
 </div>
 </div>
+<aside class="notes">
+<p>On Paper Exam 2, Fall 2025, Q4. Students justify pooled vs Welch (and one- vs two-sample) from the summaries.</p>
+</aside>
 </section>
-<!-- Slide 6: Median Difference Effect Size (Bootstrap) -->
 <section>
 <div class="grid-wrapper">
-<div class="header"><h2>Problem 6: Bootstrap for Median Diff</h2></div>
+<div class="header">
+<h2>Problem 2 — Setup</h2>
+</div>
 <div class="content">
-<div class="grid-generic" style="grid-template-columns:1fr 1fr;gap:3vmin;">
+<div class="grid-generic" style="grid-template-columns:1fr;grid-auto-rows:auto;gap:1vmin;">
 <div>
-<p><strong>Scenario:</strong> Compare median response times (ms) of two treatments. The data is skewed — parametric tests assume normality. Bootstrap to the rescue!</p>
-<div class="space-h-sm small">
-<pre class="lang-matlab"><code data-trim="">response_A = [12.5, 13.1, 14.3, 11.9, ...
-              12.8, 13.5, 12.2, 14.0]';
-response_B = [11.8, 12.2, 13.0, 11.5, ...
-              12.0, 12.6, 11.9, 12.5]';
-nBoot = 5000;
-            </code></pre>
+<p>
+<strong>Summaries:</strong> <span class="math">$\bar{x}_A = 1.914$</span>, <span class="math">$\bar{x}_B =
+              1.906$</span> <span class="math">$\mu$m</span>;
+            <span class="math">$s_A^2 = 0.051$</span>, <span class="math">$s_B^2 = 0.125$</span> <span class="math">$(\mu\text{m})^2$</span>;
+            <span class="math">$n_A = 10$</span>, <span class="math">$n_B = 12$</span>.
+          </p>
+<p>
+<strong>Assume:</strong> population variances are <strong>unknown</strong>.
+          </p>
 </div>
-<p class="fragment"><em>Bootstrap for median difference:</em></p>
-<ol class="small">
-<li class="fragment">Observed effect: $\Delta_{\mathrm{obs}} = \tilde m_A - \tilde m_B$</li>
-<li class="fragment">Resample each group independently $B$ times</li>
-<li class="fragment">For each bootstrap iteration $b$: compute $\tilde m_A^*$ and $\tilde m_B^*$</li>
-<li class="fragment">Bootstrap difference: $\Delta^*_b = \tilde m_A^* - \tilde m_B^*$</li>
-<li class="fragment">95% CI = [2.5th, 97.5th percentile] of $\{\Delta^*_b\}$</li>
-<li class="fragment">If CI excludes 0, the medians differ significantly</li>
+<div class="framed border-info fragment" data-fragment-index="1">
+<p class="strong fragment" data-fragment-index="1">Answer the following:</p>
+<ol class="fragment" data-fragment-index="2" style="margin-left: 1.2em;">
+<li class="fragment" data-fragment-index="2">Identify the appropriate <span class="em">two-sample</span> test and variance model (pooled vs unequal
+              variances), and state <span class="math">$H_0$</span> and <span class="math">$H_1$</span> with tailedness
+              consistent with the scientific question.</li>
+<li class="fragment" data-fragment-index="3">Compute the standard error and test statistic for <span class="em">your</span> chosen model.</li>
+<li class="fragment" data-fragment-index="4">Compute <span class="math">$\nu$</span> that matches that model.</li>
+<li class="fragment" data-fragment-index="5">Using the <strong>critical-values table</strong> on the decision slide, compare <span class="math">$|t_{\mathrm{obs}}|$</span> to the correct critical value(s) for your model and
+              tailedness.</li>
+<li class="fragment" data-fragment-index="6">Compute Cohen's <span class="math">$d$</span> with <span class="math">$s_u =
+                \sqrt{(s_A^2+s_B^2)/2}$</span> and interpret effect size.</li>
 </ol>
 </div>
-<div class="fragment">
-<p><strong>In MATLAB:</strong></p>
-<div class="space-h-sm small">
-<pre class="lang-matlab"><code data-trim="">% Bootstrap the median difference
-bootfun = @(A, B) median(A) - median(B);
-Delta_boot = bootstrp(nBoot, bootfun, ...
-                      response_A, response_B);
-ci_median_diff = prctile(Delta_boot, [2.5 97.5]);
-
-% Observed difference
-Delta_obs = median(response_A) - median(response_B);
-            </code></pre>
-</div>
-<p class="small">No normality assumption needed — perfect for skewed data!</p>
 </div>
 </div>
 </div>
-</div>
+<aside class="notes">
+<p>Key also discusses cost: if performance is equivalent, prefer cheaper fluid B.</p>
+</aside>
 </section>
-<!-- Slide: Summary / Next Steps -->
 <section>
 <div class="grid-wrapper">
-<div class="header"><h2>Your Turn: Practice Problems</h2></div>
+<div class="header">
+<h2>Problem 2 — Solution (statistics)</h2>
+</div>
 <div class="content">
-<div class="grid-generic" style="grid-template-columns:1fr;gap:3vmin;">
-<p><strong>For each of the six problems:</strong></p>
-<ol>
-<li class="fragment">Work through the manual calculations step-by-step using the formulas provided</li>
-<li class="fragment">Copy the MATLAB data setup and run the corresponding test/bootstrap code</li>
-<li class="fragment">Compare your manual results to MATLAB's output — they should match!</li>
-<li class="fragment">If they don't match, check for rounding errors or assumption violations</li>
-</ol>
-<p class="fragment" style="margin-top: 2em;"><em>Mastering both manual calculations and MATLAB implementation is crucial for exam success and real-world data analysis.</em></p>
+<div class="grid-generic bigger" style="grid-template-columns:1fr 2fr;grid-auto-rows:auto;gap:1vmin;">
+<p class="info smallest as-code" style="grid-column: 1 / 3;">
+          $\bar{x}_A=1.914,\ \bar{x}_B=1.906,\ s_A^2=0.051,\ s_B^2=0.125,\ n_A=10,\ n_B=12$.
+        </p>
+<div class="full-height">$$\mathrm{SE}_w = \sqrt{\frac{s_A^2}{n_A}+\frac{s_B^2}{n_B}}$$</div>
+<div class="full-height print-invisible fragment" data-fragment-index="1">$$\sqrt{\frac{0.051}{10}+\frac{0.125}{12}} = 0.1246\ \mu\text{m}$$</div>
+<div class="full-height fragment" data-fragment-index="2">$$t = \frac{\bar{x}_A-\bar{x}_B}{\mathrm{SE}_w}$$</div>
+<div class="full-height print-invisible fragment" data-fragment-index="3">$$\frac{1.914-1.906}{0.1246}=0.0642$$</div>
+<div class="full-height fragment" data-fragment-index="4">$$\nu_w=\frac{\left(\frac{s_A^2}{n_A}+\frac{s_B^2}{n_B}\right)^2}{\frac{(s_A^2/n_A)^2}{n_A-1}+\frac{(s_B^2/n_B)^2}{n_B-1}}$$</div>
+<div class="full-height print-invisible fragment" data-fragment-index="5">$$\nu_w = 18.8774$$</div>
+<div class="full-height fragment" data-fragment-index="6">$$s_u=\sqrt{\frac{s_A^2+s_B^2}{2}},\qquad d=\frac{\bar{x}_A-\bar{x}_B}{s_u}$$</div>
+<div class="full-height print-invisible fragment" data-fragment-index="7">$$s_u=\sqrt{\frac{0.051+0.125}{2}}=0.2966,\qquad d=\frac{1.914-1.906}{0.2966}=0.0270$$</div>
 </div>
 </div>
 </div>
-<!-- </section> -->
+<aside class="notes">
+<p>Trivial effect size; means are almost identical relative to the unpooled SD scale.</p>
+</aside>
 </section>
+<section>
+<div class="grid-wrapper">
+<div class="header">
+<h2>Problem 2 — Solution (decision)</h2>
+</div>
+<div class="content">
+<div class="grid-generic" style="grid-template-columns:1fr 1fr;grid-auto-rows:auto;gap:1vmin;">
+<div class="no-hang bigger" style="grid-column: 1 / 3;">
+<p class="fragment" data-fragment-index="1">
+            $H_0: \mu_A = \mu_B,\;\;\; H_1: \mu_A \neq \mu_B$ <span class="fragment success" data-fragment-index="2">two-sided</span>
+</p>
+<p class="fragment" data-fragment-index="3">
+            $t^*_{\alpha/2,\,\nu} = 2.8630\quad (\text{Welch row},\ \alpha=0.01,\ \nu\approx 18.88)$
+          </p>
+<p class="fragment" data-fragment-index="4">
+            $|t_{\mathrm{obs}}| = 0.0642$<span class="fragment" data-fragment-index="5">$\Rightarrow\; \class{danger}{\text{fail to reject}\; H_0}$</span>
+</p>
+<p class="fragment" data-fragment-index="6">
+            Practical note: $d = 0.0270$ (negligible effect), so the means are nearly identical on the observed scale.
+          </p>
+</div>
+<div class="fragment" data-fragment-index="4">
+<p class="exam2-ref-table-title"><strong>One-Tailed Critical Values</strong></p>
+<table class="full-grid-table">
+<thead>
+<tr>
+<th>Dist.</th>
+<th>$\alpha = 0.05$</th>
+<th>$\alpha = 0.01$</th>
+<th>$\alpha = 0.001$</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>$|Z|$</td>
+<td>1.645</td>
+<td>2.326</td>
+<td>3.090</td>
+</tr>
+<tr>
+<td>$|t|$ (pooled)</td>
+<td>1.725</td>
+<td>2.528</td>
+<td>3.552</td>
+</tr>
+<tr>
+<td>$|t|$ (Welch)</td>
+<td>1.730</td>
+<td>2.541</td>
+<td>3.583</td>
+</tr>
+</tbody>
+</table>
+</div>
+<div class="fragment" data-fragment-index="4">
+<p class="exam2-ref-table-title"><strong>Two-Tailed Critical Values</strong></p>
+<table class="full-grid-table">
+<thead>
+<tr>
+<th>Dist.</th>
+<th>$\alpha = 0.05$</th>
+<th>$\alpha = 0.01$</th>
+<th>$\alpha = 0.001$</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>$Z$</td>
+<td>1.960</td>
+<td>2.576</td>
+<td>3.291</td>
+</tr>
+<tr>
+<td>$t$ (pooled)</td>
+<td>2.086</td>
+<td>2.845</td>
+<td>3.850</td>
+</tr>
+<tr>
+<td>$t$ (Welch)</td>
+<td>2.094</td>
+<td>2.863</td>
+<td>3.888</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+</div>
+<aside class="notes">
+<p>No significant difference in mean roughness; practical conclusion ties to cost per key.</p>
+</aside>
+</div></section>
+<!-- ========== Q3: Welch, no Cohen (toughness) ========== -->
+<section>
+<div class="grid-wrapper">
+<div class="header">
+<h2>Problem 3 — Impact toughness</h2>
+</div>
+<div class="content" style="font-size: 85%;">
+<div class="grid-generic full-width" style="grid-template-columns: 1fr 1.1fr; gap: 2vmin; align-items: start;">
+<div class="flex-column" style="text-align: left;">
+<p>
+            Compare mean <span class="em">impact toughness (J)</span> for steel from two suppliers. Sample sizes differ.
+          </p>
+<p class="strong fragment" data-fragment-index="1">
+            Scientific question:
+          </p>
+<p class="fragment question big" data-fragment-index="2">
+            At a significance level of <span class="math">$\alpha = 0.001$</span>, is there any measurable difference in
+            mean toughness between suppliers
+          </p>
+</div>
+<div style="text-align: center;">
+<img alt="Swarmplot of mean toughness by supplier with SEM" class="exam2-fig" src="lib/img/exam2_q6_toughness_swarm.png">
+</img></div>
+</div>
+</div>
+</div>
+<aside class="notes">
+<p>Exam Complete, Spring 2026, Q6 (t3). This version stops at the hypothesis test—no Cohen's d part.</p>
+</aside>
+</section>
+<section>
+<div class="grid-wrapper">
+<div class="header">
+<h2>Problem 3 — Given summaries</h2>
+</div>
+<div class="content">
+<div class="grid-generic" style="grid-template-columns:1fr;grid-auto-rows:auto;gap:1vmin;">
+<div>
+<p>
+<strong>Summaries:</strong> <span class="math">$\bar{x}_A = 47.375$</span>, <span class="math">$\bar{x}_B =
+              48.509$</span> J;
+            <span class="math">$s_A^2 = 1.817$</span>, <span class="math">$s_B^2 = 31.459$</span> J<span class="math">$^2$</span>;
+            <span class="math">$n_A = 10$</span>, <span class="math">$n_B = 14$</span>.
+          </p>
+</div>
+<div class="framed border-info fragment" data-fragment-index="1">
+<p class="strong fragment" data-fragment-index="1">Answer the following:</p>
+<ol class="fragment" data-fragment-index="2" style="margin-left: 1.2em;">
+<li class="fragment" data-fragment-index="2">Select the appropriate two-sample variance model and state <span class="math">$H_0$</span> and <span class="math">$H_1$</span> with tailedness consistent with the scientific question.</li>
+<li class="fragment" data-fragment-index="3">Compute the standard error and test statistic for your chosen model.</li>
+<li class="fragment" data-fragment-index="4">Compute <span class="math">$\nu$</span> that matches that model.</li>
+<li class="fragment" data-fragment-index="5">Using the <strong>critical-values table</strong> on the decision slide, compare <span class="math">$|t_{\mathrm{obs}}|$</span> to the correct critical value(s) at <span class="math">$\alpha
+                = 0.001$</span>.</li>
+</ol>
+</div>
+</div>
+</div>
+</div>
+<aside class="notes">
+<p>Large variance in group B often makes Welch $\nu$ and SE differ from pooled.</p>
+</aside>
+</section>
+<section>
+<div class="grid-wrapper">
+<div class="header">
+<h2>Problem 3 — Solution (statistics)</h2>
+</div>
+<div class="content">
+<div class="grid-generic" style="grid-template-columns:1fr 2fr;grid-auto-rows:auto;gap:1vmin;">
+<p class="info smaller" style="grid-column: 1 / 3;">
+          $\bar{x}_A=47.375,\ \bar{x}_B=48.509,\ s_A^2=1.817,\ s_B^2=31.459,\ n_A=10,\ n_B=14$.
+        </p>
+<div class="full-height">$$\mathrm{SE}_w = \sqrt{\frac{s_A^2}{n_A}+\frac{s_B^2}{n_B}}$$</div>
+<div class="full-height print-invisible fragment" data-fragment-index="1">$$\begin{align*}
+          \mathrm{SE}_w &amp;= \sqrt{\frac{1.817}{10}+\frac{31.459}{14}}\\
+          &amp;= 1.5585\ \text{J}
+          \end{align*}$$</div>
+<div class="full-height fragment" data-fragment-index="2">$$t = \frac{\bar{x}_A-\bar{x}_B}{\mathrm{SE}_w}$$</div>
+<div class="full-height print-invisible fragment" data-fragment-index="3">$$\begin{align*}
+          t &amp;= \frac{47.375-48.509}{1.5585}\\
+          &amp;= -0.7276
+          \end{align*}$$</div>
+<div class="full-height fragment" data-fragment-index="4">$$\nu_w=\frac{\left(\frac{s_A^2}{n_A}+\frac{s_B^2}{n_B}\right)^2}{\frac{(s_A^2/n_A)^2}{n_A-1}+\frac{(s_B^2/n_B)^2}{n_B-1}}$$</div>
+<div class="full-height print-invisible fragment" data-fragment-index="5">$$\begin{align*}
+          \nu_w &amp;= \frac{(0.1817 + 2.2471)^2}{\frac{(0.1817)^2}{9} + \frac{(2.2471)^2}{13}}\\
+          &amp;= 15.0453
+          \end{align*}$$</div>
+</div>
+</div>
+</div>
+<aside class="notes">
+<p>Welch SE reflects very different variances across suppliers.</p>
+</aside>
+</section>
+<section>
+<div class="grid-wrapper">
+<div class="header">
+<h2>Problem 3 — Solution (decision)</h2>
+</div>
+<div class="content">
+<div class="grid-generic" style="grid-template-columns:1fr 1fr;grid-auto-rows:auto;gap:1vmin;">
+<div class="no-hang bigger" style="grid-column: 1 / 3;">
+<p class="fragment" data-fragment-index="1">
+            $H_0: \mu_A = \mu_B,\;\;\; H_1: \mu_A \neq \mu_B$ <span class="fragment success" data-fragment-index="2">two-sided</span>
+</p>
+<p class="fragment" data-fragment-index="3">
+            $t^*_{\alpha/2,\,\nu} = 4.0700\quad (\text{Welch row},\ \alpha=0.001,\ \nu\approx 15.05)$
+          </p>
+<p class="fragment" data-fragment-index="4">
+            $|t_{\mathrm{obs}}| = 0.7276$<span class="fragment" data-fragment-index="5">$\Rightarrow\; \class{danger}{\text{fail to reject}\; H_0}$</span>
+</p>
+<p class="fragment" data-fragment-index="6">
+            $p_{\mathrm{two-sided}} \approx 0.478$
+          </p>
+</div>
+<div class="fragment" data-fragment-index="4">
+<p class="exam2-ref-table-title"><strong>One-Tailed Critical Values</strong></p>
+<table class="full-grid-table">
+<thead>
+<tr>
+<th>Dist.</th>
+<th>$\alpha = 0.05$</th>
+<th>$\alpha = 0.01$</th>
+<th>$\alpha = 0.001$</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>$|Z|$</td>
+<td>1.645</td>
+<td>2.326</td>
+<td>3.090</td>
+</tr>
+<tr>
+<td>$|t|$ (pooled)</td>
+<td>1.717</td>
+<td>2.508</td>
+<td>3.505</td>
+</tr>
+<tr>
+<td>$|t|$ (Welch)</td>
+<td>1.753</td>
+<td>2.602</td>
+<td>3.731</td>
+</tr>
+</tbody>
+</table>
+</div>
+<div class="fragment" data-fragment-index="4">
+<p class="exam2-ref-table-title"><strong>Two-Tailed Critical Values</strong></p>
+<table class="full-grid-table">
+<thead>
+<tr>
+<th>Dist.</th>
+<th>$\alpha = 0.05$</th>
+<th>$\alpha = 0.01$</th>
+<th>$\alpha = 0.001$</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>$Z$</td>
+<td>1.960</td>
+<td>2.576</td>
+<td>3.291</td>
+</tr>
+<tr>
+<td>$t$ (pooled)</td>
+<td>2.074</td>
+<td>2.819</td>
+<td>3.792</td>
+</tr>
+<tr>
+<td>$t$ (Welch)</td>
+<td>2.131</td>
+<td>2.945</td>
+<td>4.070</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+</div>
+</div>
+<aside class="notes">
+<p>No significant difference at 0.001 despite different sample means—uncertainty dominates.</p>
+</aside>
+</section>
+<!-- ========== Q4: Correlation ========== -->
+<section>
+<div class="grid-wrapper">
+<div class="header">
+<h2>Problem 4 — Actuator calibration</h2>
+</div>
+<div class="content" style="font-size: 85%;">
+<div class="grid-generic full-width" style="grid-template-columns: 1fr 1.1fr; gap: 2vmin; align-items: start;">
+<div class="flex-column" style="text-align: left;">
+<p>
+            Bench data relate <span class="em">input current</span> <span class="math">$x$</span> to <span class="em">valve displacement</span> <span class="math">$y$</span> during calibration (<span class="math">$n = 7$</span> pairs).
+          </p>
+<p class="strong fragment" data-fragment-index="1">
+            Scientific question:
+          </p>
+<p class="fragment question big" data-fragment-index="2">
+            Is there a linear association in the population between input current and valve displacement at <span class="math">$\alpha = 0.05$</span>
+</p>
+</div>
+<div style="text-align: center;">
+<img alt="Scatter of valve displacement vs input current with OLS line" class="exam2-fig" src="lib/img/exam2_q12_actuator_scatter.png">
+</img></div>
+</div>
+</div>
+</div>
+<aside class="notes">
+<p>Exam Complete Q12 (c4). Strong negative linear trend visible.</p>
+</aside>
+</section>
+<section>
+<div class="grid-wrapper">
+<div class="header">
+<h2>Problem 4 — Data and tasks</h2>
+</div>
+<div class="content">
+<div class="grid-generic" style="grid-template-columns:1fr 1.5fr;grid-auto-rows:auto;gap:1vmin;">
+<div class="exam2-table-wrap smaller full-height" style="overflow-y: auto;height:fi">
+<p class="small info em">Paired data: input current ($x$), valve displacement ($y$), deviations ($x-\bar{x}, y-\bar{y}$)</p>
+<table class="dataframe" id="exam2-corr-table" style="width: auto; margin: 0 auto; font-size: 78%;">
+<thead>
+<tr>
+<th class="blank level0"> </th>
+<th class="col_heading level0 col0">$x$</th>
+<th class="col_heading level0 col1">$y$</th>
+<th class="col_heading level0 col2" style="white-space: nowrap;">$(x-\bar{x})$</th>
+<th class="col_heading level0 col3" style="white-space: nowrap;">$(y-\bar{y})$</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<th class="row_heading level0 row0">0</th>
+<td class="data row0 col0">12.00</td>
+<td class="data row0 col1">60.00</td>
+<td class="data row0 col2">-3.00</td>
+<td class="data row0 col3">4.00</td>
+</tr>
+<tr>
+<th class="row_heading level1 row1">1</th>
+<td class="data row1 col0">13.00</td>
+<td class="data row1 col1">58.00</td>
+<td class="data row1 col2">-2.00</td>
+<td class="data row1 col3">2.00</td>
+</tr>
+<tr>
+<th class="row_heading level2 row2">2</th>
+<td class="data row2 col0">14.00</td>
+<td class="data row2 col1">56.00</td>
+<td class="data row2 col2">-1.00</td>
+<td class="data row2 col3">0.00</td>
+</tr>
+<tr>
+<th class="row_heading level3 row3">3</th>
+<td class="data row3 col0">15.00</td>
+<td class="data row3 col1">58.00</td>
+<td class="data row3 col2">0.00</td>
+<td class="data row3 col3">2.00</td>
+</tr>
+<tr>
+<th class="row_heading level4 row4">4</th>
+<td class="data row4 col0">16.00</td>
+<td class="data row4 col1">53.00</td>
+<td class="data row4 col2">1.00</td>
+<td class="data row4 col3">-3.00</td>
+</tr>
+<tr>
+<th class="row_heading level5 row5">5</th>
+<td class="data row5 col0">17.00</td>
+<td class="data row5 col1">54.00</td>
+<td class="data row5 col2">2.00</td>
+<td class="data row5 col3">-2.00</td>
+</tr>
+<tr>
+<th class="row_heading level6 row6">6</th>
+<td class="data row6 col0">18.00</td>
+<td class="data row6 col1">53.00</td>
+<td class="data row6 col2">3.00</td>
+<td class="data row6 col3">-3.00</td>
+</tr>
+</tbody>
+</table>
+<p>
+            $\bar{x} = 15$, $\bar{y} = 56$
+          </p>
+</div>
+<div class="framed border-info full-height fragment" data-fragment-index="1">
+<p class="strong fragment" data-fragment-index="1">Answer the following:</p>
+<ol class="fragment" data-fragment-index="2" style="margin-left: 1.2em;">
+<li class="fragment" data-fragment-index="2">Select the appropriate test for linear association (e.g., Pearson vs alternatives) and state <span class="math">$H_0$</span> and <span class="math">$H_1$</span> with tailedness consistent with the
+              scientific question.</li>
+<li class="fragment" data-fragment-index="3">Compute <span class="math">$S_{xx}$</span>, <span class="math">$S_{yy}$</span>, <span class="math">$S_{xy}$</span>, and <span class="math">$r$</span>.</li>
+<li class="fragment" data-fragment-index="4">Form the Pearson correlation <span class="math">$t$</span> statistic and the degrees of freedom <span class="math">$\nu$</span> that match that test.</li>
+<li class="fragment" data-fragment-index="5">Using the <strong>critical-values table</strong> on the decision slide, compare <span class="math">$|t_{\mathrm{obs}}|$</span> to the correct critical value(s) for the Pearson
+              correlation test.</li>
+<li class="fragment" data-fragment-index="6">Interpret the sign of <span class="math">$r$</span> in context.</li>
+</ol>
+</div>
+</div>
+</div>
+</div>
+<aside class="notes">
+<p>Manual sums match the exam key; correlation is strongly negative.</p>
+</aside>
+</section>
+<section>
+<div class="grid-wrapper">
+<div class="header">
+<h2>Problem 4 — Solution (statistics)</h2>
+</div>
+<div class="content">
+<div class="grid-generic" style="grid-template-columns:1fr 2fr;grid-auto-rows:auto;gap:1vmin;">
+<p class="info smaller" style="grid-column: 1 / 3;">
+          $n=7,\ \bar{x}=15,\ \bar{y}=56,\ S_{xx}=\sum dx^2,\ S_{yy}=\sum dy^2,\ S_{xy}=\sum dx\,dy$.
+        </p>
+<div class="full-height no-hang small">
+          $$S_{xx}=\sum_i (x_i-\bar{x})^2$$
+          $$S_{yy}=\sum_i (y_i-\bar{y})^2$$
+          $$S_{xy}=\sum_i (x_i-\bar{x})(y_i-\bar{y})$$
+        </div>
+<div class="full-height print-invisible fragment no-hang small" data-fragment-index="1">
+          $$S_{xx}=28.0000$$
+          $$S_{yy}=46.0000$$
+          $$S_{xy}=-32.0000$$
+        </div>
+<div class="full-height fragment" data-fragment-index="2">$$r=\frac{S_{xy}}{\sqrt{S_{xx}S_{yy}}}$$</div>
+<div class="full-height print-invisible fragment" data-fragment-index="3">$$r=\frac{-32.0000}{\sqrt{(28.0000)(46.0000)}}=-0.8916$$</div>
+<div class="full-height fragment" data-fragment-index="4">$$t=\frac{r\sqrt{n-2}}{\sqrt{1-r^2}}$$</div>
+<div class="full-height print-invisible fragment" data-fragment-index="5">$$t=\frac{(-0.8916)\sqrt{7-2}}{\sqrt{1-(-0.8916)^2}}=-4.4039$$</div>
+</div>
+</div>
+</div>
+<aside class="notes">
+<p>Strong sample correlation; proceed to critical value comparison.</p>
+</aside>
+</section>
+<section>
+<div class="grid-wrapper">
+<div class="header">
+<h2>Problem 4 — Solution (decision)</h2>
+</div>
+<div class="content">
+<div class="grid-generic" style="grid-template-columns:1fr 1fr;grid-auto-rows:auto;gap:1vmin;">
+<div class="no-hang bigger" style="grid-column: 1 / 3;">
+<p class="fragment" data-fragment-index="1">
+            $H_0: r = \rho = 0,\;\;\; H_1: r \neq \rho$ <span class="fragment success" data-fragment-index="2">two-sided</span>
+</p>
+<p class="fragment" data-fragment-index="3">
+            $t^*_{\alpha/2,\,\nu} = 2.5706\quad (\nu=n-2=5,\ \alpha=0.05)$
+          </p>
+<p class="fragment" data-fragment-index="4">
+            $|t_{\mathrm{obs}}| = 4.4039$<span class="fragment" data-fragment-index="5">$\Rightarrow\; \class{success}{\text{reject}\; H_0}$</span>
+</p>
+<p class="fragment" data-fragment-index="6">
+            Interpretation: evidence supports a <span class="em">strong negative</span> linear association between current and displacement.
+          </p>
+</div>
+<div class="fragment" data-fragment-index="4">
+<p class="exam2-ref-table-title"><strong>One-Tailed Critical Values</strong></p>
+<table class="full-grid-table">
+<thead>
+<tr>
+<th>Dist.</th>
+<th>$\alpha = 0.05$</th>
+<th>$\alpha = 0.01$</th>
+<th>$\alpha = 0.001$</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>$|Z|$</td>
+<td>1.645</td>
+<td>2.326</td>
+<td>3.090</td>
+</tr>
+<tr>
+<td>$|t|$</td>
+<td>2.015</td>
+<td>3.365</td>
+<td>5.893</td>
+</tr>
+</tbody>
+</table>
+</div>
+<div class="fragment" data-fragment-index="4">
+<p class="exam2-ref-table-title"><strong>Two-Tailed Critical Values</strong></p>
+<table class="full-grid-table">
+<thead>
+<tr>
+<th>Dist.</th>
+<th>$\alpha = 0.05$</th>
+<th>$\alpha = 0.01$</th>
+<th>$\alpha = 0.001$</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>$Z$</td>
+<td>1.960</td>
+<td>2.576</td>
+<td>3.291</td>
+</tr>
+<tr>
+<td>$t$</td>
+<td>2.571</td>
+<td>4.032</td>
+<td>6.869</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+</div>
+</div>
+</section></div>
+<aside class="notes">
+<p>Reject H0 at 0.05; engineering interpretation should stay within linear association.</p>
+</aside>
+<!-- </section> -->
+
 </div>
 <footer class="main-footer">
 <span>
-          Lecture 19
+          Lecture 17
         </span>
 <span style="text-align:center;">
 </span>
 <span style="text-align:right;">
-<a href="https:\\khrisgriffis.com" rel="noopener noreferrer" target="_blank">Khris Griffis ©2025</a>
+<a href="https:\\khrisgriffis.com" rel="noopener noreferrer" target="_blank">Khris Griffis ©2026</a>
 </span>
 </footer>
-</div>
+
 <script src="./src/reveal.js">
 </script>
-<script src="./src/plugin/notes/notes.js">
+<script src="./src/plugin/notes.js">
 </script>
-<script src="./src/plugin/highlight/highlight.js">
+<script src="./src/plugin/highlight.js">
 </script>
-<script src="./src/plugin/math/math.js">
+<script src="./src/plugin/math.js">
 </script>
 <script src="./src/plugin/reveal-splash/reveal-splash.js">
 </script>
@@ -1471,7 +2118,6 @@ Delta_obs = median(response_A) - median(response_B);
                       enrich: false,
                       speech: false,
                       braille: false,
-                      subtitles: false,
                       inTabOrder: false,
                       assistiveMml: false,
                       showTex: true,
@@ -1520,7 +2166,8 @@ Delta_obs = median(response_A) - median(response_B);
                 text: "Welcome to ME3040!",
                 minimumDisplay: 2,
               },
-            plugins: [RevealNotes, RevealHighlight, RevealMath.MathJax4, Splash, Vizzy]
+            plugins: [RevealNotes, RevealHighlight, RevealMath.MathJax4, Splash, Vizzy],
+
             });
     </script>
 </body>

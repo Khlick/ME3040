@@ -1,0 +1,988 @@
+<!DOCTYPE html>
+
+<html lang="en-US">
+<head>
+<meta charset="utf-8"/>
+<meta content="notranslate" name="google"/>
+<meta content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" name="viewport"/>
+<title>
+      Lecture 19 - ANOVA Repeated Measures &amp; More
+    </title>
+<link href="./src/css/reset.css" rel="stylesheet"/>
+<link href="./src/css/reveal.css" rel="stylesheet"/>
+<link href="./src/css/revealpack.css" rel="stylesheet"/>
+<link href="./src/theme/drG.css" id="theme" rel="stylesheet"/>
+<!-- highlight.js theme -->
+<link href="./src/theme/magula.css" id="highlight-theme" rel="stylesheet"/>
+<!-- Custom CSS -->
+<!-- Custom Scripts -->
+<!-- Print PDF and Show logic -->
+<script>
+      const params = window.location.search.replace('?', '').split('+');
+            const hasPrintPDF = params.includes('print-pdf');
+            const hasShow = params.includes('show');
+
+            const link = document.createElement('link');
+            link.rel = 'stylesheet';
+            link.type = 'text/css';
+            link.href = hasPrintPDF ? './src/css/print/pdf.css' : './src/css/print/paper.css';
+            document.head.appendChild(link);
+
+            if (hasPrintPDF && hasShow) {
+                const style = document.createElement('style');
+                style.innerHTML = `
+                    html.print-pdf .reveal .slides .pdf-page section .print-invisible,
+                    html.reveal-print .reveal .slides .pdf-page section .print-invisible {
+                        visibility: visible !important;
+                        display: block !important;
+                    }
+                `;
+                document.head.appendChild(style);
+            }
+    </script>
+<!-- Deck CSS Injections -->
+<!-- Deck Script Injections -->
+<!-- Deck Raw Injections -->
+</head>
+<body>
+<div class="reveal">
+<div class="slides">
+<section data-background-image="lib/img/multigroup_2.png" id="deck-title-slide">
+<div class="title-slide background">
+<div class="headline">
+<h2 class="r-fit-text">
+                Lecture 19 - Anova
+              </h2>
+<h3>
+                Repeated Measures &amp; More
+              </h3>
+</div>
+<div class="sub-header">
+<p class="by">
+                Khris Griffis, Ph.D.
+              </p>
+</div>
+<div class="byline">
+<p class="byinfo">
+                CSULA: ME3040
+              </p>
+</div>
+</div>
+</section>
+<section>
+<div class="grid-wrapper">
+<div class="header">
+<h2>Today's Objectives</h2>
+</div>
+<div class="content">
+<div class="grid-generic full-width left-justify big" style="grid-template-columns: 1fr; grid-auto-rows: auto; row-gap: 5vmin">
+<div class="border-bottom fragment" data-fragment-index="1">
+<p><i class="target"></i> Review one-way ANOVA variance partitioning and the \(F\)-ratio setup</p>
+</div>
+<div class="border-bottom fragment" data-fragment-index="2">
+<p><i class="target"></i> Explain how repeated measures ANOVA accounts for subject-level variability</p>
+</div>
+<div class="border-bottom fragment" data-fragment-index="3">
+<p><i class="target"></i> Interpret adjusted sum-of-squares terms for within-subject designs</p>
+</div>
+<div class="border-bottom fragment" data-fragment-index="4">
+<p><i class="target"></i> Connect repeated-measures ANOVA to broader ANOVA families and factor-based models</p>
+</div>
+</div>
+</div>
+</div>
+<aside class="notes">
+<p>Today extends one-way ANOVA into repeated measures, emphasizing how removing subject-level noise increases interpretability and power.</p>
+</aside>
+</section>
+<section>
+<div class="grid-wrapper">
+<div class="header">
+<h2>Bridge From Lecture 18</h2>
+</div>
+<div class="content">
+<div class="grid-generic full-width left-justify" style="grid-template-columns: 1fr; grid-auto-rows: auto; row-gap: 2vmin">
+<p class="fragment" data-fragment-index="1">
+          In Lecture 18, we used one-way ANOVA to compare group means using
+          <span class="em">between-group</span> and <span class="em">within-group</span> variability.
+        </p>
+<p class="fragment" data-fragment-index="2">
+          In Lecture 19, we keep that same ANOVA logic but separate out
+          <span class="em">subject-to-subject baseline differences</span> when measurements are repeated.
+        </p>
+<p class="fragment framed border-info" data-fragment-index="3">
+          Same core question, richer design:
+          <span class="strong">how much variation is due to treatment/time, versus random or subject effects?</span>
+</p>
+</div>
+</div>
+</div>
+<aside class="notes">
+<p>
+      This transition reinforces continuity: the F-ratio framework is unchanged, but repeated measures
+      refines the error term by modeling participant baselines.
+    </p>
+</aside>
+<!-- </section> -->
+</section>
+<section data-background-image="lib/img/rmanova-intro-1.png" id="section-title-1">
+<div class="grid-wrapper">
+<div class="section-title-content" id="section-content-1">
+<div class="section-number">
+<span class="large-number">
+                  1
+                </span>
+</div>
+<div class="headlines">
+<h2 class="r-fit-text">
+                  Repeated Measures Anova
+                </h2>
+<h3>
+                  How Subject-Variance Affects The Result
+                </h3>
+</div>
+</div>
+</div>
+<style>
+  #section-content-1.section-title-content {
+    background-color: rgba(240,240,240,0.7) !important;
+    border-radius: 2rem !important;
+    box-shadow: 0 0 2rem 2rem rgba(240,240,240,0.7) !important;
+  }
+</style>
+<aside class="notes">
+<p>Now we get into some more complicated procedures.</p>
+</aside>
+</section>
+<!-- One-way recap -->
+<section data-auto-animate="">
+<div class="grid-wrapper">
+<div class="header">
+<h2>One-Way ANOVA</h2>
+</div>
+<div class="content">
+<div class="grid-generic" style="grid-template-columns:1fr 1fr;grid-auto-rows:auto;gap:1vmin;">
+<div>
+<p>
+          Comparing multiple quantitative groups (multiple means)
+        </p>
+<p>
+<i class="fas fa-arrow-circle-right danger"></i>
+<span class="u-danger">One-way ANOVA</span>
+</p>
+<ul class="smaller down-5">
+<li>
+            ANOVA is short for <span class="strong">AN</span>alysis <span class="strong">O</span>f <span class="strong">VA</span>riance.
+          </li>
+<li>
+            The "One" refers to the number of independent <span class="em">factors</span>.
+          </li>
+</ul>
+</div>
+<div>
+<svg viewbox="0 0 432 288" width="100%">
+<use xlink:href="lib/img/anova-family-on-noise-data.svg#axes_1"></use>
+<use xlink:href="lib/img/anova-family-on-noise-data.svg#axes_2"></use>
+<use xlink:href="lib/img/anova-family-on-noise-data.svg#axes_6"></use>
+</svg>
+</div>
+<div class="framed border-info" data-id="framed-div" style="grid-column:1/3;">
+<p class="em muted u strong">
+          ANOVA Terminology:
+        </p>
+<ul class="small">
+<li>
+            The independent variables are called <span class="strong">factors</span> (e.g.: Noise)
+          </li>
+<li>
+            The different categories inside a factor are called <span class="strong">levels</span> (e.g.: None, Low, High, etc ...).
+          </li>
+</ul>
+</div>
+</div>
+</div>
+</div>
+</section>
+<!-- One-way recap -->
+<section data-auto-animate="">
+<div class="grid-wrapper">
+<div class="header">
+<h2>One-Way ANOVA</h2>
+</div>
+<div class="content">
+<div class="grid-generic" style="grid-template-columns:1fr 1fr;grid-auto-rows:auto;gap:1vmin;">
+<div>
+<p>
+            ANOVA relies on the study of the <span class="strong">different aspects of 
+              variability in a dataset</span> to compare two or more quantitative groups 
+              with each other.
+          </p>
+<p class="center down-4">
+            $F=\frac{\textrm{Mean SS}_{Group}}{\textrm{Mean SS}_{Error}}=\frac{
+              \frac{\textrm{SS}_{Group}}{(k-1)}
+            }{
+              \frac{\textrm{SS}_{Error}}{(n-k)}
+            }$
+          </p>
+</div>
+<div>
+<svg viewbox="0 0 432 288" width="100%">
+<use xlink:href="lib/img/anova-family-on-noise-data.svg#axes_1"></use>
+<use xlink:href="lib/img/anova-family-on-noise-data.svg#axes_2"></use>
+<use xlink:href="lib/img/anova-family-on-noise-data.svg#axes_6"></use>
+</svg>
+</div>
+<div class="left-justify" data-id="framed-div" style="grid-column:1/3;">
+<ul class="small">
+<li>
+              Between group variability, <span class="strong">$SS_{Groups}$</span> : variability due to 
+              the difference in means <br/> (<span class="em">How far each mean is from the 
+                <span class="orange">Grand mean</span>?</span>). 
+            </li>
+<li>
+              Within group variability, <span class="strong">$SS_{Error}$</span> : variability due to 
+              the difference in values within each group. (<span class="em">How far each data point 
+                is from its respective <span class="pop">group mean</span>?</span>)
+            </li>
+</ul>
+</div>
+</div>
+</div>
+</div>
+</section>
+<!-- One-way recap -->
+<section data-auto-animate="">
+<div class="grid-wrapper">
+<div class="header">
+<h2>One-Way ANOVA</h2>
+</div>
+<div class="content">
+<div class="grid-generic" style="grid-template-columns:1fr 1fr;grid-auto-rows:auto;gap:1vmin;">
+<div>
+<svg viewbox="0 0 432 288" width="100%">
+<use xlink:href="lib/img/anova-family-on-noise-data-one-way.svg#axes_1"></use>
+<use xlink:href="lib/img/anova-family-on-noise-data-one-way.svg#axes_2"></use>
+<use xlink:href="lib/img/anova-family-on-noise-data-one-way.svg#axes_3"></use>
+</svg>
+</div>
+<div>
+<svg viewbox="0 0 432 288" width="100%">
+<use xlink:href="lib/img/anova-family-on-noise-data.svg#axes_1"></use>
+<use xlink:href="lib/img/anova-family-on-noise-data.svg#axes_2"></use>
+<use xlink:href="lib/img/anova-family-on-noise-data.svg#axes_6"></use>
+</svg>
+</div>
+<div data-id="framed-div" style="grid-column:1/3;">
+<p class="left-justify">
+            The $F$-statistic is just like any other statistic of interest, we can assess 
+            a p-value or confidence intervals.
+          </p>
+<p class="left-justify">
+<i class="fas fa-arrow-circle-right"></i>
+            Need to follow up with <span class="em">post hoc</span> tests.
+          </p>
+<p class="small warning fragment">
+            Don't forget to correct for multiple-testing errors!
+          </p>
+</div>
+</div>
+</div>
+</div>
+</section>
+<!-- ANOVA Family -->
+<section>
+<div class="grid-wrapper">
+<div class="header">
+<h2>ANOVA</h2>
+</div>
+<div class="content">
+<div class="grid-generic full-width" style="grid-template-columns:1fr;grid-auto-rows:auto;gap:2px;">
+<div class="grid-generic" style="grid-template-columns:6fr 1fr 6fr 1fr 6fr;grid-template-rows:1fr;gap:5px;">
+<div class="framed border-success" style="height:100%;display:grid;align-content:center;">
+<p>
+              Total Variability
+            </p>
+</div>
+<div>
+            $$\phantom{ }=\phantom{ }$$
+          </div>
+<div class="framed border-warning" style="height:100%;display:grid;align-content:center;">
+<p>
+              Variability Between Groups
+            </p>
+</div>
+<div>
+            $$\phantom{ }+\phantom{ }$$
+          </div>
+<div class="framed border-info" style="height:100%;display:grid;align-content:center;">
+<p>
+              Variability Of "Errors" or "Effects"
+            </p>
+</div>
+</div>
+<div class="grid-generic" style="grid-template-columns:6fr 1fr 6fr 1fr 6fr;grid-template-rows:1fr;gap:5px;">
+<div class="framed border-success" style="height:100%;display:grid;align-content:center;">
+<p>
+              $$\sum_{i=1}^{n}(x_{i}-\hat{x})^2$$
+            </p>
+</div>
+<div style="height:100%;display:grid;align-content:center;">
+            $$\phantom{ }=\phantom{ }$$
+          </div>
+<div class="framed border-warning" style="height:100%;display:grid;align-content:center;">
+<p>
+              $$\sum_{g=1}^{k}n_{g}(\bar{x}_{g}-\hat{x})^2$$
+            </p>
+</div>
+<div style="height:100%;display:grid;align-content:center;">
+            $$\phantom{ }+\phantom{ }$$
+          </div>
+<div class="framed border-info" style="height:100%;display:grid;align-content:center;">
+<p>
+              $$\sum_{g=1}^{k}\sum_{i=1}^{n_g}(x_{gi}-\bar{x}_{g})^2$$
+            </p>
+</div>
+</div>
+<p class="fragment full-width bg-black inverted border-left-5x border-right-5x border-info" style="font-size:90%;">
+          Measuring the same <span class="em">subject</span> over <span class="em">time</span> or <span class="em">condition?</span><br/>
+          Use the <span class="em strong danger">Repeated Measures</span> version:
+        </p>
+<div class="fragment grid-generic" style="grid-template-columns:6fr 1fr 6fr 1fr 6fr;grid-template-rows:1fr;gap:5px;">
+<div class="framed border-success" style="height:100%;display:grid;align-content:center;">
+<p>
+              $$\sum_{i=1}^{n}(x_{i}-\hat{x})^2$$
+            </p>
+</div>
+<div style="height:100%;display:grid;align-content:center;">
+            $$\phantom{ }=\phantom{ }$$
+          </div>
+<div class="framed border-warning" style="height:100%;display:grid;align-content:center;">
+<p>
+              $$\sum_{g=1}^{k}n_{g}(\bar{x}_{g}-\hat{x})^2$$
+            </p>
+</div>
+<div style="height:100%;display:grid;align-content:center;">
+            $$\phantom{ }+\phantom{ }$$
+          </div>
+<div class="fragment framed border-pop small no-hang" style="height:100%;display:grid;align-content:center;">
+<p>
+              $$\sum_{g=1}^{k}\sum_{i=1}^{n_g}(x_{gi}-\bar{x}_{g})^2 - \class{pop}{\sum_{s=1}^{S}k_s(\bar{x}_s-\hat{x})^2}$$
+            </p>
+</div>
+</div>
+<div class="fragment framed border-muted">
+<p style="font-size:50%">
+            $\hat{x}$: Grand Mean; $\bar{x}_g$: Group Mean; $\bar{x}_s$: Subject Mean; $n$: Total number of measurements; $n_g$: Number in $g^{\text{th}}$ group; $k_s$: Number of conditions or time-points in $s^{\text{th}}$ subject.
+          </p>
+</div>
+</div>
+</div>
+</div>
+<aside class="notes">
+<ul>
+<li>\( \hat{x} \): Grand Mean</li>
+<li>\( \bar{x}_g \): Group Mean</li>
+<li>\( \bar{x}_s \): Subject Mean</li>
+<li>\( n \): Total number of measurements</li>
+<li>\( n_g \): Number in \( g^{\text{th}} \) group</li>
+<li>\( k_s \): Number of conditions or time-points in \( s^{\text{th}} \) subject</li>
+</ul>
+</aside>
+</section>
+<section>
+<div class="grid-wrapper">
+<div class="header">
+<h2>Adjusting the $SS$ Terms</h2>
+</div>
+<div class="content">
+<div class="grid-generic full-width smallest" style="grid-template-columns:1fr 1fr;grid-auto-rows:auto;gap:2px;">
+<!-- top left column -->
+<div class="no-top-margin fragment framed border-muted smaller" data-fragment-index="1">
+<p class="muted left-justify">
+            Statistic:
+          </p>
+<p>
+            $$\mathcal{F}=\frac{\color{orange}{SS_{between}}}{\color{lightblue}
+            {SS_{Within}}}=\frac{\color{orange}{\partial^2(fit,null)}}
+            {\color{lightblue}{\partial^2(fit,data)}}$$
+          </p>
+<p class="muted left-justify fragment" data-fragment-index="1">Effect Size:</p>
+<p class="fragment" data-fragment-index="1">
+            $$R^2=\frac{\color{orange}{\partial^2(fit,null)}}{\color{seagreen}{\partial^2(data,null)}}$$
+          </p>
+</div>
+<!-- top right column -->
+<div class="no-top-margin fragment framed border-muted smaller" data-fragment-index="2">
+<p class="muted left-justify">
+            Statistic:
+          </p>
+<p class="fragment" data-fragment-index="2">
+            $$\mathcal{F}=\frac{\color{orange}{\partial^2(fit,null)}}{\color{lightblue}{\partial^2(fit,\color{purple}{reduced})}}$$
+          </p>
+<p class="muted left-justify fragment" data-fragment-index="2">Effect Size:</p>
+<p class="fragment" data-fragment-index="2">
+            $$\eta^2_{p}=\frac{\color{orange}{\partial^2(fit,null)}}{\color{purple}{\partial^2(reduced,null)}}=\frac{SS_{Between}}{SS_{Total}}$$
+          </p>
+</div>
+<!-- Bottom -->
+<div class="grid-generic no-top-margin fragment" data-fragment-index="1" style="grid-column:1/3;justify-content:center;justify-self:center;grid-template-columns:1fr 1fr;grid-auto-rows:auto;gap:1vmin;">
+<div style="justify-content:center;">
+<svg height="50vh" version="1.1" viewbox="0 50 412 395" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+<defs>
+<style type="text/css">
+                  *{stroke-linecap:butt;stroke-linejoin:round;}
+                </style>
+</defs>
+<use xlink:href="lib/img/f-stat-geom-standard.svg#axes_1"></use>
+<use xlink:href="lib/img/f-stat-geom-standard.svg#axes_2"></use>
+<use class="fragment" data-fragment-index="1" xlink:href="lib/img/f-stat-geom-standard.svg#axes_3"></use>
+<use class="fragment" data-fragment-index="1" xlink:href="lib/img/f-stat-geom-standard.svg#axes_4"></use>
+</svg>
+</div>
+<div style="justify-content:center;">
+<svg height="50vh" version="1.1" viewbox="0 50 412 395" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+<defs>
+<style type="text/css">
+                  *{stroke-linecap:butt;stroke-linejoin:round;}
+                </style>
+</defs>
+<use xlink:href="lib/img/f-stat-geom-RM.svg#axes_1"></use>
+<use xlink:href="lib/img/f-stat-geom-RM.svg#axes_2"></use>
+<use class="fragment" data-fragment-index="4" xlink:href="lib/img/f-stat-geom-RM.svg#axes_3"></use>
+<use class="fragment" data-fragment-index="3" xlink:href="lib/img/f-stat-geom-RM.svg#axes_4"></use>
+<use class="fragment" data-fragment-index="5 " xlink:href="lib/img/f-stat-geom-RM.svg#axes_5"></use>
+</svg>
+</div>
+</div>
+</div>
+</div>
+</div>
+<aside class="notes">
+<p>
+      F = SSB/SSW.
+
+      So then, when F is large, then $\partial^2(fit,null) &gt; \partial^2(fit,data)$ and 
+      when F is small (less than 1) then $\partial^2(fit,null) &lt; \partial^2(fit,data)$.
+      
+      And the same case can be said about the reduced, we are just correcting the _data_ 
+      term for "mixed" effects.
+    </p>
+</aside>
+</section>
+<!-- Repeated-Measures Lead-in 1 -->
+<section data-auto-animate="">
+<div class="grid-wrapper">
+<div class="header">
+<h2>Repeated Measures ANOVA</h2>
+</div>
+<div class="content">
+<div class="grid-generic" style="grid-template-columns:1fr 1fr;grid-auto-rows:auto;gap:1vmin;">
+<div data-id="info-box">
+<p>
+            Repeated measures design uses the <span class="strong">same subjects with every condition</span> of the research, including the control.
+          </p>
+<p class="smaller">
+<i class="fas fa-arrow-circle-right info"></i>
+            In this design, data for a particular dependent variable (factor) are collected more than once (different levels) on the same observational units.
+          </p>
+</div>
+<div>
+<img src="lib/img/anova-repeated-measures.svg"/>
+</div>
+<div class="small" data-id="details-box" style="grid-column:1/3;">
+<p class="u em">
+            Investigating <span class="strong">changes</span> in mean scores over three or more time points:
+          </p>
+<p class="smaller">
+            You want to study the effect of a 6-month exercise training program on blood pressure and want to measure blood pressure at 3 separate time points (pre-, midway and post-exercise intervention), which would allow you to develop a time-course for any exercise effect.
+          </p>
+<p class="u em down-2">
+            Investigating differences in mean scores under three or more <span class="strong">different conditions</span>:
+          </p>
+<p class="smaller">
+            You might get the same subjects to eat different types of cake (chocolate, caramel and lemon) and rate each one for taste, rather than having different people taste each different cake.
+          </p>
+</div>
+</div>
+</div>
+</div>
+</section>
+<!-- Repeated-Measures Lead-in 2 -->
+<section data-auto-animate="">
+<div class="grid-wrapper">
+<div class="header">
+<h2>Repeated Measures ANOVA</h2>
+</div>
+<div class="content">
+<div class="grid-generic" style="grid-template-columns:1fr 1fr;grid-auto-rows:auto;gap:1vmin;">
+<div data-id="info-box">
+<p>
+<span class="em muted u">Note:</span>
+            The repeated measures ANOVA will usually gives you more statistical power since the within-group variation, which is a source of measurement errors, will be identified and excluded from the analysis.
+          </p>
+</div>
+<div>
+<img src="lib/img/anova-repeated-measures.svg"/>
+</div>
+<div class="small" data-id="details-box" style="grid-column:1/3;">
+<p>
+<i class="fas fa-arrow-circle-right danger"></i>
+            Performing a repeated measures ANOVA allows to account for <span class="danger">individual differences in baselines</span> of the participants of the study.
+          </p>
+<p class="smaller em">
+            Consider a drug trial, in which participants have individual differences that impact the detectable effect of the drug (e.g.: blood pressure, age, gender).
+          </p>
+<ul class="smaller">
+<li>
+              The typical drug trial splits all participants into a control and the treatment group and measures the effect of the drug in month 1-18.
+            </li>
+<li>
+              The repeated measures ANOVA can correct for the individual differences or baselines and analyzes the effect of the drug while excluding the influence of different baseline levels of health when the trial began.
+            </li>
+</ul>
+</div>
+</div>
+</div>
+</div>
+</section>
+<!-- Memory Performance And Noise 1 -->
+<section>
+<div class="grid-wrapper">
+<div class="header">
+<h2>Effect Of Noise On Memory</h2>
+</div>
+<div class="content">
+<div class="grid-generic" style="grid-template-columns:1.5fr 1fr;grid-auto-rows:auto;gap:1vmin;">
+<div>
+<p class="em u">
+            Example:
+          </p>
+<p>
+            We have measured the performance scores for a memorization task of a group of subjects in different conditions of noise.
+          </p>
+<p class="fragment" data-fragment-index="1">
+<i class="fas fa-arrow-circle-right pop"></i>
+<span class="strong">Same subjects over all conditions</span>
+</p>
+</div>
+<div>
+<svg viewbox="0 0 432 288" width="100%">
+<use xlink:href="lib/img/anova-family-on-noise-data.svg#axes_1"></use>
+<use class="fragment" data-fragment-index="1" xlink:href="lib/img/anova-family-on-noise-data.svg#axes_3"></use>
+<use class="fragment" xlink:href="lib/img/anova-family-on-noise-data.svg#axes_4"></use>
+<use xlink:href="lib/img/anova-family-on-noise-data.svg#axes_2"></use>
+</svg>
+</div>
+<div class="small" style="grid-column:1/3;">
+<p class="fragment">
+            Applying a repeated measure ANOVA to analyze the data will allow us to account for individual inner ability for memorization, and isolate the effect of the different levels of the factor.
+          </p>
+</div>
+</div>
+</div>
+</div>
+</section>
+<!-- Remove Subject Variability 1 -->
+<section>
+<div class="grid-wrapper">
+<div class="header">
+<h2>Accounting For Subject-Variability</h2>
+</div>
+<div class="content">
+<div class="grid-generic" style="grid-template-columns:1fr 1.2fr;grid-auto-rows:auto;gap:1vmin;">
+<div class="left-justify">
+<p class="em u">
+            One way ANOVA:
+          </p>
+<p>
+            $SS_{Total}=\sum_{i=1}^{n}(x_{i}-\hat{x})^2$
+          </p>
+<p class="smaller">
+            $SS_{Groups}=\sum_{g=1}^{k}n_{g}(\bar{x}_{g}-\hat{x})^2$
+          </p>
+<p class="smaller">
+            $SS_{Within}=\sum_{g=1}^{k}\sum_{i=1}^{n_g}(x_{gi}-\bar{x}_{g})^2$
+          </p>
+<p class="em u down-8 fragment" data-fragment-index="2">
+            Repeated measures ANOVA:
+          </p>
+<p class="smaller fragment pop" data-fragment-index="2">
+            $SS_{Subject}=\sum_{s=1}^{S}k_s(\bar{x}_s-\hat{x})^2$
+          </p>
+<p class="smaller fragment" data-fragment-index="2">
+            $SS_{Error} = SS_{Within}-SS_{Subject}$
+          </p>
+<p class="smaller fragment" data-fragment-index="2">
+            $k$: number of levels for the factor
+          </p>
+</div>
+<div>
+<svg viewbox="16 5 510 311" width="100%">
+<use xlink:href="lib/img/anova-variabilities.svg#independent"></use>
+<use class="fragment" data-fragment-index="1" xlink:href="lib/img/anova-variabilities.svg#dependent"></use>
+<use class="fragment" data-fragment-index="1" xlink:href="lib/img/anova-variabilities.svg#labels"></use>
+<use class="fragment" data-fragment-index="3" xlink:href="lib/img/anova-variabilities.svg#cross"></use>
+</svg>
+</div>
+<div class="small" style="grid-column: 1/3;">
+<p class="fragment" data-fragment-index="3">
+<i class="fas fa-arrow-circle-right pop"></i>
+            Now, we're not interested in how the scores differ between subjects. We therefore "correct" for this variability.
+          </p>
+</div>
+</div>
+</div>
+</div>
+</section>
+<!-- Remove Subject Variability 2 -->
+<section>
+<div class="grid-wrapper">
+<div class="header">
+<h2>Accounting For Subject-Variability</h2>
+</div>
+<div class="content">
+<div class="grid-generic" style="grid-template-columns:1fr;grid-auto-rows:auto;gap:1vmin;">
+<div class="q3-width" style="display:grid;grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr;align-items:start;justify-items:center;">
+<div class="full-width" style="grid-column:1/3;grid-row:1/3;justify-content:center;">
+<svg viewbox="0 0 576 288" width="100%">
+<use xlink:href="lib/img/anova-family-on-noise-ss-subjects.svg#axes_1"></use>
+<use xlink:href="lib/img/anova-family-on-noise-ss-subjects.svg#axes_2"></use>
+<use xlink:href="lib/img/anova-family-on-noise-ss-subjects.svg#axes_3"></use>
+<use xlink:href="lib/img/anova-family-on-noise-ss-subjects.svg#axes_4"></use>
+<use xlink:href="lib/img/anova-family-on-noise-ss-subjects.svg#axes_5"></use>
+</svg>
+</div>
+<div style="grid-row:2/3;grid-column:2/3;justify-self:end;align-self:center;justify-content:end;align-content:end;">
+            $F=\frac{\textrm{Mean SS}_{Group}}{\textrm{Mean SS}_{Error}}=
+            \frac{\frac{\textrm{SS}_{Group}}{(k-1)}}{\frac{\textrm{SS}_{Error}}{\class{danger}{(s-1)(k-1)}}}$
+          </div>
+</div>
+<p class="smaller fragment left-justify">
+<i class="fas fa-arrow-circle-right danger"></i>
+          Note the degrees of freedom go from $(n - k)$ to $(s - 1)(k - 1)$ for our <span class="success">Mean Squared Error</span> term.
+        </p>
+<p class="smaller fragment left-justify">
+<i class="fas fa-arrow-circle-right info"></i>
+          Like One-Way ANOVA, if we get a significant F-statistic, we follow up with <span class="em">post hoc</span> testing.
+        </p>
+</div>
+</div>
+</div>
+<aside class="notes">
+<p>
+    Where s is our number of subjects and k is our number of factor levels.
+  </p>
+<p>
+    This is as far as we take the repeated measures ANOVA. Here, post hoc is the same 
+    as previously, we test effects of noise at each time point.
+  </p>
+</aside>
+<!-- </section> -->
+</section>
+<section>
+<!-- ANOVA as Regression Models -->
+<div class="grid-wrapper">
+<div class="header">
+<h2>ANOVA Does Even More</h2>
+</div>
+<div class="content no-hang">
+<div class="grid-generic full-width" style="grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr;gap:6px;">
+<!-- top left -->
+<div class="no-top-margin framed border-muted no-hang" style="height:100%;">
+<p class="strong">One-Way ANOVA</p>
+<p class="smallest">
+          One categorical factor with multiple levels.
+        </p>
+<div class="smallest no-hang">
+          $$
+          Y_{ij} = \mu + \alpha_i + \epsilon_{ij}
+          $$
+        </div>
+</div>
+<!-- top right -->
+<div class="no-top-margin framed border-orange no-hang" style="height:100%;">
+<p class="strong">Repeated Measures ANOVA</p>
+<p class="smallest">
+          Measurements repeated on the same subject across conditions or time.
+        </p>
+<div class="smallest no-hang">
+          $$
+          Y_{ij} = \mu + \tau_j + s_i + \epsilon_{ij}
+          $$
+        </div>
+<p class="smallest">
+          $s_i$: subject effect (accounts for repeated measurements)<br/>
+          $\epsilon_{ij}$: within-subject residual variation
+        </p>
+</div>
+<!-- bottom left -->
+<div class="no-top-margin framed border-info no-hang" style="height:100%;">
+<p class="strong">N-Way ANOVA</p>
+<p class="smallest">
+          Multiple categorical factors, including possible interaction terms.
+        </p>
+<div class="smallest no-hang">
+          $$
+          Y_{ijk\ldots} = \mu + \alpha_i + \beta_j + (\alpha\beta)_{ij} + \cdots + \epsilon_{ijk\ldots}
+          $$
+        </div>
+</div>
+<!-- bottom right -->
+<div class="no-top-margin framed border-pink no-hang" style="height:100%;">
+<p class="strong">N-Way Repeated Measures</p>
+<p class="smallest">
+          Multiple factors with repeated observations on the same experimental unit.
+        </p>
+<div class="smallest no-hang">
+          $$
+          Y_{ijk\ldots} = \mu + \text{factor terms} + \text{subject term} + \epsilon_{ijk\ldots}
+          $$
+        </div>
+</div>
+</div>
+</div>
+</div>
+<aside class="notes">
+<p>These are all linear models. What changes is the structure of the predictors and whether we must account for
+    subject specific variation.</p>
+</aside>
+</section>
+<!-- ANOVA as F-Tests -->
+<section>
+<div class="grid-wrapper">
+<div class="header">
+<h2>ANOVA Does Even More</h2>
+</div>
+<div class="content no-hang">
+<div class="grid-generic full-width" style="grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr;gap:6px;">
+<!-- top left -->
+<div class="no-top-margin framed border-muted no-hang" style="height:100%;">
+<p class="strong">One-Way ANOVA</p>
+<p class="smallest">
+            Compare variability explained by group differences to residual variability.
+          </p>
+<div class="smallest no-hang">
+            $$\mathcal{F}=\frac{\color{orange}{MS_{between}}}{\color{lightblue}{MS_{Within}}}$$ </div>
+</div>
+<!-- top right -->
+<div class="no-top-margin framed border-orange no-hang" style="height:100%;">
+<p class="strong">Repeated Measures ANOVA</p>
+<p class="smallest">
+            Compare time or condition effects against the appropriate within-subject error term.
+          </p>
+<div class="smallest no-hang">
+            $$\mathcal{F}=\frac{\color{orange}{MS_{\text{between}}}}{\color{lightblue}{(MS_{\text{Within}}-
+            MS_{\text{random}})}}=\frac{MS_{\text{time}}}{MS_{\text{fixed}}}$$
+          </div>
+</div>
+<!-- bottom left -->
+<div class="no-top-margin framed border-info no-hang" style="height:100%;">
+<p class="strong">N-Way ANOVA</p>
+<p class="smallest">We aren't limited to one level (plus time) and can model multiple factors. Each new factor level will get its own
+            $\mathcal{F}$-statistic. Interactions each get their own $\mathcal{F}$-statistic as well.</p>
+<div class="smallest no-hang">
+            $$\mathcal{F}=\frac{\{ SS_{b.factorA},\, SS_{b.factorB},\, \ldots ,\,
+            SS_{b.factorN},\, \{ SS_{\color{orange}{interactions}}\} \} } {SS_{Within}}$$
+          </div>
+</div>
+<!-- bottom right -->
+<div class="no-top-margin framed border-pink no-hang" style="height:100%;">
+<p class="strong">N-Way Repeated Measures</p>
+<p class="smallest">
+            F-statistics are formed for each modeled effect using the matching repeated-measures error term.
+          </p>
+<div class="smallest no-hang">
+<div class="smallest no-hang">
+              $$
+              \left\{
+              F_{\text{time}},\,
+              F_{\text{factorB}},\,
+              \ldots,\,
+              F_{\text{factorN}},\,
+              F_{\color{orange}{\text{interactions}}}
+              \right\}
+              =
+              \frac{
+                \left\{
+                MS_{\text{time}},\,
+                MS_{\text{factorB}},\,
+                \ldots,\,
+                MS_{\text{factorN}},\,
+                MS_{\color{orange}{\text{interactions}}}
+                \right\}
+              }{
+                MS_{\text{within-subject error}}
+              }
+              $$
+            </div>
+</div>
+</div>
+</div>
+</div>
+</div>
+<aside class="notes">
+<p>The model tells us what sources of variation exist. The F-statistic tells us whether each modeled source is large
+      relative to its error term.</p>
+</aside>
+</section>
+</div>
+<footer class="main-footer">
+<span>
+          Lecture 19
+        </span>
+<span style="text-align:center;">
+</span>
+<span style="text-align:right;">
+<a href="https:\\khrisgriffis.com" rel="noopener noreferrer" target="_blank">Khris Griffis ©2026</a>
+</span>
+</footer>
+</div>
+<script src="./src/reveal.js">
+</script>
+<script src="./src/plugin/notes.js">
+</script>
+<script src="./src/plugin/highlight.js">
+</script>
+<script src="./src/plugin/math.js">
+</script>
+<script src="./src/plugin/reveal-splash/reveal-splash.js">
+</script>
+<script src="./src/plugin/vizzy-reveal/vizzy.js">
+</script>
+<script>
+      Reveal.initialize({
+              autoSlide: 0,
+              center: true,
+              controls: true,
+              controlsBackArrows: "faded",
+              controlsLayout: "bottom-right",
+              display: "block",
+              fragments: true,
+              fragmentInURL: true,
+              hash: true,
+              hideCursorTime: 5000,
+              keyboard: true,
+              mobileViewDistance: 3,
+              mouseWheel: false,
+              navigationMode: "linear",
+              overview: true,
+              pdfMaxPagesPerSlide: 1,
+              pdfSeparateFragments: false,
+              preloadIframes: null,
+              progress: false,
+              showNotes: false,
+              showSlideNumber: "print",
+              sortFragmentsOnSync: true,
+              touch: true,
+              transition: "fade",
+              transitionSpeed: "default",
+              viewDistance: 3,
+              backgroundTransition: "fade",
+              controlsTutorial: false,
+              embedded: false,
+              help: true,
+              hideInactiveCursor: true,
+              history: false,
+              loop: false,
+              previewLinks: false,
+              rtl: false,
+              shuffle: false,
+              slideNumber: false,
+              width: 1920,
+              height: 1080,
+              margin: 0.081,
+              minScale: 0.08,
+              maxScale: 1.67,
+              mathjax4: {
+                mathjax: "./src/plugin/mathjax/tex-chtml.js",
+                loader: {
+                  load: [
+                    "[tex]/html",
+                  ],
+                },
+                tex: {
+                  packages: {
+                    '[+]': [
+                      "html",
+                    ],
+                  },
+                  inlineMath: [
+                    ["$", "$"],
+                    ["\\(", "\\)"],
+                  ],
+                  displayMath: [
+                    ["$$", "$$"],
+                    ["\\[", "\\]"],
+                  ],
+                  processEscapes: true,
+                  processEnvironments: true,
+                  processRefs: true,
+                },
+                options: {
+                  skipHtmlTags: [
+                    "script",
+                    "noscript",
+                    "style",
+                    "textarea",
+                    "pre",
+                  ],
+                  enableMenu: true,
+                  menuOptions: {
+                    settings: {
+                      enrich: false,
+                      speech: false,
+                      braille: false,
+                      inTabOrder: false,
+                      assistiveMml: false,
+                      showTex: true,
+                      semantics: true,
+                    },
+                    annotationTypes: {
+                      TeX: [
+                        "TeX",
+                        "LaTeX",
+                        "application/x-tex",
+                      ],
+                    },
+                  },
+                },
+                chtml: {
+                  scale: 0.8,
+                  minScale: 0.4,
+                },
+                Safe: {
+                  sizeMin: 0.4,
+                  sizeMax: 1.25,
+                },
+                output: {
+                  linebreaks: {
+                    inline: true,
+                    width: "100%",
+                    lineleading: 0.2,
+                    LinebreakVisitor: null,
+                  },
+                },
+              },
+              notes: {
+
+              },
+              highlight: {
+
+              },
+              vizzy: {
+                autoRunTransitions: true,
+                autoTransitionDelay: 100,
+                devMode: false,
+                onSlideChangedDelay: 0,
+              },
+              splash: {
+                splashImage: "lib/img/ME3040_splash.png",
+                text: "Welcome to ME3040!",
+                minimumDisplay: 2,
+              },
+            plugins: [RevealNotes, RevealHighlight, RevealMath.MathJax4, Splash, Vizzy],
+
+            });
+    </script>
+</body>
+</html>

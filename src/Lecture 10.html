@@ -8,7 +8,6 @@
 <title>
       Lecture 10 - The Null Hypothesis and the P Value
     </title>
-<link href="favicon.ico" rel="icon" type="image/x-icon"/>
 <link href="./src/css/reset.css" rel="stylesheet"/>
 <link href="./src/css/reveal.css" rel="stylesheet"/>
 <link href="./src/css/revealpack.css" rel="stylesheet"/>
@@ -1320,11 +1319,11 @@ p = (sum(abs(boot_medians) &gt;= abs(obs_diff)) + 1) / (B + 1);
 </div>
 <script src="./src/reveal.js">
 </script>
-<script src="./src/plugin/notes/notes.js">
+<script src="./src/plugin/notes.js">
 </script>
-<script src="./src/plugin/highlight/highlight.js">
+<script src="./src/plugin/highlight.js">
 </script>
-<script src="./src/plugin/math/math.js">
+<script src="./src/plugin/math.js">
 </script>
 <script src="./src/plugin/reveal-splash/reveal-splash.js">
 </script>
@@ -1413,7 +1412,6 @@ p = (sum(abs(boot_medians) &gt;= abs(obs_diff)) + 1) / (B + 1);
                       enrich: false,
                       speech: false,
                       braille: false,
-                      subtitles: false,
                       inTabOrder: false,
                       assistiveMml: false,
                       showTex: true,
@@ -1462,7 +1460,8 @@ p = (sum(abs(boot_medians) &gt;= abs(obs_diff)) + 1) / (B + 1);
                 text: "Welcome to ME3040!",
                 minimumDisplay: 2,
               },
-            plugins: [RevealNotes, RevealHighlight, RevealMath.MathJax4, Splash, Vizzy]
+            plugins: [RevealNotes, RevealHighlight, RevealMath.MathJax4, Splash, Vizzy],
+
             });
     </script>
 </body>

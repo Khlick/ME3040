@@ -1,0 +1,966 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Multimodel regression (linear, exponential, Hill)</title>
+    <script src="js/d3.v7.9.0.js"></script>
+    <script>
+      window.MathJax = {
+        tex: {
+          inlineMath: [
+            ['$', '$'],
+            ['\\(', '\\)'],
+          ],
+          displayMath: [
+            ['$$', '$$'],
+            ['\\[', '\\]'],
+          ],
+        },
+      };
+    </script>
+    <script src="js/mathjax-4.0.0/tex-mml-chtml.js"></script>
+    <style>
+      * {
+        box-sizing: border-box;
+      }
+      html,
+      body {
+        margin: 0;
+        height: 100%;
+        font-family: system-ui, -apple-system, 'Segoe UI', sans-serif;
+        color: #1f2937;
+        background: #f8fafc;
+        overflow: hidden;
+      }
+      :root {
+        --margin: min(1.1rem, 2.5vh);
+        --border: 1px solid #d1d5db;
+        --plot-bg: #ffffff;
+        --accent: #fb4c52;
+        --pt: #00bfff;
+        --muted: #6b7280;
+        --resid: #9ca3af;
+      }
+      #app {
+        display: flex;
+        flex-direction: column;
+        height: 100%;
+        min-height: 0;
+        padding: var(--margin);
+        gap: var(--margin);
+      }
+      #main {
+        display: flex;
+        flex: 1;
+        min-height: 0;
+        gap: var(--margin);
+        align-items: stretch;
+      }
+      @media (max-width: 900px) {
+        #main {
+          flex-direction: column;
+        }
+        #side {
+          flex: 0 0 auto;
+          max-height: 42vh;
+          overflow: auto;
+        }
+      }
+      #plotCell {
+        flex: 1 1 64%;
+        min-width: 0;
+        min-height: 0;
+        display: flex;
+        flex-direction: column;
+        background: var(--plot-bg);
+        border: var(--border);
+        border-radius: 10px;
+        box-shadow: 0 6px 20px rgba(0, 0, 0, 0.06);
+        padding: 0.4rem 0.6rem 0.6rem;
+      }
+      #side {
+        flex: 0 1 34%;
+        min-width: 260px;
+        max-width: 480px;
+        display: flex;
+        flex-direction: column;
+        gap: 0.6rem;
+        background: #fff;
+        border: var(--border);
+        border-radius: 10px;
+        padding: 0.75rem 0.9rem 1rem;
+        box-shadow: 0 6px 20px rgba(0, 0, 0, 0.06);
+        min-height: 0;
+        overflow: auto;
+      }
+      h1 {
+        font-size: clamp(1.05rem, 2vw, 1.2rem);
+        font-weight: 700;
+        margin: 0 0 0.1rem 0;
+      }
+      .sub {
+        font-size: 0.78rem;
+        color: var(--muted);
+        line-height: 1.4;
+        margin: 0 0 0.35rem 0;
+      }
+      .toolbar {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.4rem 0.55rem;
+        align-items: center;
+        font-size: 0.85rem;
+      }
+      .toolbar label {
+        display: flex;
+        align-items: center;
+        gap: 0.3rem;
+        color: #374151;
+        font-weight: 600;
+      }
+      select,
+      button {
+        font: inherit;
+        border-radius: 8px;
+        border: var(--border);
+        padding: 0.35rem 0.6rem;
+        background: #fff;
+        cursor: pointer;
+      }
+      select {
+        min-width: 8.5rem;
+      }
+      button:hover {
+        background: #f3f4f6;
+      }
+      button.primary {
+        background: #111827;
+        color: #fff;
+        border-color: #111827;
+      }
+      button.primary:hover {
+        background: #374151;
+      }
+      #plotHost {
+        position: relative;
+        flex: 1;
+        min-height: 0;
+        width: 100%;
+      }
+      #plot {
+        position: absolute;
+        inset: 0;
+        border-radius: 6px;
+        background: #fcfcfd;
+      }
+      .axis line,
+      .axis path {
+        fill: none;
+        stroke: #1f2937;
+      }
+      .axis .tick line {
+        stroke: #9ca3af;
+      }
+      .axis .domain {
+        display: block;
+      }
+      .axis text {
+        fill: #374151;
+        font-size: 0.7rem;
+      }
+      .gridline line {
+        stroke: #e5e7eb;
+        shape-rendering: crispEdges;
+      }
+      .point {
+        fill: var(--pt);
+        cursor: grab;
+        stroke: #0e4c6e;
+        stroke-width: 1.2;
+      }
+      .point:hover {
+        filter: brightness(1.1);
+      }
+      .regline {
+        fill: none;
+        stroke: var(--accent);
+        stroke-width: 2.2;
+        stroke-linejoin: round;
+        stroke-linecap: round;
+      }
+      .resid {
+        stroke: var(--resid);
+        stroke-width: 1.4;
+        stroke-dasharray: 3 3;
+        opacity: 0.9;
+        pointer-events: none;
+      }
+      #stats {
+        font-size: 0.78rem;
+        line-height: 1.5;
+        color: #4b5563;
+      }
+      #stats kbd {
+        background: #f3f4f6;
+        padding: 0.1rem 0.28rem;
+        border-radius: 4px;
+        font-size: 0.7rem;
+        border: 1px solid #e5e7eb;
+      }
+      #model-block {
+        border-top: 1px dashed #e5e7eb;
+        margin-top: 0.1rem;
+        padding-top: 0.5rem;
+      }
+      #model-title {
+        font-size: 0.78rem;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.04em;
+        color: #6b7280;
+        margin: 0 0 0.4rem 0;
+      }
+      #mj-eq {
+        min-height: 2.2rem;
+        font-size: 0.85rem;
+        color: #111827;
+        overflow-x: auto;
+      }
+      .param-line {
+        font-size: 0.78rem;
+        color: #374151;
+        font-variant-numeric: tabular-nums;
+        margin: 0.15rem 0;
+      }
+      .warn {
+        color: #b45309;
+        font-size: 0.78rem;
+        margin: 0.2rem 0 0 0;
+      }
+      #residState {
+        font-size: 0.72rem;
+        color: var(--muted);
+      }
+    </style>
+  </head>
+  <body>
+    <div id="app">
+      <h1>Interactive regression: linear, exponential, and Hill (sigmoidal)</h1>
+      <p class="sub">
+        Fixed axes on <strong>[-4, 4]</strong> for <em>x</em> and <em>y</em>. Click inside the
+        frame to add points, drag to move, or use <kbd>Clear</kbd> to remove all. The exponential
+        model is <em>y = a + c\,e^{kx}</em> (sign of <em>k</em> is chosen from the trend: growth
+        or decay). The sigmoid is a Hill form in a shifted variable <em>u = x - c</em> (offset
+        <em>c</em> and scale <em>K</em> with Hill <em>n</em> are fitted; rising or falling in
+        <em>x</em> is inferred from the data).
+      </p>
+      <div id="main">
+        <div id="plotCell">
+          <div class="toolbar" aria-label="plot tools">
+            <span id="residState">Residuals off</span>
+          </div>
+          <div id="plotHost"><svg id="plot" aria-label="regression plot"></svg></div>
+        </div>
+        <div id="side" aria-label="controls">
+          <div class="toolbar">
+            <label>Model
+              <select id="modelSelect" title="regression model">
+                <option value="linear" selected>Linear (OLS)</option>
+                <option value="exponential">Exponential</option>
+                <option value="hill">Hill (sigmoidal)</option>
+              </select>
+            </label>
+            <button type="button" id="btnResidual" title="Toggle residual lines">Show residuals</button>
+            <button type="button" class="primary" id="btnClear" title="Remove all data points">Clear</button>
+          </div>
+          <div id="stats">Points: <strong id="nPts">0</strong> · <span id="fitInfo"></span></div>
+          <p class="warn" id="pointWarn" hidden>Need more points for the selected model.</p>
+          <div id="model-block">
+            <div id="model-title">Model and fitted values</div>
+            <div id="mj-eq"></div>
+            <div id="paramOut"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <script>
+      (function () {
+        'use strict';
+
+        const XDOM = Object.freeze({ lo: -4, hi: 4 });
+        const YDOM = Object.freeze({ lo: -4, hi: 4 });
+        const MIN_LINEAR = 2;
+        const MIN_EXP = 3;
+        const MIN_HILL = 4;
+
+        /** @type {{x:number,y:number}[]} */
+        let points = [];
+        let showResiduals = false;
+        let model = 'linear';
+
+        const $plot = d3.select('#plot');
+        const $btnRes = d3.select('#btnResidual');
+        const $nPts = d3.select('#nPts');
+        const $fitInfo = d3.select('#fitInfo');
+        const $warn = d3.select('#pointWarn');
+        const $mj = d3.select('#mj-eq');
+        const $paramOut = d3.select('#paramOut');
+        const $residState = d3.select('#residState');
+
+        let width = 0;
+        let height = 0;
+        let margin = { t: 12, r: 14, b: 34, l: 40 };
+
+        let sx = d3.scaleLinear();
+        let sy = d3.scaleLinear();
+
+        const xAxisG = $plot.append('g').attr('class', 'axis x-axis');
+        const yAxisG = $plot.append('g').attr('class', 'axis y-axis');
+        const gridG = $plot.append('g').attr('class', 'grid');
+        const regPath = $plot.append('path').attr('class', 'regline');
+        const residG = $plot.append('g').attr('class', 'residuals-layer');
+        const pointG = $plot.append('g').attr('class', 'points');
+
+        const xAxis = d3.axisBottom(sx);
+        const yAxis = d3.axisLeft(sy);
+
+        function mean(arr) {
+          if (!arr.length) return 0;
+          return d3.sum(arr) / arr.length;
+        }
+        function pearson(xs, ys) {
+          if (xs.length < 2) return 0;
+          const mx = mean(xs),
+            my = mean(ys);
+          let sxx = 0,
+            syy = 0,
+            sxy = 0;
+          for (let i = 0; i < xs.length; i++) {
+            const dx = xs[i] - mx;
+            const dy = ys[i] - my;
+            sxx += dx * dx;
+            syy += dy * dy;
+            sxy += dx * dy;
+          }
+          const d = Math.sqrt(sxx * syy);
+          return d === 0 ? 0 : sxy / d;
+        }
+
+        function OLS(pts) {
+          const n = pts.length;
+          if (n < 2) return null;
+          let sxx = 0,
+            sxy = 0,
+            sx = 0,
+            sy = 0;
+          for (let i = 0; i < n; i++) {
+            const x = pts[i].x;
+            const y = pts[i].y;
+            sx += x;
+            sy += y;
+            sxx += x * x;
+            sxy += x * y;
+          }
+          const b1 = (n * sxy - sx * sy) / (n * sxx - sx * sx);
+          const b0 = sy / n - (b1 * sx) / n;
+          return { b0, b1 };
+        }
+
+        function predLinear(p, x) {
+          return p.b0 + p.b1 * x;
+        }
+
+        function solve3x3(A, b) {
+          const M = [
+            [A[0][0], A[0][1], A[0][2], b[0]],
+            [A[1][0], A[1][1], A[1][2], b[1]],
+            [A[2][0], A[2][1], A[2][2], b[2]],
+          ];
+          for (let col = 0; col < 3; col++) {
+            let piv = col;
+            for (let r = col + 1; r < 3; r++) {
+              if (Math.abs(M[r][col]) > Math.abs(M[piv][col])) {
+                piv = r;
+              }
+            }
+            if (Math.abs(M[piv][col]) < 1e-18) {
+              return null;
+            }
+            if (piv !== col) {
+              const t = M[col];
+              M[col] = M[piv];
+              M[piv] = t;
+            }
+            const c = 1 / M[col][col];
+            for (let j = col; j < 4; j++) {
+              M[col][j] *= c;
+            }
+            for (let r = 0; r < 3; r++) {
+              if (r === col) {
+                continue;
+              }
+              const f = M[r][col];
+              for (let j = col; j < 4; j++) {
+                M[r][j] -= f * M[col][j];
+              }
+            }
+          }
+          return [M[0][3], M[1][3], M[2][3]];
+        }
+
+        function expFunc(p, x) {
+          return p.a + p.c * Math.exp(p.k * x);
+        }
+        function expDerivs(p, x) {
+          const e = Math.exp(p.k * x);
+          return {
+            a: 1,
+            c: e,
+            k: p.c * x * e,
+          };
+        }
+
+        function fitExponential(pts) {
+          const n = pts.length;
+          if (n < 3) return null;
+          const xs = pts.map((d) => d.x);
+          const ys = pts.map((d) => d.y);
+          const ols = OLS(pts);
+          if (!ols) return null;
+          const ySpan = d3.max(ys) - d3.min(ys);
+          const tiny = 1e-4 * (ySpan + 1e-6);
+          const trend = ols.b1;
+          const r = pearson(xs, ys);
+
+          let a0 = d3.min(ys) - 0.05 * (ySpan + 0.1);
+          if (trend > 0) {
+            a0 = d3.min(ys) - tiny;
+          } else {
+            a0 = d3.max(ys) + tiny;
+          }
+          const z = pts.map((d) => d.y - a0);
+          const pos = z.every((v) => v > 0);
+          let k0 = 0.15 * Math.sign(trend || r) * (1 + Math.min(1, Math.abs(trend) / (ySpan + 1)));
+          if (!pos) {
+            a0 = d3.min(ys) - 0.1 * (ySpan + 0.1) - 1e-2;
+            k0 = 0.1 * (Math.sign(trend) || 1e-3);
+          }
+          const zz = pos ? z : pts.map((d) => d.y - a0);
+          const ok = zz.every((v) => v > 0);
+          let c0 = 0.5;
+          if (ok) {
+            const logPts = xs.map((xi, j) => ({ x: xi, y: Math.log(zz[j]) }));
+            const s = OLS(logPts);
+            if (s) {
+              c0 = Math.exp(s.b0) * 0.5;
+              if (isFinite(s.b1) && s.b1 !== 0) {
+                k0 = s.b1;
+              }
+            }
+          } else {
+            c0 = (d3.max(ys) - a0) * 0.1;
+            k0 = 0.12 * (Math.sign(trend) || 0.1);
+          }
+          k0 = Math.max(-1.2, Math.min(1.2, k0));
+
+          const p0 = { a: a0, c: c0, k: k0 };
+          for (let iter = 0; iter < 60; iter++) {
+            const JtJ = { aa: 0, ac: 0, ak: 0, cc: 0, ck: 0, kk: 0 };
+            const Jtr = { a: 0, c: 0, k: 0 };
+            for (let i = 0; i < n; i++) {
+              const x = xs[i];
+              const y = ys[i];
+              const yh = expFunc(p0, x);
+              const r = y - yh;
+              const D = expDerivs(p0, x);
+              Jtr.a += D.a * r;
+              Jtr.c += D.c * r;
+              Jtr.k += D.k * r;
+              JtJ.aa += D.a * D.a;
+              JtJ.ac += D.a * D.c;
+              JtJ.ak += D.a * D.k;
+              JtJ.cc += D.c * D.c;
+              JtJ.ck += D.c * D.k;
+              JtJ.kk += D.k * D.k;
+            }
+            let mu = 1e-2;
+            let improved = false;
+            for (let g = 0; g < 8; g++) {
+              const A = [
+                [JtJ.aa + mu, JtJ.ac, JtJ.ak],
+                [JtJ.ac, JtJ.cc + mu, JtJ.ck],
+                [JtJ.ak, JtJ.ck, JtJ.kk + mu],
+              ];
+              const b = [Jtr.a, Jtr.c, Jtr.k];
+              const dvec = solve3x3(A, b);
+              if (!dvec) {
+                break;
+              }
+              const [da, dc, dk] = dvec;
+              const p1 = { a: p0.a + da, c: p0.c + dc, k: p0.k + dk };
+              let s0 = 0,
+                s1 = 0;
+              for (let i = 0; i < n; i++) {
+                const e0 = ys[i] - expFunc(p0, xs[i]);
+                const e1 = ys[i] - expFunc(p1, xs[i]);
+                s0 += e0 * e0;
+                s1 += e1 * e1;
+              }
+              if (s1 < s0) {
+                p0.a = p1.a;
+                p0.c = p1.c;
+                p0.k = p1.k;
+                improved = true;
+                break;
+              }
+              mu *= 3;
+            }
+            if (!improved) {
+              break;
+            }
+          }
+          return p0;
+        }
+
+        function hillF(u, K, h) {
+          if (u <= 0) u = 1e-8;
+          const L = Math.log(K) - Math.log(u);
+          const t = h * L;
+          if (t > 60) {
+            return 0;
+          }
+          if (t < -60) {
+            return 1;
+          }
+          return 1 / (1 + Math.exp(t));
+        }
+        function predHill(p, x, mode) {
+          const u = x - p.c;
+          if (u <= 1e-9) {
+            return mode ? p.ymin : p.ymax;
+          }
+          const w = hillF(u, p.K, p.h);
+          return mode ? p.ymin + (p.ymax - p.ymin) * w : p.ymin + (p.ymax - p.ymin) * (1 - w);
+        }
+
+        function fitHill(pts) {
+          const m = pts.length;
+          if (m < 4) return null;
+          const xs = pts.map((d) => d.x);
+          const r = pearson(
+            xs,
+            pts.map((d) => d.y)
+          );
+          const xRange = d3.max(xs) - d3.min(xs) + 1e-6;
+          const xMin = d3.min(xs);
+          const yMin = d3.min(pts, (d) => d.y);
+          const yMax = d3.max(pts, (d) => d.y);
+          const mode = r >= 0;
+          const c0 = xMin - 0.2 * xRange - 0.01;
+          const u0 = xs.map((x) => x - c0);
+          if (u0.some((v) => v <= 0)) {
+            return null;
+          }
+          const medu = d3.median(u0);
+          const p = [yMin, yMax, Math.max(0.15, medu * 0.45), 1.5, c0];
+          const proj1 = (v) => {
+            const cCap = d3.min(xs) - 1e-3;
+            return {
+              ymin: v[0],
+              ymax: v[1],
+              K: Math.max(0.01, v[2]),
+              h: Math.max(0.25, Math.min(28, v[3])),
+              c: Math.min(v[4], cCap),
+            };
+          };
+          let lastSse = 1e99;
+          for (let it = 0; it < 300; it++) {
+            const pr = proj1(p);
+            let sse = 0;
+            for (const d of pts) {
+              sse += (d.y - predHill(pr, d.x, mode)) ** 2;
+            }
+            if (it > 5 && lastSse - sse < 1e-12) {
+              break;
+            }
+            lastSse = sse;
+            const g = [0, 0, 0, 0, 0];
+            for (const d of pts) {
+              const f0 = d.y - predHill(pr, d.x, mode);
+              for (let j = 0; j < 5; j++) {
+                const h = 1e-4 * (1 + Math.abs(p[j]));
+                const q = p.slice();
+                q[j] += h;
+                const der = (d.y - predHill(proj1(q), d.x, mode) - f0) / h;
+                g[j] -= f0 * der;
+              }
+            }
+            const gNorm = Math.hypot.apply(null, g) + 1e-9;
+            const step = (0.45 / (1 + 0.01 * it)) * Math.max(0.1, 1e-2 / (gNorm / (m * 2)));
+            for (let j = 0; j < 5; j++) {
+              p[j] -= step * g[j];
+            }
+            p[2] = Math.max(0.02, p[2]);
+            p[3] = Math.max(0.25, Math.min(28, p[3]));
+            p[4] = Math.min(p[4], d3.min(xs) - 1e-2);
+            if (it % 80 === 79) {
+              p[4] = d3.min(xs) - 0.12 * xRange - 0.02;
+            }
+          }
+          return {
+            ymin: p[0],
+            ymax: p[1],
+            K: Math.max(0.01, p[2]),
+            h: Math.max(0.25, Math.min(28, p[3])),
+            c: Math.min(p[4], d3.min(xs) - 1e-3),
+            mode: mode,
+          };
+        }
+
+        function SSE(pts, pred) {
+          return pts.reduce((s, d) => s + (d.y - pred(d.x)) ** 2, 0);
+        }
+
+        function fitCurrent() {
+          if (model === 'linear') {
+            const o = OLS(points);
+            if (!o) {
+              return { ok: false, reason: 'ols' };
+            }
+            return {
+              ok: true,
+              pred: (x) => predLinear(o, x),
+              meta: { type: 'linear', p: o },
+            };
+          }
+          if (model === 'exponential') {
+            const p = fitExponential(points);
+            if (!p) {
+              return { ok: false, reason: 'exp' };
+            }
+            return { ok: true, pred: (x) => expFunc(p, x), meta: { type: 'exponential', p } };
+          }
+          const h = fitHill(points);
+          if (!h) {
+            return { ok: false, reason: 'hill' };
+          }
+          return {
+            ok: true,
+            pred: (x) => predHill(h, x, h.mode),
+            meta: { type: 'hill', p: h },
+          };
+        }
+
+        function fmt(x, d = 3) {
+          if (x == null || !isFinite(x)) {
+            return '—';
+          }
+          if (d === 0) {
+            return String(Math.round(x));
+          }
+          return Number(x).toFixed(d);
+        }
+
+        function paramLines(meta) {
+          if (meta.type === 'linear') {
+            const p = meta.p;
+            return [
+              `Intercept: ${fmt(p.b0)} &nbsp;·&nbsp; Slope: ${fmt(p.b1)}`,
+            ];
+          }
+          if (meta.type === 'exponential') {
+            const p = meta.p;
+            return [
+              `a = ${fmt(p.a)}, &nbsp; c = ${fmt(p.c)}, &nbsp; k = ${fmt(p.k)} &nbsp;(${p.k >= 0 ? 'growth' : 'decay'})`,
+            ];
+          }
+          if (meta.type === 'hill') {
+            const p = meta.p;
+            return [
+              `y<sub>lo</sub> = ${fmt(p.ymin)} &nbsp; y<sub>hi</sub> = ${fmt(p.ymax)}`,
+              `K = ${fmt(p.K)} &nbsp; n = ${fmt(p.h)} &nbsp; c (offset) = ${fmt(p.c)} &nbsp; (trend: ${
+                p.mode ? 'rising' : 'falling'
+              })`,
+            ];
+          }
+          return [];
+        }
+
+        function updateMathFixed(meta) {
+          let tex = '';
+          if (meta.type === 'linear') {
+            const p = meta.p;
+            tex = 'y = ' + fmt(p.b0) + ' + ' + fmt(p.b1) + ' x';
+          } else if (meta.type === 'exponential') {
+            const p = meta.p;
+            const tag = p.k >= 0 ? ' \\text{ (growth)}' : ' \\text{ (decay)}';
+            tex = 'y = ' + fmt(p.a) + ' + ' + fmt(p.c) + ' e^{' + fmt(p.k) + ' x}' + tag;
+          } else if (meta.type === 'hill') {
+            const p = meta.p;
+            tex = p.mode
+              ? 'y = y_\\min + (y_\\max - y_\\min) \\, \\frac{1}{1 + (K / (x - c))^{n}}'
+              : 'y = y_\\min + (y_\\max - y_\\min) \\left(1 - \\frac{1}{1 + (K / (x - c))^{n}}\\right)';
+          }
+          if (!tex) {
+            $mj.html('');
+            return;
+          }
+          $mj.html('<div class="tex">\\[ ' + tex + ' \\]</div>');
+          if (window.MathJax && window.MathJax.typesetPromise) {
+            return window.MathJax.typesetClear([$mj.node()]).then(function () {
+              return window.MathJax.typesetPromise([$mj.node()]);
+            });
+          }
+        }
+
+        function layout() {
+          const el = $plot.node();
+          const r = el.getBoundingClientRect();
+          width = r.width;
+          height = r.height;
+          if (width < 20 || height < 20) {
+            return;
+          }
+          $plot.attr('width', width).attr('height', height);
+          const fs = Math.max(0.7, Math.min(0.95, Math.min(width, height) * 0.01));
+          margin = {
+            t: Math.round(10 + 4 * fs),
+            r: Math.round(12 + 6 * fs),
+            b: Math.round(30 + 8 * fs),
+            l: Math.round(36 + 10 * fs),
+          };
+          const iw = width - margin.l - margin.r;
+          const ih = height - margin.t - margin.b;
+          sx.range([0, iw]).domain([XDOM.lo, XDOM.hi]);
+          sy.range([ih, 0]).domain([YDOM.lo, YDOM.hi]);
+          const tg = d3.transition().duration(0);
+          xAxisG
+            .attr('transform', 'translate(' + margin.l + ',' + (height - margin.b) + ')')
+            .transition(tg)
+            .call(xAxis.ticks(7).tickSizeOuter(0));
+          yAxisG
+            .attr('transform', 'translate(' + margin.l + ',' + margin.t + ')')
+            .transition(tg)
+            .call(yAxis.ticks(7).tickSizeOuter(0));
+          gridG.attr('transform', 'translate(' + margin.l + ',' + margin.t + ')');
+          yGridG();
+          xGridG();
+        }
+
+        function yGridG() {
+          gridG
+            .selectAll('.ygrid')
+            .data(sy.ticks(7))
+            .join('g')
+            .attr('class', 'gridline ygrid')
+            .attr('transform', (d) => 'translate(0,' + sy(d) + ')')
+            .call((g) =>
+              g
+                .append('line')
+                .attr('x1', 0)
+                .attr('x2', sx.range()[1])
+            );
+        }
+        function xGridG() {
+          gridG
+            .selectAll('.xgrid')
+            .data(sx.ticks(7))
+            .join('g')
+            .attr('class', 'gridline xgrid')
+            .attr('transform', (d) => 'translate(' + sx(d) + ',0)')
+            .call((g) =>
+              g
+                .append('line')
+                .attr('y1', 0)
+                .attr('y2', sy.range()[0])
+            );
+        }
+
+        function toPix(d) {
+          return { px: margin.l + sx(d.x), py: margin.t + sy(d.y) };
+        }
+        function fromPointer(ev) {
+          const [px, py] = d3.pointer(ev, $plot.node());
+          const x = sx.invert(px - margin.l);
+          const y = sy.invert(py - margin.t);
+          if (!isFinite(x) || !isFinite(y)) {
+            return null;
+          }
+          if (x < XDOM.lo || x > XDOM.hi || y < YDOM.lo || y > YDOM.hi) {
+            return null;
+          }
+          return { x, y };
+        }
+
+        const drag = d3
+          .drag()
+          .on('start', (ev, d) => {
+            d3.select(ev.sourceEvent.currentTarget).raise();
+          })
+          .on('drag', (ev, d) => {
+            const n = fromPointer(ev);
+            if (n) {
+              d.x = n.x;
+              d.y = n.y;
+              redraw();
+            }
+          });
+
+        function redraw() {
+          layout();
+          if (width < 20) {
+            return;
+          }
+          $nPts.text(points.length);
+          const need = model === 'linear' ? MIN_LINEAR : model === 'exponential' ? MIN_EXP : MIN_HILL;
+          if (points.length < need) {
+            $fitInfo.text('add points to fit');
+            $warn.property('hidden', false);
+            regPath.style('display', 'none');
+            $paramOut.html('');
+            $mj.html('');
+            $warn.text('This model needs at least ' + need + ' point(s) in the domain.');
+            pointG
+              .selectAll('circle')
+              .data(points, (d, i) => i)
+              .join(
+                (enter) =>
+                  enter
+                    .append('circle')
+                    .attr('class', 'point')
+                    .attr('r', (d) => 4.5 * Math.sqrt(Math.min(width, height) / 420))
+                    .on('click', (ev) => {
+                      ev.stopPropagation();
+                    })
+                    .call(drag)
+              )
+              .attr('cx', (d) => toPix(d).px)
+              .attr('cy', (d) => toPix(d).py)
+              .attr('display', (d) => (showResiduals ? 'none' : null));
+            residG.selectAll('line').remove();
+            return;
+          }
+          $warn.property('hidden', true);
+
+          const f = fitCurrent();
+          if (!f.ok) {
+            $fitInfo.text('fit failed; try new points or another model');
+            regPath.style('display', 'none');
+            $paramOut.html('');
+            $mj.html('');
+            return;
+          }
+          const { pred, meta } = f;
+          const rss = SSE(points, pred);
+          const ybar = mean(points.map((q) => q.y));
+          const tss = d3.sum(
+            points.map((d) => (d.y - ybar) ** 2)
+          );
+          const r2 = tss < 1e-12 ? 1 : 1 - rss / tss;
+          $fitInfo.html(
+            'RSS: <strong>' +
+              fmt(rss, 3) +
+              '</strong> &nbsp;·&nbsp; R²: <strong>' +
+              fmt(r2, 3) +
+              '</strong>'
+          );
+          $paramOut.html(paramLines(meta).map((h) => '<div class="param-line">' + h + '</div>').join(''));
+          void updateMathFixed(meta);
+          const steps = 120;
+          const line = d3
+            .line()
+            .curve(d3.curveLinear)
+            .x((d) => margin.l + d.px)
+            .y((d) => margin.t + d.py);
+          const dataLine = d3
+            .range(steps + 1)
+            .map((i) => {
+              const t = i / steps;
+              const x = XDOM.lo + t * (XDOM.hi - XDOM.lo);
+              let y = pred(x);
+              y = Math.max(YDOM.lo - 2, Math.min(YDOM.hi + 2, y));
+              return { px: sx(x), py: sy(y) };
+            });
+          regPath.style('display', null).attr('d', line(dataLine));
+
+          pointG
+            .selectAll('circle')
+            .data(points, (d, i) => i)
+            .join(
+              (enter) =>
+                enter
+                  .append('circle')
+                  .attr('class', 'point')
+                  .attr('r', 4.5 * Math.sqrt(Math.min(width, height) / 420))
+                  .on('click', (ev) => {
+                    ev.stopPropagation();
+                  })
+                  .call(drag)
+            )
+            .attr('cx', (d) => toPix(d).px)
+            .attr('cy', (d) => toPix(d).py)
+            .attr('display', (d) => (showResiduals ? 'none' : null));
+          if (showResiduals) {
+            const lines = points.map((d) => {
+              const a = toPix(d);
+              const yhat = pred(d.x);
+              const b = { px: a.px, py: margin.t + sy(yhat) };
+              return { a, b, k: d.x + ',' + d.y };
+            });
+            residG
+              .selectAll('line')
+              .data(lines, (d) => d.k)
+              .join('line')
+              .attr('class', 'resid')
+              .attr('x1', (d) => d.a.px)
+              .attr('y1', (d) => d.a.py)
+              .attr('x2', (d) => d.b.px)
+              .attr('y2', (d) => d.b.py);
+          } else {
+            residG.selectAll('line').remove();
+          }
+        }
+
+        d3.select('#plot').on('click', (ev) => {
+          if (ev.target && ev.target.classList && ev.target.classList.contains('point')) {
+            return;
+          }
+          const p = fromPointer(ev);
+          if (p) {
+            points.push(p);
+            redraw();
+          }
+        });
+
+        d3.select('#modelSelect').on('change', function () {
+          model = this.value;
+          redraw();
+        });
+        d3.select('#btnClear').on('click', () => {
+          points = [];
+          redraw();
+        });
+        d3.select('#btnResidual').on('click', () => {
+          showResiduals = !showResiduals;
+          $btnRes.text(showResiduals ? 'Hide residuals' : 'Show residuals');
+          $residState.text(showResiduals ? 'Residuals on' : 'Residuals off');
+          redraw();
+        });
+
+        new ResizeObserver(() => {
+          layout();
+          redraw();
+        }).observe(document.getElementById('plotHost'));
+        window.addEventListener('load', function () {
+          layout();
+          redraw();
+        });
+        requestAnimationFrame(function () {
+          layout();
+          redraw();
+        });
+      })();
+    </script>
+  </body>
+</html>

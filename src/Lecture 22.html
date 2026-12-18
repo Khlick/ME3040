@@ -1,0 +1,2029 @@
+<!DOCTYPE html>
+
+<html lang="en-US">
+<head>
+<meta charset="utf-8"/>
+<meta content="notranslate" name="google"/>
+<meta content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" name="viewport"/>
+<title>
+      Lecture 22 - Chi-Squares Independence and Fisher's Exact Tests
+    </title>
+<link href="./src/css/reset.css" rel="stylesheet"/>
+<link href="./src/css/reveal.css" rel="stylesheet"/>
+<link href="./src/css/revealpack.css" rel="stylesheet"/>
+<link href="./src/theme/drG.css" id="theme" rel="stylesheet"/>
+<!-- highlight.js theme -->
+<link href="./src/theme/magula.css" id="highlight-theme" rel="stylesheet"/>
+<!-- Custom CSS -->
+<!-- Custom Scripts -->
+<!-- Print PDF and Show logic -->
+<script>
+      const params = window.location.search.replace('?', '').split('+');
+            const hasPrintPDF = params.includes('print-pdf');
+            const hasShow = params.includes('show');
+
+            const link = document.createElement('link');
+            link.rel = 'stylesheet';
+            link.type = 'text/css';
+            link.href = hasPrintPDF ? './src/css/print/pdf.css' : './src/css/print/paper.css';
+            document.head.appendChild(link);
+
+            if (hasPrintPDF && hasShow) {
+                const style = document.createElement('style');
+                style.innerHTML = `
+                    html.print-pdf .reveal .slides .pdf-page section .print-invisible,
+                    html.reveal-print .reveal .slides .pdf-page section .print-invisible {
+                        visibility: visible !important;
+                        display: block !important;
+                    }
+                `;
+                document.head.appendChild(style);
+            }
+    </script>
+<!-- Deck CSS Injections -->
+<!-- Deck Script Injections -->
+<!-- Deck Raw Injections -->
+</head>
+<body>
+<div class="reveal">
+<div class="slides">
+<section data-background-image="lib/img/fishers-tea-bg.png" data-background-size="cover" id="deck-title-slide">
+<div class="title-slide background">
+<div class="headline">
+<h2 class="r-fit-text">
+                Lecture 22 - Chi-Squares
+              </h2>
+<h3>
+                Independence and Fisher's Exact Tests
+              </h3>
+</div>
+<div class="sub-header">
+<p class="by">
+                Khris Griffis, Ph.D.
+              </p>
+</div>
+<div class="byline">
+<p class="byinfo">
+                CSULA: ME3040
+              </p>
+</div>
+</div>
+</section>
+<section>
+<div class="grid-wrapper">
+<div class="header">
+<h2>Today's Objectives</h2>
+</div>
+<div class="content">
+<div class="grid-generic full-width left-justify big" style="grid-template-columns: 1fr; grid-auto-rows: auto; row-gap: 5vmin">
+<div class="border-bottom fragment" data-fragment-index="1">
+<p><i class="target"></i> Apply the $\chi^2$ goodness of fit test to non-uniform theoretical distributions</p>
+</div>
+<div class="border-bottom fragment" data-fragment-index="2">
+<p><i class="target"></i> Perform the $\chi^2$ test of independence to assess associations between categorical variables</p>
+</div>
+<div class="border-bottom fragment" data-fragment-index="3">
+<p><i class="target"></i> Select and apply Fisher's exact test when sample sizes are small or expected frequencies are low</p>
+</div>
+<div class="border-bottom fragment" data-fragment-index="4">
+<p><i class="target"></i> Explain the concept of statistical power and its relationship to Type II errors</p>
+</div>
+<div class="border-bottom fragment" data-fragment-index="5">
+<p><i class="target"></i> Evaluate the limitations of statistical significance testing and interpret p-values appropriately</p>
+</div>
+</div>
+</div>
+</div>
+<aside class="notes">
+<p></p>
+</aside>
+<!-- </section> -->
+</section>
+<section data-background-color="rgb(108,205,245)" id="section-title-1">
+<div class="grid-wrapper">
+<div class="section-title-content" id="section-content-1">
+<div class="section-number">
+<span class="large-number">
+                  1
+                </span>
+</div>
+<div class="headlines">
+<h2 class="r-fit-text">
+                  $\chi^2$ Goodness Of Fit
+                </h2>
+<h3>
+                  Fitting Distributions
+                </h3>
+</div>
+</div>
+</div>
+<aside class="notes">
+<p>How did we assess frequency tables with more than 2 levels in a category?</p>
+</aside>
+</section> <!-- End section title -->
+<!-- Chi-Squared ($\chi^2$) -->
+<section>
+<div class="grid-wrapper">
+<div class="header">
+<h2>Chi-Squared ($\chi^2$)</h2>
+</div>
+<div class="content">
+<div class="grid-generic" style="grid-template-columns:1fr;grid-auto-rows:auto;gap:5vmin;">
+<p class="quoted down-3">
+          The <span class="strong">Chi-Squared statistic</span> is a widely used method for comparing the distribution patterns of categorical variables. It measures how much the observed frequencies in each category differ from what we would expect by chance, by summing the squared differences between observed and expected frequencies. 
+        </p>
+<p class="fragment" data-fragment-index="1">
+          Mathematically, we can express this as:
+          $\chi^2=\sum_{i=1}^n\frac{(\mathrm{Observed}_i-\mathrm{Expected}_i)^2}{\mathrm{Expected}_i}$  
+        </p>
+<p class="fragment" data-fragment-index="2">
+          $\chi^2$ summarizes the <span class="u danger">discrepancy between observed and expected frequencies</span>:
+        </p>
+<ul class="small fragment" data-fragment-index="3">
+<li>
+            The <span class="orange">smaller the overall discrepancy</span> between the frequencies, the <span class="orange">smaller the value of the $\chi^2$</span>.
+          </li>
+<li>
+           Conversely, the <span class="pop">larger the discrepancy</span> between the frequencies, the <span class="pop">larger the value of the $\chi^2$</span>.
+          </li>
+</ul>
+</div>
+</div>
+</div>
+<aside class="notes">
+<p>Chi-squared is the <srtrong>statistic</srtrong> we use to sum up the relative differences in COUNTS from corresponding bins of 2 distributions.</p>
+</aside>
+</section>
+<!-- Categorical Variables -->
+<section>
+<div class="grid-wrapper">
+<div class="header">
+<h2>Categorical Variables</h2>
+</div>
+<div class="content">
+<div class="grid-generic" style="grid-template-columns:4fr 6fr;grid-auto-rows:auto;gap:5vmin;">
+<!-- top -->
+<div style="grid-column: 1/3;">
+<p>Categorical variables have discrete bins, usually used for counting events, like a <span class="em">coin flip</span>.</p>
+</div>
+<!-- left -->
+<div style="height:100%;">
+<p class="smaller u em">
+            Single categorical variable
+          </p>
+<table class="center small push-left">
+<tbody>
+<tr>
+<td class="bg-info-light border-right" rowspan="2">Response <br/>variable</td>
+</tr>
+<tr>
+<td class="bg-danger-light">Cat. #1</td>
+</tr>
+<tr>
+<td class="bg-info-light border-nobottom border-right">Yes</td>
+<td class="border-nobottom">50</td>
+</tr>
+<tr>
+<td class="bg-info-light border-nobottom border-right">No</td>
+<td class="border-nobottom">30</td>
+</tr>
+<tr class="fragment" data-fragment-index="1">
+<td class="bg-info-light border-nobottom border-right">Maybe</td>
+<td class="border-nobottom">20</td>
+</tr>
+</tbody>
+</table>
+<div class="fragment no-hang" data-fragment-index="2" style="display: grid; grid-template-columns: 1fr; grid-auto-rows:auto; align-items: start; gap: 10px; margin-top: 0.5em;">
+<p style="margin: 0;"> <!-- Assuming you want to keep text styles minimal -->
+<span class="u em">Ex:</span> Are the six colors of M&amp;Ms equally likely in a pack?
+            </p>
+<div>
+<img alt="mm-pic" src="lib/img/m&amp;ms-pic.png" style="width: auto; height: 15vh;"/>
+</div>
+</div>
+</div>
+<!-- right -->
+<div style="height:100%;">
+<p class="smaller u em">
+            Two (or more) categorical variables
+          </p>
+<table class="small center push-left">
+<tbody>
+<tr>
+<td class="bg-info-light border-right" rowspan="2">Response<br/>variable</td>
+<td class="bg-danger-light border-nobottom border-right" colspan="3">Explanatory variable</td>
+</tr>
+<tr>
+<td class="bg-danger-light">Cat. #1</td>
+<td class="bg-danger-light">Cat. #2</td>
+<td class="bg-danger-light border-right fragment" data-fragment-index="3">Cat. #3</td>
+</tr>
+<tr>
+<td class="bg-info-light border-nobottom border-right">Yes</td>
+<td class="border-nobottom">50</td>
+<td class="border-nobottom">65</td>
+<td class="fragment border-nobottom border-right" data-fragment-index="3">35</td>
+</tr>
+<tr>
+<td class="bg-info-light border-nobottom border-right">No</td>
+<td class="border-nobottom">30</td>
+<td class="border-nobottom">45</td>
+<td class="fragment border-right border-nobottom" data-fragment-index="3">15</td>
+</tr>
+<tr class="fragment" data-fragment-index="4">
+<td class="bg-info-light border-nobottom border-right">Maybe</td>
+<td class="border-nobottom">20</td>
+<td class="border-nobottom">10</td>
+<td class="border-nobottom border-right">10</td>
+</tr>
+</tbody>
+</table>
+<div class="fragment no-hang" data-fragment-index="5" style="display: grid; grid-template-columns: 1fr; grid-auto-rows:auto; align-items: start; gap: 10px; margin-top: 0.5em;">
+<p style="margin: 0;"> <!-- Assuming you want to keep text styles minimal -->
+<span style="font-style: italic; font-weight: bold;">Ex:</span> Which treatment increases the survival rate of the patients?
+            </p>
+<div>
+<img alt="Heart EKG" src="lib/img/heart-ekg.svg" style="width: auto; height: 15vh;"/>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+<aside class="notes">
+<p>Coin flips have 2 outcomes, but we can extend this to more than 2 outcomes.</p>
+<p>We can also extend this to two or more categorical variables.</p>
+<p>We call this type of data table a contingency table.</p>
+</aside>
+</section>
+<!-- $\chi^2$ Goodness Of Fit -->
+<section>
+<div class="grid-wrapper">
+<div class="header">
+<h2>$\chi^2$ Goodness Of Fit</h2>
+</div>
+<div class="content">
+<div class="grid-generic box-width" style="grid-template-columns:1fr;grid-auto-rows:auto;gap:5vmin;">
+<p class="quoted">
+          When calculating the \( \chi^2 \) statistic to assess the compatibility of observed with expected distribution frequencies of categorical variables, the procedure is termed a <strong>\( \chi^2 \) goodness of fit test</strong>.
+        </p>
+<div class="bigger">
+          $$\chi^2=\sum_{i=1}^n\frac{(\mathrm{Observed}_i-\mathrm{Expected}_i)^2}{\mathrm{Expected}_i}$$
+        </div>
+</div>
+</div>
+</div>
+<aside class="notes">
+<p>How well does our data "Fit" the theoretical model?</p>
+</aside>
+</section>
+<!-- When Theory Isn't Uniform: Mendel's Pea -->
+<section>
+<div class="grid-wrapper">
+<div class="header">
+<h2>When Theory Isn't Uniform</h2>
+</div>
+<div class="content">
+<div class="grid-generic no-hang" style="grid-template-columns:1fr;grid-auto-rows:auto;gap:5vmin;">
+<p>
+          A $\chi^2$ goodness-of-fit test assesses the <span class="info">total distance between the observed and theoretical distribution</span>, a sum of the squared, relative differences!
+        </p>
+<p class="framed framed border-pop bg-pop-alpha-02">
+          Note that the <span class="strong">theoretical proportions</span> for each category <span class="strong">do not have to be the same</span>!
+        </p>
+<hr style="clear:both;display:block;width:100%;height:2px;"/>
+<div class="grid-generic small" style="grid-template-columns:1fr auto 1fr auto;grid-auto-rows:auto;gap:5vmin;">
+<p class="no-margin-top fragment" data-fragment-index="1">
+<span class="u em">Ex:</span> Are the six colors (green, orange, blue, red, yellow, brown) of M&amp;Ms equally likely in a pack?
+          </p>
+<div class="fragment" data-fragment-index="1" style="height:100%;">
+<img src="lib/img/m&amp;ms-pic.png" width="100%"/>
+</div>
+<p class="no-margin-top fragment" data-fragment-index="2">
+<span class="u em">Ex:</span> Does the grade distribution of the class
+            follow the usual pattern?
+          </p>
+<div class="fragment" data-fragment-index="2" style="height:100%;">
+<img src="lib/img/multiple-proportions-grades.svg" width="100%"/>
+</div>
+</div>
+</div>
+</div>
+</div>
+<aside class="notes">
+<p>
+      Recall that the theoretical distribution for the RPS was uniform: 1/3 across. 
+      But this isn't always the case, consider expected final grades distribution.
+    </p>
+<p>
+      Suppose you had some other theoretical distribution to test against.
+    </p>
+</aside>
+</section>
+
+<section data-background-image="lib/img/bg-sodapref.png" data-background-size="cover" id="section-title-2">
+<div class="grid-wrapper">
+<div class="section-title-content" id="section-content-2">
+<div class="section-number">
+<span class="large-number">
+                  2
+                </span>
+</div>
+<div class="headlines">
+<h2 class="r-fit-text">
+                  $\chi^2$ Test For Association
+                </h2>
+<h3>
+                  A Measure Of Independence
+                </h3>
+</div>
+</div>
+</div>
+<style>
+  #section-content-2.section-title-content {
+    background-color: rgba(240, 240, 240, 0.6) !important;
+    border-radius: 2rem !important;
+    box-shadow: 0 0 2rem 2rem rgba(240, 240, 240, 0.6) !important;
+  }
+</style>
+<aside class="notes">
+<p>What happens when you do not have a "theoretical" distribution to test for? Let's discuss!</p>
+</aside>
+</section> <!-- End section title -->
+<!-- $\chi^2$ Is A Generalized Test -->
+<section>
+<div class="grid-wrapper">
+<div class="header">
+<h2>$\chi^2$ Is A Generalized Test</h2>
+</div>
+<div class="content">
+<div class="grid-generic" style="grid-template-columns:1fr;grid-auto-rows:auto;gap:1vmin;">
+<p class="small">
+        The $\chi^2$ is a statistic describing the discrepancy between an observed and an expected distribution pattern.
+      </p>
+<p>
+<i class="fas fa-arrow-circle-right danger"></i> It could be calculated to study categorical variables with <span class="danger">any number of possible outcomes</span> (including coin flip-like experiments, with only 2 categories)
+      </p>
+<p class="em smaller fragment no-hang">
+        We flip a coin 20 times. We get 12 heads. Could we doubt the fairness of the coin?
+      </p>
+<div class="grid-generic fragment" style="grid-template-columns:1f 1fr;grid-auto-rows:auto;gap:1vmin;">
+<p class="no-hang">Probabilistic model</p>
+<p class="no-hang">$\chi^2$</p>
+<div style="justify-items:center;">
+<img height="100%" src="lib/img/coin-toss-simulation-probabilitic-model.svg" style="margin-top:0;"/>
+</div>
+<div style="justify-items:center;">
+<img height="100%" src="lib/img/coin-toss-simulation-chi2.svg" style="margin-top:0;"/>
+</div>
+</div>
+</div>
+</div>
+</div>
+</section>
+<!-- From Fit To Association -->
+<section>
+<div class="grid-wrapper">
+<div class="header">
+<h2>From Fit To Association</h2>
+</div>
+<div class="content">
+<div class="grid-generic" style="grid-template-columns:3fr 2fr;grid-auto-rows:auto;gap:1vmin;">
+<p class="left-justify">
+<i class="fas fa-arrow-circle-right pop"></i>
+        So far, we've used $\chi^2$ to test how well observed data fit an expected distribution for a single categorical variable.
+      </p>
+<div>
+<table class="center-justify smaller full-grid-table">
+<col width="30%"/>
+<col width="70%"/>
+<tr>
+<td class="bg-info-light border-right" rowspan="2">Response <br/>variable</td>
+</tr>
+<tr>
+<td class="bg-danger-light">Cat. #1</td>
+</tr>
+<tr>
+<td class="bg-info-light border-nobottom border-right">Yes</td>
+<td class="border-nobottom">50</td>
+</tr>
+<tr>
+<td class="bg-info-light border-nobottom border-right">No</td>
+<td class="border-nobottom">30</td>
+</tr>
+<tr>
+<td class="bg-info-light border-nobottom border-right">Maybe</td>
+<td class="border-nobottom">20</td>
+</tr>
+</table>
+</div>
+<p class="fragment left-justify" data-fragment-index="1">
+<i class="fas fa-arrow-circle-right pop"></i>
+        $\chi^2$ can also test whether there is an association between a response and an explanatory variable.
+      </p>
+<div class="fragment" data-fragment-index="1">
+<table class="smaller center full-grid-table">
+<col width="34%"/>
+<col width="22%"/>
+<col width="22%"/>
+<col width="22%"/>
+<tr>
+<td class="bg-info-light border-right" rowspan="2">Response<br/>variable</td>
+<td class="bg-danger-light border-nobottom border-right" colspan="3">Explanatory variable</td>
+</tr>
+<tr>
+<td class="bg-danger-light">Cat. #1</td>
+<td class="bg-danger-light">Cat. #2</td>
+<td class="bg-danger-light border-right">Cat. #3</td>
+</tr>
+<tr>
+<td class="bg-info-light border-nobottom border-right">Yes</td>
+<td class="border-nobottom">50</td>
+<td class="border-nobottom">65</td>
+<td class="border-nobottom border-right">35</td>
+</tr>
+<tr>
+<td class="bg-info-light border-nobottom border-right">No</td>
+<td class="border-nobottom">30</td>
+<td class="border-nobottom">45</td>
+<td class="border-right border-nobottom">15</td>
+</tr>
+<tr>
+<td class="bg-info-light border-nobottom border-right">Maybe</td>
+<td class="border-nobottom">20</td>
+<td class="border-nobottom">10</td>
+<td class="border-nobottom border-right">10</td>
+</tr>
+</table>
+</div>
+</div>
+</div>
+</div>
+</section>
+<!-- $\chi^2$ Test for Association -->
+<section>
+<div class="grid-wrapper">
+<div class="header">
+<h2>$\chi^2$ Test for Association</h2>
+</div>
+<div class="content">
+<div class="grid-generic" style="grid-template-columns:1fr;grid-auto-rows:auto;gap:1vmin;">
+<p>
+        The statistics behind a $\chi^2$ can also be used to test the difference between <span class="success">two or more explanatory groups</span> of a response variable with <span class="warning">two or more categories</span>.
+      </p>
+<p class="quoted">
+        A <span class="strong">$\chi^2$-test for association</span> (often called a <span class="strong">$\chi^2$-test for independence</span>) tests for an association between two or more categorical variables.
+      </p>
+<table class="small center-justify full-grid-table" style="width:30%;">
+<tr>
+<td class="bg-warning-light border-right" rowspan="2">Response<br/>variable</td>
+<td class="bg-success-light border-nobottom border-right" colspan="4">Explanatory variable</td>
+</tr>
+<tr>
+<td class="bg-success-light">Cat. #1</td>
+<td class="bg-success-light">Cat. #2</td>
+<td class="bg-success-light">...</td>
+<td class="bg-success-light border-right">Cat. #n</td>
+</tr>
+<tr>
+<td class="bg-warning-light border-nobottom border-right">Cat. #1</td>
+<td class="border-nobottom">50</td>
+<td class="border-nobottom">65</td>
+<td class="border-nobottom">...</td>
+<td class="border-nobottom border-right">43</td>
+</tr>
+<tr>
+<td class="bg-warning-light border-nobottom border-right">Cat. #2</td>
+<td class="border-nobottom">30</td>
+<td class="border-nobottom">45</td>
+<td class="border-nobottom">...</td>
+<td class="border-nobottom border-right">27</td>
+</tr>
+<tr>
+<td class="bg-warning-light border-nobottom border-right">...</td>
+<td class="border-nobottom">...</td>
+<td class="border-nobottom">...</td>
+<td class="border-nobottom">...</td>
+<td class="border-nobottom border-right">...</td>
+</tr>
+<tr>
+<td class="bg-warning-light border-nobottom border-right">Cat. #n</td>
+<td class="border-nobottom">20</td>
+<td class="border-nobottom">10</td>
+<td class="border-nobottom">...</td>
+<td class="border-nobottom border-right">9</td>
+</tr>
+</table>
+</div>
+</div>
+</div>
+<aside class="notes">
+<p>Let's look at an example.</p>
+</aside>
+</section>
+<!-- Soda Preference And Age -->
+<section data-auto-animate="" data-transition="slide-in">
+<div class="grid-wrapper">
+<div class="header">
+<h2>Soda Preference And Age</h2>
+</div>
+<div class="content">
+<div class="grid-generic" style="grid-template-columns:2fr 3fr;grid-auto-rows:auto;gap:1vmin;">
+<div data-id="ltab">
+<table class="smaller center-justify full-grid-table">
+<tbody>
+<tr>
+<td class="bg-info-light border-right" rowspan="2">Soda</td>
+<td class="bg-danger-light border-nobottom border-right" colspan="3">Age group</td>
+<td rowspan="2">Total</td>
+</tr>
+<tr>
+<td class="bg-danger-light">15-25</td>
+<td class="bg-danger-light">26-40</td>
+<td class="bg-danger-light border-right">41-55</td>
+</tr>
+<tr>
+<td class="bg-info-light border-nobottom border-right">
+              Coke</td>
+<td class="border-nobottom">54</td>
+<td class="border-nobottom">45</td>
+<td class="border-nobottom border-right">69</td>
+<td class="border-nobottom">168</td>
+</tr>
+<tr>
+<td class="bg-info-light border-nobottom border-right">Pepsi</td>
+<td class="border-nobottom">19</td>
+<td class="border-nobottom">41</td>
+<td class="border-nobottom border-right">38</td>
+<td class="border-nobottom">98</td>
+</tr>
+<tr class="border-bottom">
+<td class="bg-info-light border-nobottom border-right">Sprite</td>
+<td class="border-nobottom">19</td>
+<td class="border-nobottom">22</td>
+<td class="border-nobottom border-right">28</td>
+<td class="border-nobottom">69</td>
+</tr>
+<tr>
+<td class="border-right">Total</td>
+<td>92</td>
+<td>108</td>
+<td class="border-right">135</td>
+<td>335</td>
+</tr>
+</tbody>
+</table>
+</div>
+<div data-id="bot">
+<p class="left-justify">
+          We want to know whether people's soda preferences <span class="pop">depend on (are associated with)</span> their age group.
+        </p>
+<p class="muted small"><span class="u em">Note:</span> We are not simply asking which soda is most popular within each age group.</p>
+
+</div>
+</div>
+</div>
+</div>
+<aside class="notes">
+<p>
+    Importantly, we are testing whether there might be a preference for any soda 
+    type, and not testing WHICH AGE nor WHICH SODA. Hence, omnibus test.
+  </p>
+</aside>
+</section>
+<!-- Soda Preference And Age 2 -->
+<section data-auto-animate="">
+<div class="grid-wrapper">
+<div class="header">
+<h2>Soda Preference And Age</h2>
+</div>
+<div class="content">
+<div class="grid-generic" style="grid-template-columns:2fr 3fr;grid-auto-rows:auto;gap:1vmin;">
+<div data-id="ltab">
+<table class="smaller center-justify full-grid-table">
+<tbody>
+<tr>
+<td class="bg-info-light border-right" rowspan="2">Soda</td>
+<td class="bg-danger-light border-nobottom border-right" colspan="3">Age group</td>
+<td rowspan="2">Total</td>
+</tr>
+<tr>
+<td class="bg-danger-light">15-25</td>
+<td class="bg-danger-light">26-40</td>
+<td class="bg-danger-light border-right">41-55</td>
+</tr>
+<tr>
+<td class="bg-info-light border-nobottom border-right">
+                Coke</td>
+<td class="border-nobottom">54</td>
+<td class="border-nobottom">45</td>
+<td class="border-nobottom border-right">69</td>
+<td class="border-nobottom">168</td>
+</tr>
+<tr>
+<td class="bg-info-light border-nobottom border-right">Pepsi</td>
+<td class="border-nobottom">19</td>
+<td class="border-nobottom">41</td>
+<td class="border-nobottom border-right">38</td>
+<td class="border-nobottom">98</td>
+</tr>
+<tr class="border-bottom">
+<td class="bg-info-light border-nobottom border-right">Sprite</td>
+<td class="border-nobottom">19</td>
+<td class="border-nobottom">22</td>
+<td class="border-nobottom border-right">28</td>
+<td class="border-nobottom">69</td>
+</tr>
+<tr>
+<td class="border-right">Total</td>
+<td>92</td>
+<td>108</td>
+<td class="border-right">135</td>
+<td>335</td>
+</tr>
+</tbody>
+</table>
+</div>
+<div data-id="bot" style="gap:5vmin;">
+<p class="sided-no-bg border-orange">
+<span class="u em orange">Null Hypothesis:</span> <br/>
+            $H_0$: Soda preference is not associated with age
+          </p>
+<p class="sided-no-bg border-success">
+<span class="u em success">Alternative Hypothesis:</span> <br/>
+            $H_a$: Soda preference is associated with age
+          </p>
+</div>
+<div data-id="low" style="grid-column:1/3;">
+<p class="smaller fragment down-2" data-fragment-index="1">
+            The $\chi^2$-test for independence also compares expected and observed counts. However, here there is no expected probabilities and the computation for the expected counts is based on the rows and columns totals:
+          </p>
+<div class="framed border-pop bg-pop-light black center-justify fragment padded" data-fragment-index="1" style="padding-top: 10px">
+            $\textrm{Expected Count}=\frac{\textrm{Row total}\times\textrm{Column total}}{\textrm{Sample size}}$
+          </div>
+</div>
+</div>
+</div>
+</div>
+<aside class="notes">
+<p>
+      Importantly, we are testing whether there might be a preference for any soda 
+      type, and not testing WHICH AGE nor WHICH SODA. Hence, omnibus test.
+    </p>
+</aside>
+</section>
+<!-- Soda Preference And Age 3 -->
+<section data-auto-animate="">
+<div class="grid-wrapper">
+<div class="header">
+<h2>Soda Preference And Age</h2>
+</div>
+<div class="content">
+<div class="grid-generic" style="grid-template-columns:2fr 3fr;grid-auto-rows:auto;gap:1vmin;">
+<div data-id="ltab">
+<table class="smaller center-justify full-grid-table">
+<tbody>
+<tr>
+<td class="bg-info-light border-right" rowspan="2">Soda</td>
+<td class="bg-danger-light border-nobottom border-right" colspan="3">Age group</td>
+<td rowspan="2">Total</td>
+</tr>
+<tr>
+<td class="bg-danger-light">15-25</td>
+<td class="bg-danger-light">26-40</td>
+<td class="bg-danger-light border-right">41-55</td>
+</tr>
+<tr>
+<td class="bg-info-light border-nobottom border-right">
+                Coke</td>
+<td class="border-nobottom">54</td>
+<td class="border-nobottom">45</td>
+<td class="border-nobottom border-right">69</td>
+<td class="border-nobottom">168</td>
+</tr>
+<tr>
+<td class="bg-info-light border-nobottom border-right">Pepsi</td>
+<td class="border-nobottom">19</td>
+<td class="border-nobottom">41</td>
+<td class="border-nobottom border-right">38</td>
+<td class="border-nobottom">98</td>
+</tr>
+<tr class="border-bottom">
+<td class="bg-info-light border-nobottom border-right">Sprite</td>
+<td class="border-nobottom">19</td>
+<td class="border-nobottom">22</td>
+<td class="border-nobottom border-right">28</td>
+<td class="border-nobottom">69</td>
+</tr>
+<tr>
+<td class="border-right">Total</td>
+<td>92</td>
+<td>108</td>
+<td class="border-right">135</td>
+<td>335</td>
+</tr>
+</tbody>
+</table>
+</div>
+<div class="center-justify" data-id="bot" style="gap:5vmin;">
+          $\textrm{Expected Count}=\frac{\textrm{Row total}\times\textrm{Column total}}{\textrm{Sample size}}$
+        </div>
+<div class="center-justify" data-id="low" style="grid-column:1/3;">
+<p class="u em">
+            Example for coke in the (15-25) age group:
+          </p>
+<p class="down-2">
+            $\mathrm{Expected}_\mathrm{coke}^\textrm{(15-25)}=\frac{168\times92}{335}=46.14$
+          </p>
+<p class="u em down-3 fragment" data-fragment-index="1">
+            Example for sprite in the (26-40) age group:
+          </p>
+<p class="down-2 fragment" data-fragment-index="1">
+            $\mathrm{Expected}_\mathrm{sprite}^\textrm{(26-40)}=\frac{69\times108}{335}=22.24$
+          </p>
+</div>
+</div>
+</div>
+</div>
+<aside class="notes">
+<p>
+      Importantly, we are testing whether there might be a preference for any soda 
+      type, and not testing WHICH AGE nor WHICH SODA. Hence, omnibus test.
+    </p>
+</aside>
+</section>
+<!-- Soda Preference And Age 4 -->
+<section data-auto-animate="">
+<div class="grid-wrapper">
+<div class="header">
+<h2>Soda Preference And Age</h2>
+</div>
+<div class="content">
+<div class="grid-generic" style="grid-template-columns:1fr 1fr;grid-auto-rows:auto;gap:1vmin;">
+<div data-id="ltab">
+<table class="smaller center-justify full-grid-table">
+<tbody>
+<tr>
+<td class="bg-info-light border-right" rowspan="2">Soda</td>
+<td class="bg-danger-light border-nobottom border-right" colspan="3">Age group</td>
+<td rowspan="2">Total</td>
+</tr>
+<tr>
+<td class="bg-danger-light">15-25</td>
+<td class="bg-danger-light">26-40</td>
+<td class="bg-danger-light border-right">41-55</td>
+</tr>
+<tr>
+<td class="bg-info-light border-nobottom border-right">
+                Coke</td>
+<td class="border-nobottom">54</td>
+<td class="border-nobottom">45</td>
+<td class="border-nobottom border-right">69</td>
+<td class="border-nobottom">168</td>
+</tr>
+<tr>
+<td class="bg-info-light border-nobottom border-right">Pepsi</td>
+<td class="border-nobottom">19</td>
+<td class="border-nobottom">41</td>
+<td class="border-nobottom border-right">38</td>
+<td class="border-nobottom">98</td>
+</tr>
+<tr class="border-bottom">
+<td class="bg-info-light border-nobottom border-right">Sprite</td>
+<td class="border-nobottom">19</td>
+<td class="border-nobottom">22</td>
+<td class="border-nobottom border-right">28</td>
+<td class="border-nobottom">69</td>
+</tr>
+<tr>
+<td class="border-right">Total</td>
+<td>92</td>
+<td>108</td>
+<td class="border-right">135</td>
+<td>335</td>
+</tr>
+</tbody>
+</table>
+</div>
+<div data-id="bot" style="gap:5vmin;">
+<table class="smaller center-justify full-grid-table">
+<tbody>
+<tr>
+<td class="bg-info-light border-right" rowspan="2">Soda</td>
+<td class="bg-danger-light border-nobottom border-right" colspan="3">Age group</td>
+<td rowspan="2">Total</td>
+</tr>
+<tr>
+<td class="bg-danger-light">15-25</td>
+<td class="bg-danger-light">26-40</td>
+<td class="bg-danger-light border-right">41-55</td>
+</tr>
+<tr>
+<td class="bg-info-light border-nobottom border-right">
+                Coke</td>
+<td class="border-nobottom">46.14</td>
+<td class="border-nobottom">54.16</td>
+<td class="border-nobottom border-right">67.7</td>
+<td class="border-nobottom">168</td>
+</tr>
+<tr>
+<td class="bg-info-light border-nobottom border-right">Pepsi</td>
+<td class="border-nobottom">26.91</td>
+<td class="border-nobottom">31.59</td>
+<td class="border-nobottom border-right">39.49</td>
+<td class="border-nobottom">98</td>
+</tr>
+<tr class="border-bottom">
+<td class="bg-info-light border-nobottom border-right">Sprite</td>
+<td class="border-nobottom">18.95</td>
+<td class="border-nobottom">22.24</td>
+<td class="border-nobottom border-right">27.81</td>
+<td class="border-nobottom">69</td>
+</tr>
+<tr>
+<td class="border-right">Total</td>
+<td>92</td>
+<td>108</td>
+<td class="border-right">135</td>
+<td>335</td>
+</tr>
+</tbody>
+</table>
+</div>
+<div class="left-justify" data-id="low" style="grid-column:1/3;">
+<p class="down-3">
+<span class="u em muted">Note:</span> The <span class="pop">expected counts maintain row and column totals</span>, but redistribute the counts as if there were no association.
+          </p>
+<p class="down-3">
+            Compute the $\chi^2$ <span class="strong">from all the cells</span> in the table
+          </p>
+<p>
+<i class="fa fa-arrow-circle-right"></i>
+            How do the observed results compare to the scenario of no-association?
+          </p>
+<p class="fragment">
+<i class="fa fa-arrow-circle-right orange"></i>
+            We can compute the $\chi^2$ statistics to characterize the difference.
+          </p>
+</div>
+</div>
+</div>
+</div>
+<aside class="notes">
+<p>
+      Importantly, we are testing whether there might be a preference for any soda 
+      type, and not testing WHICH AGE nor WHICH SODA. Hence, omnibus test.
+    </p>
+</aside>
+</section>
+<!-- Soda Preference And Age 5 -->
+<section data-auto-animate="">
+<div class="grid-wrapper">
+<div class="header">
+<h2>Soda Preference And Age</h2>
+</div>
+<div class="content">
+<div class="grid-generic" style="grid-template-columns:1fr 1fr;grid-auto-rows:auto;gap:1vmin;">
+<div data-id="ltab">
+<table class="smaller center-justify full-grid-table">
+<tbody>
+<tr>
+<td class="bg-info-light border-right" rowspan="2">Soda</td>
+<td class="bg-danger-light border-nobottom border-right" colspan="3">Age group</td>
+<td rowspan="2">Total</td>
+</tr>
+<tr>
+<td class="bg-danger-light">15-25</td>
+<td class="bg-danger-light">26-40</td>
+<td class="bg-danger-light border-right">41-55</td>
+</tr>
+<tr>
+<td class="bg-info-light border-nobottom border-right">
+                Coke</td>
+<td class="border-nobottom">54</td>
+<td class="border-nobottom">45</td>
+<td class="border-nobottom border-right">69</td>
+<td class="border-nobottom">168</td>
+</tr>
+<tr>
+<td class="bg-info-light border-nobottom border-right">Pepsi</td>
+<td class="border-nobottom">19</td>
+<td class="border-nobottom">41</td>
+<td class="border-nobottom border-right">38</td>
+<td class="border-nobottom">98</td>
+</tr>
+<tr class="border-bottom">
+<td class="bg-info-light border-nobottom border-right">Sprite</td>
+<td class="border-nobottom">19</td>
+<td class="border-nobottom">22</td>
+<td class="border-nobottom border-right">28</td>
+<td class="border-nobottom">69</td>
+</tr>
+<tr>
+<td class="border-right">Total</td>
+<td>92</td>
+<td>108</td>
+<td class="border-right">135</td>
+<td>335</td>
+</tr>
+</tbody>
+</table>
+</div>
+<div data-id="bot" style="gap:5vmin;">
+<table class="smaller center-justify full-grid-table">
+<tbody>
+<tr>
+<td class="bg-info-light border-right" rowspan="2">Soda</td>
+<td class="bg-danger-light border-nobottom border-right" colspan="3">Age group</td>
+<td rowspan="2">Total</td>
+</tr>
+<tr>
+<td class="bg-danger-light">15-25</td>
+<td class="bg-danger-light">26-40</td>
+<td class="bg-danger-light border-right">41-55</td>
+</tr>
+<tr>
+<td class="bg-info-light border-nobottom border-right">
+                Coke</td>
+<td class="border-nobottom">46.14</td>
+<td class="border-nobottom">54.16</td>
+<td class="border-nobottom border-right">67.7</td>
+<td class="border-nobottom">168</td>
+</tr>
+<tr>
+<td class="bg-info-light border-nobottom border-right">Pepsi</td>
+<td class="border-nobottom">26.91</td>
+<td class="border-nobottom">31.59</td>
+<td class="border-nobottom border-right">39.49</td>
+<td class="border-nobottom">98</td>
+</tr>
+<tr class="border-bottom">
+<td class="bg-info-light border-nobottom border-right">Sprite</td>
+<td class="border-nobottom">18.95</td>
+<td class="border-nobottom">22.24</td>
+<td class="border-nobottom border-right">27.81</td>
+<td class="border-nobottom">69</td>
+</tr>
+<tr>
+<td class="border-right">Total</td>
+<td>92</td>
+<td>108</td>
+<td class="border-right">135</td>
+<td>335</td>
+</tr>
+</tbody>
+</table>
+</div>
+<div class="left-justify" data-id="low" style="grid-column:1/3;">
+<p>
+            $\chi^2=\frac{(54-46.14)^2}{46.14}+\frac{(45-54.16)^2}{54.16}+\frac{(69-67.7)^2}{67.7}+...+\frac{(22-22.24)^2}{22.24}+\frac{(28-27.81)^2}{27.81}$
+          </p>
+<p class="danger">
+            $\chi^2=8.10$
+          </p>
+<p>
+            How likely is to get such a $\chi^2$?
+          </p>
+<p>
+<i class="fas fa-arrow-right"></i>
+            We need the $\chi^2$ sampling distribution
+          </p>
+</div>
+</div>
+</div>
+</div>
+<aside class="notes">
+<p>
+      Importantly, we are testing whether there might be a preference for any soda 
+      type, and not testing WHICH AGE nor WHICH SODA. Hence, omnibus test.
+    </p>
+</aside>
+</section>
+<!-- $\chi^2$ Test For Association -->
+<section>
+<div class="grid-wrapper">
+<div class="header">
+<h2>$\chi^2$ Test For Association</h2>
+</div>
+<div class="content">
+<div class="grid-generic" style="grid-template-columns:1fr;grid-auto-rows:auto;gap:3vmin;">
+<p>
+        Remember that the distribution of the $\chi^2$ statistic depends on the degrees of freedom in your data.
+      </p>
+<p>
+        For a 2-way contingency table, the degrees of freedom are calculated as:
+      </p>
+<p class="framed border-orange padded">
+        $df=(\textrm{Number of rows} - 1)\times(\textrm{Number of columns} - 1)$
+      </p>
+<div class="grid-generic" style="grid-template-columns:1fr 1fr;grid-auto-rows:auto;gap:1vmin;">
+<p>
+<i class="fa fa-arrow-circle-right orange"></i>
+          For the soda study: <br/>
+          $df = (3-1)\times(3-1) = 4$
+        </p>
+<div>
+<table class="smaller center-justify full-grid-table">
+<tbody>
+<tr>
+<td class="bg-info-light border-right" rowspan="2">Soda</td>
+<td class="bg-danger-light border-nobottom border-right" colspan="3">Age group</td>
+<td rowspan="2">Total</td>
+</tr>
+<tr>
+<td class="bg-danger-light">15-25</td>
+<td class="bg-danger-light">26-40</td>
+<td class="bg-danger-light border-right">41-55</td>
+</tr>
+<tr>
+<td class="bg-info-light border-nobottom border-right">
+                Coke</td>
+<td class="border-nobottom">46.14</td>
+<td class="border-nobottom">54.16</td>
+<td class="border-nobottom border-right">67.7</td>
+<td class="border-nobottom">168</td>
+</tr>
+<tr>
+<td class="bg-info-light border-nobottom border-right">Pepsi</td>
+<td class="border-nobottom">26.91</td>
+<td class="border-nobottom">31.59</td>
+<td class="border-nobottom border-right">39.49</td>
+<td class="border-nobottom">98</td>
+</tr>
+<tr class="border-bottom">
+<td class="bg-info-light border-nobottom border-right">Sprite</td>
+<td class="border-nobottom">18.95</td>
+<td class="border-nobottom">22.24</td>
+<td class="border-nobottom border-right">27.81</td>
+<td class="border-nobottom">69</td>
+</tr>
+<tr>
+<td class="border-right">Total</td>
+<td>92</td>
+<td>108</td>
+<td class="border-right">135</td>
+<td>335</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+</div>
+</div>
+</div>
+</section>
+<!-- Is Soda Preference Associated With Age? -->
+<section>
+<div class="grid-wrapper">
+<div class="header">
+<h2>Is Soda Preference Associated With Age?</h2>
+</div>
+<div class="content">
+<div class="grid-generic" style="grid-template-columns:1fr;grid-auto-rows:auto;gap:5vmin;">
+<div class="grid-generic box-width" style="grid-template-columns:1fr 1fr;grid-auto-rows:auto;gap:1vmin;">
+<div>
+<p class="smaller">Theoretical distribution</p>
+<svg viewbox="0 0 432 288" width="100%">
+<use xlink:href="lib/img/soda-age-theory-chi2.svg#axes_1"></use>
+<use xlink:href="lib/img/soda-age-theory-chi2.svg#axes_2"></use>
+</svg>
+</div>
+<div>
+<p class="smaller">Simulation</p>
+<svg viewbox="0 0 432 288" width="100%">
+<use xlink:href="lib/img/soda-age-simulation-chi2.svg#axes_1"></use>
+<use xlink:href="lib/img/soda-age-simulation-chi2.svg#axes_2"></use>
+<use xlink:href="lib/img/soda-age-simulation-chi2.svg#axes_3"></use>
+</svg>
+</div>
+</div>
+<div class="grid-generic" style="grid-template-columns:1fr;grid-auto-rows:auto;gap:1vmin;">
+<p>
+<i class="fas fa-arrow-circle-right danger"></i>
+          Since the p-value &gt; 0.05, we do not have strong evidence against the null hypothesis of no-association.
+        </p>
+<p>
+<i class="fas fa-arrow-circle-right danger"></i>
+          Therefore, we cannot conclude that soda preference is associated with age.
+        </p>
+</div>
+</div>
+</div>
+</div>
+</section>
+<!-- Follow Up? -->
+<section>
+<div class="grid-wrapper">
+<div class="header">
+<h2>Follow Up?</h2>
+</div>
+<div class="content">
+<div class="grid-generic box-width left-justify" style="grid-template-columns:1fr;grid-auto-rows:auto;gap:1vmin;">
+<p>
+        What if you find evidence of an association? How do we determine exactly where the association is? (<span class="strong">post-hoc test</span>)
+      </p>
+<p class="down-3">
+        Again, <span class="u-pink strong">no standard approach to follow</span>, several options 
+        are possible.
+      </p>
+<ul class="small fragment" data-fragment-index="1" style="list-style: none; padding-left: 0;">
+<li class="emoji-magnifying_glass">Pairwise comparison of proportions (e.g., Welch's t-interval)</li>
+<li class="emoji-scale">Relative risk (risk ratio) between groups</li>
+<li class="emoji-dice">Odds ratios (with confidence intervals)</li>
+<li class="emoji-abacus">Adjust p-values for multiple tests (e.g., Bonferroni, FDR, etc.)</li>
+<li class="emoji-chart-up">Examine large standardized residuals in contingency tables</li>
+<li class="emoji-grid">Subset analyses or compare/merge categories for more focused tests</li>
+</ul>
+</div>
+</div>
+</div>
+</section>
+<!-- Recap $\chi^2$ -->
+<section>
+<div class="grid-wrapper">
+<div class="header">
+<h2>Recap $\chi^2$</h2>
+</div>
+<div class="content">
+<div class="grid-generic" style="grid-template-columns:1fr;grid-auto-rows:auto;gap:3vh;">
+<div>
+<table class="small center-justify full-grid-table">
+<col width="50%"/>
+<col width="50%"/>
+<tbody>
+<tr>
+<td class="bg-info-light">$\chi^2$ for goodness of fit</td>
+<td class="bg-danger-light">$\chi^2$ test of independence</td>
+</tr>
+<tr>
+<td>Test hypothesis about shape of discrete distribution </td>
+<td>Test hypothesis about relationship of categorical variables</td>
+</tr>
+<tr class="border-bottom">
+<td>Are the frequencies I observe for my categorical variable consistent with my theory? </td>
+<td>Are the two categorical variables associated with one another in the population?</td>
+</tr>
+</tbody>
+</table>
+</div>
+<p class="small">
+<i class="fas fa-arrow-circle-right"></i>
+        Goodness-of-fit test and test of independence are in fact the <span class="strong">same approach</span> (how different are my data from the theoretical distribution?).
+      </p>
+<p class="small">
+<i class="fas fa-arrow-circle-right pop"></i>
+        $\chi^2$ is just another <span class="pop">statistic of interest</span>, and the null randomization distribution can be <span class="pop">easily simulated</span>.
+      </p>
+<p class="smaller">
+<i class="fas fa-arrow-circle-right warning-dark"></i>
+        The theoretical approach to determine the $\chi^2$ distribution requires the use of the <span class="warning-dark">correct number of degrees of freedom</span> of the contingency table you are studying. Remember that you would also need a <span class="strong">count&gt;10 for all the cells</span> as <span class="warning-dark">validity condition</span> of the theoretical approach.
+      </p>
+</div>
+</div>
+</div>
+<!-- </section> -->
+</section>
+<section>
+<!-- What If Counts Are Very Few? -->
+<!-- <section> -->
+<div class="grid-wrapper">
+<div class="header">
+<h2>What If Counts Are Very Few?</h2>
+</div>
+<div class="content">
+<div class="grid-generic" style="grid-template-columns: 1fr 1fr; grid-auto-rows: auto; gap: 1vmin">
+<div>
+<p class="big purple-underline center">
+            $\chi^2$ requires the following conditions:
+          </p>
+<ul>
+<li>
+              When any elements are zero, $\chi^2$ is not possible (think about
+              the process).
+            </li>
+<li>
+              When any value is $\phantom{}&lt; 10$, the Gaussian assumptions in
+              $\chi^2$ fails.
+            </li>
+<li>
+              $\chi^2$ is generally defined with
+              <span class="em">free marginals</span>.
+            </li>
+</ul>
+</div>
+<div class="fragment">
+<p class="big purple-underline center">
+            For example, let's look at this small table:
+          </p>
+<table border="1" class="latex-style-table-row-labels half-width">
+<thead>
+<tr style="text-align: right">
+<th></th>
+<th>Diabetes</th>
+<th>No Diabetes</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<th>Male</th>
+<td>5</td>
+<td>1</td>
+</tr>
+<tr>
+<th>Female</th>
+<td>1</td>
+<td>4</td>
+</tr>
+</tbody>
+</table>
+</div>
+<div class="no-hang fragment" style="grid-column: 1/3">
+<p>
+            If we demand that row and table totals (<em>marginals</em>) remain
+            constant, then there are a finite number of possible tables. In this
+            case, there are 6:
+          </p>
+<div class="smallest">
+            $${\displaystyle {\begin{pmatrix}6&amp;0\\0&amp;5\end{pmatrix}},\quad
+            {\begin{pmatrix}5&amp;1\\1&amp;4\end{pmatrix}},\quad
+            {\begin{pmatrix}4&amp;2\\2&amp;3\end{pmatrix}},\quad
+            {\begin{pmatrix}3&amp;3\\3&amp;2\end{pmatrix}},\quad
+            {\begin{pmatrix}2&amp;4\\4&amp;1\end{pmatrix}},\quad
+            {\begin{pmatrix}1&amp;5\\5&amp;0\end{pmatrix}}.} $$
+          </div>
+<p>
+            Thus, there are only 6 possible $\chi^2$ values:
+            $0.11,0.78,2.4,4.41,7.64, 11.00$.
+          </p>
+<p class="sided-no-bg border-danger fragment">
+            Which makes it hard to interpret the $\chi^2$ distribution!
+          </p>
+</div>
+</div>
+</div>
+</div>
+</section>
+<!-- Free Marginals in Chi-Squared Analysis -->
+<section>
+<div class="grid-wrapper">
+<div class="header">
+<h2>Free Marginals in Chi-Squared Analysis</h2>
+</div>
+<div class="content">
+<div class="grid-generic" style="grid-template-columns: 1fr; grid-auto-rows: auto; gap: 1vmin">
+<p class="left-justify sided-no-bg border-info">
+          In chi-squared analysis, <em>free marginals</em> means that row and column totals are observed from the data, not fixed in advance. This is typical in observational studies where categories are not controlled by the researcher.
+        </p>
+<p class="left-justify sided-no-bg border-warning fragment" data-fragment-index="1">
+          The chi-squared test checks for an association between row and column variables, based on how the observed frequencies might arise from their relationship.
+        </p>
+<p class="fragment" data-fragment-index="2">Expected frequencies are calculated as:</p>
+<p class="fragment" data-fragment-index="2">
+          $$E_{ij} = \frac{(Row\ Total_i \times Column\ Total_j)}{Grand\
+          Total}$$
+        </p>
+<p class="left-justify sided-no-bg border-danger fragment" data-fragment-index="3">
+          Each expected count \(E_{ij}\) reflects the independence assumption, using the row and column totals' proportions of the grand total.
+        </p>
+</div>
+</div>
+</div>
+<aside class="notes">
+    Emphasize the difference between free and fixed marginals. Highlight the
+    independence assumption and its implications for the validity of the
+    chi-squared test results in observational studies.
+  </aside>
+</section>
+<!-- Background of Fisher's Exact Test -->
+<section>
+<div class="grid-wrapper">
+<div class="header">
+<h2>Fisher's Exact Test</h2>
+</div>
+<div class="content">
+<div class="grid-generic" style="grid-template-columns: 1fr; grid-auto-rows: auto; gap: 1vmin">
+<p class="left-justify framed border-info">
+          Fisher's Exact Test was developed from an intriguing real-life
+          scenario involving Muriel Bristol, a scientist at the Rothamsted
+          Experiment Station. Bristol claimed she could discern whether milk or
+          tea was poured first into a cup.
+        </p>
+<p class="fragment left-justify sided-no-bg border-pop" data-fragment-index="1">
+          To test her assertion, Ronald Fisher devised a simple experiment:
+          eight cups of tea were prepared, four with milk poured first and four
+          with tea poured first. The marginals-four cups for each method-were
+          <span class="em fragment highlight-pop" data-fragment-index="2">fixed</span>.
+        </p>
+<p class="fragment left-justify sided-no-bg border-muted" data-fragment-index="3">
+          Bristol was then asked to taste each cup and identify the preparation
+          method for four of them. This setup created an ideal scenario for
+          using Fisher's Exact Test to determine if Bristol's claims were
+          statistically significant, given the fixed margins and small sample
+          size.
+        </p>
+</div>
+</div>
+</div>
+<aside class="notes">
+    Stress the importance of the context in which Fisher's Exact Test was
+    developed. Discuss its relevance to small sample sizes and fixed marginals.
+    Mention that this anecdote illustrates how statistical methods can be
+    applied to solve practical, everyday problems.
+  </aside>
+</section>
+<!-- Fisher's Exact Test -->
+<section>
+<div class="grid-wrapper">
+<div class="header">
+<h2>Fisher's Exact Test</h2>
+</div>
+<div class="content">
+<div class="grid-generic" style="grid-template-columns:1fr 1fr;grid-auto-rows:auto;gap:1vmin;">
+<div class="smaller" style="grid-column:1/3;">
+<p>
+<p>By fixing the marginals, Fisher could then determine the probability of getting the <span class="em">exact</span> table observed.</p>
+</p>
+</div>
+<div class="left-justify">
+<p class="fragment" data-fragment-index="1">He did this by combinatorics: </p>
+<div class="fragment smallest no-hang full-width" data-fragment-index="1">
+<table style="border-collapse: collapse; text-align: center; width: auto;">
+<thead>
+<tr>
+<th></th>
+<th>B1</th>
+<th>B2</th>
+<th><strong>Row Total</strong></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<th>A1</th>
+<td>$a$</td>
+<td>$b$</td>
+<td>$a + b$</td>
+</tr>
+<tr>
+<th>A2</th>
+<td>$c$</td>
+<td>$d$</td>
+<td>$c + d$</td>
+</tr>
+<tr>
+<th><strong>Column Total</strong></th>
+<td>$a + c$</td>
+<td>$b + d$</td>
+<td>$n$</td>
+</tr>
+</tbody>
+</table>
+</div>
+<p class="fragment smallest" data-fragment-index="2">
+          $${\displaystyle p_{\text{table}} = \frac{\dbinom{a + b}{a} \dbinom{c + d}{c}}{\dbinom{n}{a + c}} }$$
+        </p>
+<div class="fragment" data-fragment-index="3">
+<p>
+            This gets pretty messy when expanded to factorial form:
+          </p>
+<div class="smaller full-width">
+            $${\displaystyle \frac{ {(a+b)!(c+d)!(a+c)!(b+d)!} }{a!b!c!d!n!}}$$
+          </div>
+</div>
+</div>
+<div class="fragment" data-fragment-index="3">
+<p class="smallest">
+          $${\displaystyle {\begin{pmatrix}0&amp;1\\1&amp;1\\2&amp;2\\3&amp;6\\4&amp;24\\5&amp;120\\6&amp;720\\7&amp;5,040\\8&amp;40,320\\9&amp;362,880\\10&amp;3,628,800\\11&amp;39,916,800\\12&amp;479,001,600\\13&amp;6,227,020,800\\14&amp;87,178,291,200\end{pmatrix}}}$$
+        </p>
+</div>
+</div>
+</div>
+</div>
+<aside class="notes">
+<p>
+    But this gets crazy as the numbers get large, which can be seen even by just looking at the table of the first 15 factorials:
+  </p>
+<ul>
+<li>(a+b/a): Ways to choose a successes in the first row</li>
+<li>(c+d/c): Ways to choose c successes in the second row</li>
+<li>(n/a+c): Total ways to assign a+c to the first column</li>
+</ul>
+</aside>
+</section>
+<!-- Fisher's Exact Test: Tea Experiment -->
+<section>
+<div class="grid-wrapper">
+<div class="header">
+<h2>Fisher's Exact Test: Tea Experiment</h2>
+</div>
+<div class="content">
+<div class="grid-generic" style="grid-template-columns:1fr 1fr;grid-auto-rows:auto;gap:1vmin;">
+<div style="grid-column:1/3;">
+<p class="smaller">
+            Bristol was presented with 8 cups of tea, 4 with milk poured first and 4 with tea poured first, and asked to identify the preparation method for each cup.
+          </p>
+</div>
+<div>
+<div>
+<table border="1" class="latex-style-table-row-labels half-width">
+<thead>
+<tr style="text-align: right">
+<th></th>
+<th class="smaller">Milk 1st (Actual)</th>
+<th class="smaller">Tea 1st (Actual)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<th class="smaller">Milk 1st (Guessed)</th>
+<td>4</td>
+<td>0</td>
+</tr>
+<tr>
+<th class="smaller">Tea 1st (Guessed)</th>
+<td>0</td>
+<td>4</td>
+</tr>
+</tbody>
+</table>
+</div>
+<p class="smallest">${\displaystyle p=\frac{(4+0)!\,(0+4)!\,(4+0)!\,(0+4)!}{4!\,0!\,0!\,4!\,(4+0+0+4)!}}= 0.0142857$</p>
+</div>
+<div class="small">
+<p class="strong">And all the probabilities (sorted):</p>
+<p class="tiny no-hang">$\{ 0.0142857,\quad 0.0857143,\quad 0.2285714,\quad 0.2285714\}$</p>
+<p class="smaller">Since she correctly identified all 8 cups, she had a probability of $0.0142857$ of getting it right <span class="em">by chance</span>.</p>
+<p class="fragment">Is this <span class="em">proof</span> of her ability?</p>
+</div>
+</div>
+</div>
+</div>
+<aside class="notes">
+<p>A p-value of 0.014 is strong evidence against the null hypothesis that she was guessing, but Fisher emphasized this didn't prove her ability but demonstrated the framework for statistical inference.</p>
+<p>Again, no standard approach to the post-hoc, but it wasn't needed here.</p>
+</aside>
+</section>
+<!-- Fisher's Exact Test: Diabetes -->
+<section>
+<div class="grid-wrapper">
+<div class="header">
+<h2>Fisher's Exact Test: Diabetes</h2>
+</div>
+<div class="content">
+<div class="grid-generic" style="grid-template-columns:1fr 1fr;grid-auto-rows:auto;gap:1vmin;">
+<div style="grid-column:1/3;">
+<p class="small">
+          Looking back at the diabetes table, we can see that the probability of the observed table is $0.08$.
+        </p>
+</div>
+<div>
+<div>
+<table border="1" class="latex-style-table-row-labels half-width">
+<thead>
+<tr style="text-align: right">
+<th></th>
+<th>Diabetes</th>
+<th>No Diabetes</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<th>Male</th>
+<td>5</td>
+<td>1</td>
+</tr>
+<tr>
+<th>Female</th>
+<td>1</td>
+<td>4</td>
+</tr>
+</tbody>
+</table>
+</div>
+<p class="smallest">${\displaystyle p_{diabetes}=\frac{ (5+1)!\, (1+4)!\, (5+1)!\, (1+4)!\,  }{ 5!\,1!\,1!\,4!\,(5+1+1+4)! }}= 0.0649351$</p>
+</div>
+<div class="small">
+<p class="strong">And all the probabilities (sorted):</p>
+<p class="tiny no-hang">$\{ 0.0021645,\quad 0.012987,\quad 0.0649351,\quad 0.0162338,\quad 0.324675,\quad 0.4329\}$</p>
+<p class="smaller">So we sum all probabilities less than or equal to the observed: <br>
+          $p = \sum\{ 0.0021645,\quad 0.012987,\quad 0.0162338,\quad 0.0649351 \}=$ <span class="danger">0.096</span></br></p>
+<p class="fragment">With a p-value of 0.096, we fail to reject the null hypothesis at the conventional $\alpha=0.05$ level.</p>
+<p class="fragment">While there appears to be some association between sex and diabetes status in this sample, we don't have strong enough evidence to conclude this relationship exists in the population.</p>
+</div>
+</div>
+</div>
+</div>
+<aside class="notes">
+<p>Again, no standard approach to the post-hoc, but it wasn't needed here.</p>
+</aside>
+<!-- </section> -->
+</section>
+<section data-background-image="lib/img/bg_ps200_05.webp" data-background-size="cover" id="section-title-3">
+<div class="grid-wrapper">
+<div class="section-title-content" id="section-content-3">
+<div class="section-number">
+<span class="large-number">
+                  3
+                </span>
+</div>
+<div class="headlines">
+<h2 class="r-fit-text">
+                  Example Questions
+                </h2>
+<h3>
+                  $\chi^2$
+                </h3>
+</div>
+</div>
+</div>
+<style>
+  #section-content-3.section-title-content {
+    background-color: rgba(240, 240, 240, 0.6) !important;
+    border-radius: 2rem !important;
+    box-shadow: 0 0 2rem 2rem rgba(240, 240, 240, 0.6) !important;
+  }
+</style>
+<aside class="notes">
+<p>Section Notes</p>
+</aside>
+</section> <!-- End section title -->
+<!-- Example 1 -->
+<section>
+<div class="grid-wrapper">
+<div class="header">
+<h2>Hospital Remission Rates</h2>
+</div>
+<div class="content">
+<div class="grid-generic" style="grid-template-columns:2fr 1fr;grid-auto-rows:auto;gap:1vmin;">
+<div>
+<div class="sided-no-bg border-info smaller left-justify">
+<p><strong>Scenario:</strong> We examine patient outcomes across three hospitals. Each hospital reports the number of patients in three categories: <span class="em">Remission</span>, <span class="em">Recurrent</span>, and <span class="em">Perished</span>. We are interested in whether the distribution of patient outcomes differs depending on the hospital.</p>
+<p><strong>Variables:</strong>
+<ul>
+<li>Hospital <span class="muted">(categorical: Hospital A, Hospital B, Hospital C)</span></li>
+<li>Patient Outcome <span class="muted">(categorical: Remission, Recurrent, Perished)</span></li>
+</ul>
+</p>
+<p><strong>Question:</strong> Is there a significant association between the hospital and patient outcome? In other words, do the outcome distributions vary by hospital?</p>
+</div>
+</div>
+<div>
+<table class="latex-style-table-row-labels">
+<tr><th></th><th>Hospital A</th><th>Hospital B</th><th>Hospital C</th></tr>
+<tr><td>Remission</td><td>3100</td><td>1184</td><td>992</td></tr>
+<tr><td>Recurrent</td><td>1184</td><td>635</td><td>386</td></tr>
+<tr><td>Perished</td><td>765</td><td>286</td><td>189</td></tr>
+</table>
+<img alt="Hospital Remission Rates" src="lib/img/hospitals_pie_chart.png" style="width: 100%; height: auto;"/>
+</div>
+</div>
+</div>
+</div>
+</section>
+<!-- Hospital Remission Rates -->
+<section>
+<div class="grid-wrapper">
+<div class="header">
+<h2>Hospital Remission Rates</h2>
+</div>
+<div class="content">
+<div class="grid-generic" style="grid-template-columns:1fr 2fr;grid-auto-rows:auto;gap:2vmin;">
+<!-- Column 1: Hypotheses and test description -->
+<div class="sided-no-bg border-info small left-justify" height="100%">
+<p><strong>Hypotheses:</strong></p>
+<ul>
+<li><b>$H_0$:</b> Outcomes have the <u>same</u> distribution across hospitals.</li>
+<li><b>$H_A$:</b> Distribution <u>differs</u> for at least one hospital.</li>
+</ul>
+<p><strong>Test:</strong> <span class="strong">Chi-squared test of independence</span></p>
+<hr/>
+<p>
+<strong>Expected counts formula:</strong>
+<br/>
+<span class="smaller">
+              $E_{ij} = \dfrac{(\text{row total})_i \times (\text{col total})_j}{\text{grand total}}$
+            </span>
+</p>
+</div>
+<!-- Column 2: Summary matrix and next step -->
+<div class="center-justify" height="100%">
+<div class="fragment" data-fragment-index="1" style="margin-bottom:1em;">
+<table class="latex-style-table-row-labels smaller">
+<thead>
+<tr>
+<th></th>
+<th>Hospital A</th>
+<th>Hospital B</th>
+<th>Hospital C</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<th>Remission</th>
+<td>$E_{1,1} = \displaystyle\frac{5276 \times 5049}{8721} = 3054.53$</td>
+<td>$E_{1,2} = \displaystyle\frac{5276 \times 2105}{8721} = 1273.48$</td>
+<td>$E_{1,3} = \displaystyle\frac{5276 \times 1567}{8721} = 948.00$</td>
+</tr>
+<tr>
+<th>Recurrent</th>
+<td>$E_{2,1} = \displaystyle\frac{2205 \times 5049}{8721} = 1276.58$</td>
+<td>$E_{2,2} = \displaystyle\frac{2205 \times 2105}{8721} = 532.22$</td>
+<td>$E_{2,3} = \displaystyle\frac{2205 \times 1567}{8721} = 396.20$</td>
+</tr>
+<tr>
+<th>Perished</th>
+<td>$E_{3,1} = \displaystyle\frac{1240 \times 5049}{8721} = 717.89$</td>
+<td>$E_{3,2} = \displaystyle\frac{1240 \times 2105}{8721} = 299.30$</td>
+<td>$E_{3,3} = \displaystyle\frac{1240 \times 1567}{8721} = 222.80$</td>
+</tr>
+</tbody>
+</table>
+</div>
+<div class="fragment" data-fragment-index="2">
+<p class="strong u-pink">Expected Counts Table:</p>
+<table class="latex-style-table-row-labels small">
+<thead>
+<tr>
+<th></th>
+<th>Hospital A</th>
+<th>Hospital B</th>
+<th>Hospital C</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<th>Remission</th>
+<td>3054.53</td>
+<td>1273.48</td>
+<td>948.00</td>
+</tr>
+<tr>
+<th>Recurrent</th>
+<td>1276.58</td>
+<td>532.22</td>
+<td>396.20</td>
+</tr>
+<tr>
+<th>Perished</th>
+<td>717.89</td>
+<td>299.30</td>
+<td>222.80</td>
+</tr>
+</tbody>
+</table>
+<p class="smaller muted left-justify" style="margin-top:1em;">
+<i class="emoji-abacus"></i>
+              Next step: compare observed to expected, compute chi-squared statistic.
+            </p>
+</div>
+</div>
+</div>
+</div>
+</div>
+</section>
+<!-- Chi-Squared Cell Contributions -->
+<section>
+<div class="grid-wrapper">
+<div class="header">
+<h2>Hospital Remission Rates</h2>
+</div>
+<div class="content">
+<div class="grid-generic" style="grid-template-columns: 1fr 1fr; grid-auto-rows: auto; gap: 2vmin;">
+<!-- Column 1 -->
+<div>
+<p class="strong u-pink fragment" data-fragment-index="1">Remission</p>
+<ul class="math-summary tiny left-justify fragment" data-fragment-index="1">
+<li>
+              $\displaystyle (\text{Hospital A}):\ \frac{(3100 - 3054.53)^2}{3054.53} = \frac{45.47^2}{3054.53} = 2067.86/3054.53 = 0.6770$
+            </li>
+<li>
+              $\displaystyle (\text{Hospital B}):\ \frac{(1184 - 1273.48)^2}{1273.48} = \frac{-89.48^2}{1273.48} = 8005.87/1273.48 = 6.2866$
+            </li>
+<li>
+              $\displaystyle (\text{Hospital C}):\ \frac{(992 - 948.00)^2}{948.00} = \frac{44.00^2}{948.00} = 1936.16/948.00 = 2.0424$
+            </li>
+</ul>
+<p class="strong u-pink fragment" data-fragment-index="2" style="margin-top:0.5em;">Recurrent</p>
+<ul class="math-summary tiny left-justify fragment" data-fragment-index="2">
+<li>
+              $\displaystyle (\text{Hospital A}):\ \frac{(1184 - 1276.58)^2}{1276.58} = \frac{-92.58^2}{1276.58} = 8570.86/1276.58 = 6.7139$
+            </li>
+<li>
+              $\displaystyle (\text{Hospital B}):\ \frac{(635 - 532.22)^2}{532.22} = \frac{102.78^2}{532.22} = 10562.92/532.22 = 19.8468$
+            </li>
+<li>
+              $\displaystyle (\text{Hospital C}):\ \frac{(386 - 396.20)^2}{396.20} = \frac{-10.20^2}{396.20} = 103.98/396.20 = 0.2624$
+            </li>
+</ul>
+</div>
+<!-- Column 2 -->
+<div>
+<p class="strong u-pink fragment" data-fragment-index="3">Perished</p>
+<ul class="math-summary tiny left-justify fragment" data-fragment-index="3">
+<li>
+              $\displaystyle (\text{Hospital A}):\ \frac{(765 - 717.89)^2}{717.89} = \frac{47.11^2}{717.89} = 2218.91/717.89 = 3.0909$
+            </li>
+<li>
+              $\displaystyle (\text{Hospital B}):\ \frac{(286 - 299.30)^2}{299.30} = \frac{-13.30^2}{299.30} = 176.90/299.30 = 0.5911$
+            </li>
+<li>
+              $\displaystyle (\text{Hospital C}):\ \frac{(189 - 222.80)^2}{222.80} = \frac{-33.80^2}{222.80} = 1142.76/222.80 = 5.1290$
+            </li>
+</ul>
+<p class="strong fragment" data-fragment-index="4" style="margin-top:1.2em;">
+            $\displaystyle \text{Sum: } \chi^2 = 44.6400$
+          </p>
+<ul class="tiny left-justify fragment" data-fragment-index="4" style="margin-bottom:0.2em;">
+<li>
+              $\displaystyle \text{p-value} = P(\chi^2 \geq 44.6400) = 0.00000$
+            </li>
+<li>
+              $\displaystyle \chi^2_{0.05,\ df=4} = 9.4877$
+            </li>
+<li>
+              $\displaystyle \chi^2 = 44.6400 &gt; 9.4877~(\alpha=0.05) \implies$ <span class="danger strong">Reject $H_0$ at 0.05</span>
+</li>
+</ul>
+</div>
+<!-- Interpretation row: spans both columns -->
+<div class="sided-no-bg border-pop fragment smaller" data-fragment-index="5" style="grid-column:1/3;margin-top:1em;">
+          Since our p-value is less than 0.05, this means the observed frequencies are very unlikely under the null hypothesis of independence. There is strong evidence of an association between remission outcome and hospital.
+        </div>
+</div>
+</div>
+</div>
+</section>
+<section>
+<div class="grid-wrapper">
+<div class="header">
+<h2>Shielding Gas &amp; Weld Defects</h2>
+</div>
+<div class="content">
+<div class="grid-generic" style="grid-template-columns: 1fr 1fr; grid-auto-rows: auto; gap:2vmin;">
+<!-- Left column: description and variables -->
+<div>
+<div class="sided-no-bg border-info smaller left-justify">
+<p><strong>Scenario:</strong> Does the type of shielding gas affect the occurrence of different weld defects?</p>
+<ul>
+<li><strong>Independent variable:</strong> <span class="em">Shielding Gas Type</span> <span class="muted">(Argon, Argon/CO₂)</span></li>
+<li><strong>Dependent variable:</strong> <span class="em">Defect Type</span> <span class="muted">(Porosity, Undercut, Other)</span></li>
+</ul>
+<p style="margin-bottom:0.7em;">
+<strong>Question:</strong> Is there a significant relationship between the shielding gas used and the primary defect type observed?
+            </p>
+<p class="smaller muted">
+              This is a <span class="u-pop strong">Chi-Squared Test of Independence</span> scenario.
+            </p>
+</div>
+</div>
+<!-- Right column: data table -->
+<div>
+<table class="latex-style-table-row-labels">
+<tr><th></th><th>Argon</th><th>Argon/CO₂ Mix</th></tr>
+<tr><td>Porosity</td><td>108</td><td>50</td></tr>
+<tr><td>Undercut</td><td>45</td><td>71</td></tr>
+<tr><td>Other</td><td>27</td><td>39</td></tr>
+</table>
+</div>
+</div>
+</div>
+</div>
+</section>
+<section>
+<div class="grid-wrapper">
+<div class="header">
+<h2>Operator/Machine vs. Weld Quality</h2>
+</div>
+<div class="content">
+<div class="grid-generic" style="grid-template-columns: 1fr 1fr; grid-auto-rows: auto; gap:2vmin;">
+<!-- Left column: scenario and variables -->
+<div>
+<div class="sided-no-bg border-info smaller left-justify">
+<p><strong>Scenario:</strong> Comparing two welding operators (Operator A and Operator B), or different welding machines, to see if they have different rates of weld failures (e.g., cracked welds vs. acceptable welds).</p>
+<ul>
+<li><strong>Independent variable:</strong> <span class="em">Operator or Machine</span></li>
+<li><strong>Dependent variable:</strong> <span class="em">Weld Quality</span> <span class="muted">(Acceptable, Defective)</span></li>
+</ul>
+<p class="smaller">
+<strong>Question:</strong> Does one operator or machine consistently produce more defective welds than the other?
+            </p>
+</div>
+</div>
+<!-- Right column: data table -->
+<div>
+<table class="latex-style-table-row-labels">
+<tr><th></th><th>Acceptable</th><th>Defective</th></tr>
+<tr><td>Operator A</td><td>134</td><td>16</td></tr>
+<tr><td>Operator B</td><td>115</td><td>35</td></tr>
+</table>
+</div>
+</div>
+</div>
+</div>
+</section>
+<section>
+<div class="grid-wrapper">
+<div class="header">
+<h2>Defect Rates</h2>
+</div>
+<div class="content">
+<div class="grid-generic" style="grid-template-columns:2fr 1fr;grid-auto-rows:auto;gap:2vmin;">
+<!-- Left Column: Scenario, variables, question -->
+<div>
+<div class="sided-no-bg border-info small left-justify">
+<p><strong>Scenario:</strong> A quality engineer compares the actual distribution of weld defects in a batch to an established standard.<br/>
+<ul>
+<li><span class="em">Observed</span>: 10% porosity, 5% slag inclusions, 2% cracks</li>
+<li><span class="em">Standard</span>: 
+                  Porosity: $\frac{7}{8}$, 
+                  Slag: $\frac{3}{28}$, 
+                  Cracks: $\frac{1}{56}$
+                </li>
+</ul>
+</p>
+<p><strong>Variables:</strong>
+<ul>
+<li>Observed defect frequencies (in this batch)</li>
+<li>Expected defect frequencies (based on standards)</li>
+</ul>
+</p>
+<p><strong>Question:</strong>
+              Does the current batch's defect profile significantly differ from the acceptable standard profile?
+            </p>
+</div>
+</div>
+<!-- Right Column: Observed frequency table -->
+<div>
+<p class="strong u-pink">Observed Defect Counts</p>
+<table class="latex-style-table-row-labels">
+<tr><th></th><th>Observed</th></tr>
+<tr><td>Porosity</td><td>95</td></tr>
+<tr><td>Slag</td><td>53</td></tr>
+<tr><td>Cracks</td><td>24</td></tr>
+</table>
+</div>
+</div>
+</div>
+</div>
+<!-- </section> -->
+</section>
+</div>
+<footer class="main-footer">
+<span>
+          Lecture 22
+        </span>
+<span style="text-align:center;">
+</span>
+<span style="text-align:right;">
+<a href="https:\\khrisgriffis.com" rel="noopener noreferrer" target="_blank">Khris Griffis ©2026</a>
+</span>
+</footer>
+</div>
+<script src="./src/reveal.js">
+</script>
+<script src="./src/plugin/notes.js">
+</script>
+<script src="./src/plugin/highlight.js">
+</script>
+<script src="./src/plugin/math.js">
+</script>
+<script src="./src/plugin/reveal-splash/reveal-splash.js">
+</script>
+<script src="./src/plugin/vizzy-reveal/vizzy.js">
+</script>
+<script>
+      Reveal.initialize({
+              autoSlide: 0,
+              center: true,
+              controls: true,
+              controlsBackArrows: "faded",
+              controlsLayout: "bottom-right",
+              display: "block",
+              fragments: true,
+              fragmentInURL: true,
+              hash: true,
+              hideCursorTime: 5000,
+              keyboard: true,
+              mobileViewDistance: 3,
+              mouseWheel: false,
+              navigationMode: "linear",
+              overview: true,
+              pdfMaxPagesPerSlide: 1,
+              pdfSeparateFragments: false,
+              preloadIframes: null,
+              progress: false,
+              showNotes: false,
+              showSlideNumber: "print",
+              sortFragmentsOnSync: true,
+              touch: true,
+              transition: "fade",
+              transitionSpeed: "default",
+              viewDistance: 3,
+              backgroundTransition: "fade",
+              controlsTutorial: false,
+              embedded: false,
+              help: true,
+              hideInactiveCursor: true,
+              history: false,
+              loop: false,
+              previewLinks: false,
+              rtl: false,
+              shuffle: false,
+              slideNumber: false,
+              width: 1920,
+              height: 1080,
+              margin: 0.081,
+              minScale: 0.08,
+              maxScale: 1.67,
+              mathjax4: {
+                mathjax: "./src/plugin/mathjax/tex-chtml.js",
+                loader: {
+                  load: [
+                    "[tex]/html",
+                  ],
+                },
+                tex: {
+                  packages: {
+                    '[+]': [
+                      "html",
+                    ],
+                  },
+                  inlineMath: [
+                    ["$", "$"],
+                    ["\\(", "\\)"],
+                  ],
+                  displayMath: [
+                    ["$$", "$$"],
+                    ["\\[", "\\]"],
+                  ],
+                  processEscapes: true,
+                  processEnvironments: true,
+                  processRefs: true,
+                },
+                options: {
+                  skipHtmlTags: [
+                    "script",
+                    "noscript",
+                    "style",
+                    "textarea",
+                    "pre",
+                  ],
+                  enableMenu: true,
+                  menuOptions: {
+                    settings: {
+                      enrich: false,
+                      speech: false,
+                      braille: false,
+                      inTabOrder: false,
+                      assistiveMml: false,
+                      showTex: true,
+                      semantics: true,
+                    },
+                    annotationTypes: {
+                      TeX: [
+                        "TeX",
+                        "LaTeX",
+                        "application/x-tex",
+                      ],
+                    },
+                  },
+                },
+                chtml: {
+                  scale: 0.8,
+                  minScale: 0.4,
+                },
+                Safe: {
+                  sizeMin: 0.4,
+                  sizeMax: 1.25,
+                },
+                output: {
+                  linebreaks: {
+                    inline: true,
+                    width: "100%",
+                    lineleading: 0.2,
+                    LinebreakVisitor: null,
+                  },
+                },
+              },
+              notes: {
+
+              },
+              highlight: {
+
+              },
+              vizzy: {
+                autoRunTransitions: true,
+                autoTransitionDelay: 100,
+                devMode: false,
+                onSlideChangedDelay: 0,
+              },
+              splash: {
+                splashImage: "lib/img/ME3040_splash.png",
+                text: "Welcome to ME3040!",
+                minimumDisplay: 2,
+              },
+            plugins: [RevealNotes, RevealHighlight, RevealMath.MathJax4, Splash, Vizzy],
+
+            });
+    </script>
+</body>
+</html>

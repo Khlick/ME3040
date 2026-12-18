@@ -1,0 +1,1178 @@
+<!DOCTYPE html>
+
+<html lang="en-US">
+<head>
+<meta charset="utf-8"/>
+<meta content="notranslate" name="google"/>
+<meta content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" name="viewport"/>
+<title>
+      Lecture 23 - Statistical Power Rationale
+    </title>
+<link href="./src/css/reset.css" rel="stylesheet"/>
+<link href="./src/css/reveal.css" rel="stylesheet"/>
+<link href="./src/css/revealpack.css" rel="stylesheet"/>
+<link href="./src/theme/drG.css" id="theme" rel="stylesheet"/>
+<!-- highlight.js theme -->
+<link href="./src/theme/magula.css" id="highlight-theme" rel="stylesheet"/>
+<!-- Custom CSS -->
+<!-- Custom Scripts -->
+<!-- Print PDF and Show logic -->
+<script>
+      const params = window.location.search.replace('?', '').split('+');
+            const hasPrintPDF = params.includes('print-pdf');
+            const hasShow = params.includes('show');
+
+            const link = document.createElement('link');
+            link.rel = 'stylesheet';
+            link.type = 'text/css';
+            link.href = hasPrintPDF ? './src/css/print/pdf.css' : './src/css/print/paper.css';
+            document.head.appendChild(link);
+
+            if (hasPrintPDF && hasShow) {
+                const style = document.createElement('style');
+                style.innerHTML = `
+                    html.print-pdf .reveal .slides .pdf-page section .print-invisible,
+                    html.reveal-print .reveal .slides .pdf-page section .print-invisible {
+                        visibility: visible !important;
+                        display: block !important;
+                    }
+                `;
+                document.head.appendChild(style);
+            }
+    </script>
+<!-- Deck CSS Injections -->
+<!-- Deck Script Injections -->
+<!-- Deck Raw Injections -->
+</head>
+<body>
+<div class="reveal">
+<div class="slides">
+<section data-background-image="lib/img/uncertainty-bg.png" data-background-size="cover" id="deck-title-slide">
+<div class="title-slide background">
+<div class="headline">
+<h2 class="r-fit-text">
+                Lecture 23 - Statistical
+              </h2>
+<h3>
+                Power Rationale
+              </h3>
+</div>
+<div class="sub-header">
+<p class="by">
+                Khris Griffis, Ph.D.
+              </p>
+</div>
+<div class="byline">
+<p class="byinfo">
+                CSULA: ME3040
+              </p>
+</div>
+</div>
+</section>
+<section>
+<div class="grid-wrapper">
+<div class="header">
+<h2>Today's Objectives</h2>
+</div>
+<div class="content">
+<div class="grid-generic full-width left-justify big" style="grid-template-columns: 1fr; grid-auto-rows: auto; row-gap: 5vmin">
+<div class="border-bottom fragment" data-fragment-index="1">
+<p><i class="target"></i> Distinguish when to use formal hypothesis testing versus confidence intervals for inference and estimation</p>
+</div>
+<div class="border-bottom fragment" data-fragment-index="2">
+<p><i class="target"></i> Explain what p-values and alpha thresholds do (and do not) tell us about evidence against the null hypothesis</p>
+</div>
+<div class="border-bottom fragment" data-fragment-index="3">
+<p><i class="target"></i> Describe how misuse of statistical significance contributes to irreproducible and potentially false research findings</p>
+</div>
+<div class="border-bottom fragment" data-fragment-index="4">
+<p><i class="target"></i> Identify publication bias, the file-drawer problem, and multiple testing as mechanisms that can produce misleading results</p>
+</div>
+<div class="border-bottom fragment" data-fragment-index="5">
+<p><i class="target"></i> Propose better reporting and interpretation practices using effect sizes, confidence intervals, and context-aware scientific judgment</p>
+</div>
+</div>
+</div>
+</div>
+<aside class="notes">
+<p>Today we will be discussing statistical power, which is a crucial concept in experimental design and data analysis. We will cover the following topics:</p>
+<ul>
+<li>Distinguishing when to use formal hypothesis testing versus confidence intervals for inference and estimation</li>
+<li>Explaining what p-values and alpha thresholds do (and do not) tell us about evidence against the null hypothesis</li>
+<li>Describing how misuse of statistical significance contributes to irreproducible and potentially false research findings</li>
+<li>Identifying publication bias, the file-drawer problem, and multiple testing as mechanisms that can produce misleading results</li>
+<li>Proposing better reporting and interpretation practices using effect sizes, confidence intervals, and context-aware scientific judgment</li>
+</ul>
+</aside>
+<!-- </section> -->
+</section>
+<section data-background-image="lib/img/power_2.png" id="section-title-1">
+<div class="grid-wrapper">
+<div class="section-title-content" id="section-content-1">
+<div class="section-number">
+<span class="large-number">
+                  1
+                </span>
+</div>
+<div class="headlines">
+<h2 class="r-fit-text">
+                  Understanding Error
+                </h2>
+<h3>
+                  Power And Uncertainty
+                </h3>
+</div>
+</div>
+</div>
+<style>
+  #section-content-1.section-title-content {
+    background-color: rgba(240,240,240,0.6) !important;
+    border-radius: 2rem !important;
+    box-shadow: 0 0 2rem 2rem rgba(240,240,240,0.6) !important;
+  }
+</style>
+</section>
+<!-- Introduction to Power -->
+<section>
+<div class="grid-wrapper">
+<div class="header">
+<h2>Types Of Inference</h2>
+</div>
+<div class="content">
+<div class="grid-generic" style="grid-template-columns:1fr 1fr;grid-auto-rows:auto;gap:5vmin;">
+<div class="full-width"> <!-- LEFT -->
+<div class="full-width framed border-danger bg-danger-light">
+<h4 class="danger-dark">
+              Hypothesis testing ($\alpha$ level)
+            </h4>
+</div>
+<div class="full-width left-justify big">
+<p>
+<i class="fas fa-arrow-circle-right danger"></i>
+              Hypothesis tests and p-values are most useful when you want to <span class="danger">test hypotheses about population parameters</span>.
+            </p>
+<p>
+<i class="fas fa-arrow-circle-right danger"></i>
+              p-values quantify the <span class="danger">strength of evidence against the null hypothesis</span>.
+            </p>
+</div>
+</div>
+<div class="full-width"> <!-- RIGHT -->
+<div class="framed border-info bg-info-light">
+<h4 class="info-dark">
+              $1-\alpha$ confidence intervals
+            </h4>
+</div>
+<div class="full-width left-justify big">
+<p>
+<i class="fas fa-arrow-circle-right info"></i>
+              Confidence intervals are most useful when you want to <span class="info">estimate population parameters</span>.
+            </p>
+<p>
+<i class="fas fa-arrow-circle-right info"></i>
+              Confidence intervals give you a <span class="info">range of plausible values</span> for your parameter.
+            </p>
+</div>
+</div>
+<div class="full-width" style="grid-column:1/3;">
+<p class="em">
+            Note: Usually <span class="danger">$\alpha$=0.05</span>.
+          </p>
+</div>
+</div>
+</div>
+</div>
+<aside class="notes">
+<p>
+      Sir Ronald Fisher introduced the concept of the 0.05 level as a cut-off point for statistical significance, but he did not intend for it to become as definitive and universally applied as it has become in contemporary research. Fisher suggested that a p-value of 0.05 was a convenient threshold to consider a result sufficiently rare under the null hypothesis, thereby justifying its rejection.
+    </p>
+</aside>
+</section>
+<!-- The History of the Alpha Level in Hypothesis Testing -->
+<section>
+<div class="grid-wrapper">
+<div class="header">
+<h2 class="danger">Statistical Significance</h2>
+</div>
+<div class="content">
+<div class="grid-generic" style="grid-template-columns:1fr 1fr;grid-auto-rows:auto;gap:1vmin;">
+<div>
+<p class="left-justify small fragment" data-fragment-index="1">
+            The <span class="danger">alpha level</span> of 0.05, a <span class="em">standard threshold</span> for statistical significance, was popularized by Ronald A. Fisher in the 1920s. Originally suggested as a <span class="info">convenient cut-off</span> for rejecting the null hypothesis, it implied a result would only occur <span class="pop">by chance</span> about 1 in 20 times <span class="u-muted">under the null hypothesis</span>.
+          </p>
+<p class="left-justify small fragment" data-fragment-index="2">
+<span class="u-muted">Despite its arbitrary nature</span>, the 0.05 level became widely adopted due to its balance between <span class="danger">Type I</span> and <span class="danger">Type II</span> errors. Over time, <span class="em">it has become the conventional standard</span> across various scientific disciplines.
+          </p>
+</div>
+<div class="fragment" data-fragment-index="3" style="height:100%;">
+<p class="left-justify small">
+            Recent debates challenge this standard, suggesting adjustments or alternative approaches like <span class="success">confidence intervals</span>, <span class="success">effects sizes</span>, or <span class="success">Bayesian</span> statistics to better reflect the complexity of scientific evidence.
+          </p>
+<div class="note-script fragment box-width" data-fragment-index="4">
+<p>
+              It is convenient to take this point as a limit in judging whether a deviation is to be considered significant or not.
+            </p>
+<p class="right-justify">-Ronald Fisher</p>
+</div>
+</div>
+</div>
+</div>
+</div>
+<aside class="notes">
+<p>
+      In fact, the whole notion of "statistical significance" is a bit dangerous. Why do we need to reduce the hard work we do down to a binary decision?
+    </p>
+<p>If you say "or else you can't publish", this simply isn't true.</p>
+</aside>
+</section>
+<!-- Pitfalls -->
+<section>
+<div class="grid-wrapper">
+<div class="header">
+<h2>Formal Hypothesis Testing</h2>
+</div>
+<div class="content">
+<div class="grid-generic" style="grid-template-columns:1fr;grid-auto-rows:auto;gap:5vmin;">
+<p class="sided border-danger">
+          Hypothesis testing is very powerful, as it helps shed light on <span class="danger">whether an observed effect could be real</span> or just due to random chance.
+        </p>
+<p class="sided border-pop fragment" data-fragment-index="1">
+          However, statistical significance <span class="u-pop">is not foolproof</span>, and <span class="pop">it is possible to make the wrong decision</span>, rejecting a true null hypothesis or not rejecting a false null hypothesis.
+        </p>
+<p class="question fragment" data-fragment-index="2">
+          What common pitfalls are associated with formal hypothesis testing
+        </p>
+<p class="question fragment" data-fragment-index="3">
+           What factors influence the chances of these errors occurring
+        </p>
+</div>
+</div>
+</div>
+<aside class="notes">
+<p>Recently, there has been a lot of discussion about the use of p-values in scientific research.</p>
+<p>Many people are calling for the use of p-values to be abandoned.</p>
+<p>We'll discuss this more in the next section.</p>
+</aside>
+<!-- </section> -->
+</section>
+<section data-background-image="lib/img/statistical_significance_cave.png" id="section-title-2">
+<div class="grid-wrapper">
+<div class="section-title-content" id="section-content-2">
+<div class="section-number">
+<span class="large-number">
+                  2
+                </span>
+</div>
+<div class="headlines">
+<h2 class="r-fit-text">
+                  Retire Statistical Significance
+                </h2>
+<h3>
+                  The P-Value Is Not A Good Measure Of Evidence
+                </h3>
+</div>
+</div>
+</div>
+<style>
+  #section-content-2.section-title-content {
+    background-color: rgba(255, 255, 255, 0.8) !important;
+    border-radius: 2rem !important;
+    box-shadow: 0 0 2rem 2rem rgba(255, 255, 255, 0.9) !important;
+  }
+</style>
+<aside class="notes">
+<p>Section Notes</p>
+</aside>
+</section> <!-- End section title -->
+<!-- Retire Statistical Significance -->
+<section data-auto-animate="">
+<div class="grid-wrapper">
+<div class="header">
+<img alt="Retire Statistical Significance" src="lib/img/nature_retire_statsig.png" style="max-height:25vh;"/>
+</div>
+<div class="content">
+<div class="grid-generic" style="grid-template-columns:1fr;grid-auto-rows:auto;gap:1vmin;">
+<p class="fragment quoted danger bg-muted-alpha-02 border-danger" data-fragment-index="1">We... call for the entire concept of statistical significance to be abandoned.</p>
+<p class="fragment em" data-fragment-index="2">The authors (+800) argue rigid application of significance <span class="em">thresholds</span> leads to misinterpretation of data, with <span class="warning">non-significant</span> results being incorrectly equated to 'no effect', and significant results potentially overstated.</p>
+<p class="fragment note-script left-justify" data-fragment-index="3">Decisions are seldom necessary in scientific reporting. However, when they are required (as in clinical practice), they should be made based on the costs, benefits, and likelihoods of all possible outcomes, not via arbitrary cutoffs applied to statistical summaries such as p-values which capture little of this picture.</p>
+</div>
+</div>
+</div>
+</section>
+<section data-auto-animate="" data-background-image="lib/img/statistical_significance_cave.png" data-background-size="contain">
+<div class="grid-wrapper">
+<div class="header">
+<img alt="Retire Statistical Significance" src="lib/img/nature_retire_statsig.png" style="max-height:15vh;"/>
+</div>
+<div class="content">
+<div style="height: 70vh;">
+</div>
+</div>
+<div class="foot-left">
+<p class="left-justify big"><a class="pop" href="https://www.nature.com/articles/d41586-019-00857-9" target="_blank">Source</a></p>
+</div>
+</div>
+<aside class="notes">
+<p>They mean setting a threshold is arbitrary, the social ramifications should be considered, and 'non-significant' results are not always 'no effect'.</p>
+<p>They also mean that the p-value is not a good measure of evidence.</p>
+<p>There are many calls to retire the p-value altogether.</p>
+</aside>
+</section>
+<section>
+<div class="grid-wrapper">
+<div class="header">
+<h2>Why retire statistical significance?</h2>
+</div>
+<div class="content">
+<div class="grid-generic" style="grid-template-columns:1fr;grid-auto-rows:auto;gap:1vmin;">
+<p class="big in">Is there a problem in scientific reporting?</p>
+<div style="height:60vh;align-self:center;align-items:center;">
+<p class="danger fragment" data-fragment-index="1" style="font-size:400%;">Yes!</p>
+</div>
+</div>
+</div>
+</div>
+</section>
+<!-- Irreproducible research -->
+<section>
+<div class="grid-wrapper">
+<div class="header">
+<img alt="Irreproducible research" src="lib/img/bostonglobe_reproducibility_problem.png" style="max-height:25vh;"/>
+</div>
+<div class="content">
+<div class="grid-generic" style="grid-template-columns:1fr 2fr;grid-auto-rows:auto;gap:1vmin;">
+<div style="align-self:center;align-items:center;">
+<img alt="View p-values" src="lib/img/view_pvalues.png" style="width:100%;"/>
+</div>
+<div class="left-justify small">
+<p class="danger">Attempts to quantify how much research is wrong have been sobering.</p>
+<ul class="small">
+<li>
+            Scientists at Bayer HealthCare reported that when they tried to reproduce 67 published discoveries in oncology, women's health, and cardiovascular disease, <span class="u-danger">only a quarter of the time</span> were their in-house results completely consistent with what had been reported. 
+          </li>
+<li>
+            A scientist at Amgen disclosed that, despite concerted effort, the company had successfully repeated <span class="u-danger">only six of 53</span> major cancer findings. 
+          </li>
+<li>
+            Last year, neuroscience researchers tried to repeat five studies that showed 17 links between certain brain structures and behaviors - for example, a finding that people with more gray matter in particular brain regions also have more Facebook friends. The researchers could <span class="u-danger">not replicate any of the connections</span> and found evidence for what scientists call the <span class="s-quote">null hypothesis</span> - the idea that there was no relationship.
+          </li>
+</ul>
+</div>
+</div>
+</div>
+</div>
+</section>
+<!-- Reproducibility Crisis -->
+<section>
+<div class="grid-wrapper">
+<div class="header">
+<h2>The Reproducibility Crisis</h2>
+</div>
+<div class="content">
+<div class="grid-generic" style="grid-template-columns:1fr;grid-auto-rows:auto;gap:2vmin;">
+<div class="grid-generic" style="grid-template-columns:1fr 2fr;grid-auto-rows:auto;gap:1vmin;">
+<div style="height:100%;">
+<img class="framed" src="lib/img/plos-one-replication-biomedical.png" width="100%"/>
+</div>
+<div style="height:100%;">
+<p class="quoted small">
+              Newspapers never covered initial studies reporting null findings 
+              and rarely reported subsequent null observations. Only 48.7% of the 
+              156 studies reported by newspapers were confirmed by the corresponding 
+              meta-analyses.
+            </p>
+</div>
+</div>
+<div class="grid-generic" style="grid-template-columns:3fr 6fr;grid-auto-rows:auto;gap:2vmin;">
+<div style="height:100%;">
+<img class="fragment framed" data-fragment-index="1" src="lib/img/nature-pvalue-statistical-errors.png" width="100%"/>
+</div>
+<div class="grid-generic" style="grid-template-columns:1fr;grid-auto-rows:auto;gap:2vmin;height:100%;">
+<p class="quoted fragment smaller" data-fragment-index="1">
+              The p-value was never meant to be used the way
+              it's used today
+            </p>
+<div style="justify-content: center;height:100%;align-content:center;">
+<img class="fragment framed down-6" data-fragment-index="2" src="lib/img/plos-medicine-why-research-false.png" width="100%"/>
+</div>
+<p class="quoted fragment smaller" data-fragment-index="2">
+              It can be proven that most claimed research findings are false.
+            </p>
+</div>
+</div>
+</div>
+</div>
+</div>
+</section>
+<!-- Food Cancer -->
+<section>
+<div class="grid-wrapper">
+<div class="header">
+<h3>Worse Than Irreproducible</h3>
+<p class="small em">Everything We Eat Causes AND Prevents Cancer!</p>
+</div>
+<div class="content">
+<div class="grid-generic box-width" style="grid-template-columns:6.5fr 4fr;grid-auto-rows:auto;gap:1vmin;">
+<div>
+<svg viewbox="0 0 432 360" width="100%">
+<use xlink:href="lib/img/food-cancer-relative-risk.svg#axes_1"></use>
+</svg>
+</div>
+<div>
+<p class="sided">
+            Each <i class="fas fa-circle info smaller"></i> is one medical study
+          </p>
+<p class="smallest">
+            Schoenfeld J. and Ioannidis JPA (2013). '<span class="em">Is 
+              everything we eat associated with cancer? A systematic cookbook 
+              review</span>'. Am J Clin Nutr 97:1 127-134
+          </p>
+</div>
+</div>
+</div>
+</div>
+</section>
+<!-- Are Wrong Answers The Rule? -->
+<section>
+<div class="grid-wrapper">
+<div class="header">
+<h3>Are Wrong Answers The Rule?</h3>
+</div>
+<div class="content">
+<div class="grid-generic" style="grid-template-columns:1fr 2fr;grid-auto-rows:auto;gap:1vmin;">
+<div>
+<img alt="Wrong answers rule" src="lib/img/newsweek_medicine_is_wrong.png" style="width:100%;"/>
+</div>
+<div>
+<img alt="Wrong answers rule" src="lib/img/slegfried_odds_its_wrong.png" style="width:100%;"/>
+</div>
+</div>
+</div>
+<div class="foot-center">
+<p class="bigger">See <a href="https://youtu.be/6sLv0l3pCFg">https://youtu.be/6sLv0l3pCFg</a>.</p>
+</div>
+<div class="foot-right">
+<p class="small muted">
+      Slegfried (2010). <span class="em">Science News</span>
+</p>
+</div>
+</div>
+<aside class="notes">
+<p>"Why Almost Everything You Hear About Medicine Is Wrong" by Sharon Begley, Newsweek, January 24, 2011. Delves into the prevalence of incorrect or misleading medical information resulting from flawed research methodologies and systemic issues within biomedical studies.</p>
+<ul>
+<li><strong>Fluctuating Medical Advice:</strong> The public often encounters contradictory health recommendations, such as changing views on the benefits of garlic for cholesterol or hormone replacement therapy for heart disease. (<a href="https://www.newsweek.com/why-almost-everything-you-hear-about-medicine-wrong-66947">newsweek.com</a>)</li>
+<li><strong>Systemic Research Flaws:</strong> The article references scholars who argue that the very framework of medical investigation may be off-kilter, leading to findings that are at best unproved and at worst dangerously wrong. (<a href="https://www.newsweek.com/why-almost-everything-you-hear-about-medicine-wrong-66947">newsweek.com</a>)</li>
+<li><strong>Influence of John Ioannidis:</strong> The work of John Ioannidis is highlighted, particularly his assertion that a significant portion of published medical research findings may be false due to biases and methodological issues. (<a href="https://www.newsweek.com/why-almost-everything-you-hear-about-medicine-wrong-66947">newsweek.com</a>)</li>
+<li><strong>Implications for Healthcare:</strong> These flawed studies can lead to the adoption of ineffective or harmful medical practices, resulting in wasted resources and potential harm to patients. (<a href="https://www.newsweek.com/why-almost-everything-you-hear-about-medicine-wrong-66947">newsweek.com</a>)</li>
+</ul>
+<p>"Odds Are, It's Wrong" by Tom Siegfried, Science News, March 27, 2010. Critiques the scientific community's reliance on statistical methods, particularly the misuse and misunderstanding of statistical significance, which can lead to erroneous conclusions.</p>
+<ul>
+<li><strong>Misuse of Statistics:</strong> The article argues that the "scientific method" of testing hypotheses by statistical analysis stands on a flimsy foundation, leading to numerous erroneous conclusions in scientific literature. (<a href="https://www.sciencenews.org/article/odds-are-its-wrong">sciencenews.org</a>)</li>
+<li><strong>Philosophical Conflicts:</strong> The piece discusses the inconsistencies between different statistical philosophies, such as frequentist and Bayesian approaches, and how these conflicts contribute to confusion in interpreting data. (<a href="https://www.sciencenews.org/article/odds-are-its-wrong">sciencenews.org</a>)</li>
+<li><strong>Consequences for Scientific Research:</strong> The widespread misuse of statistical methods makes science more like a crapshoot, resulting in countless erroneous conclusions and contradictory findings in scientific literature. (<a href="https://www.sciencenews.org/article/odds-are-its-wrong">sciencenews.org</a>)</li>
+</ul>
+</aside>
+</section>
+<!-- Why Most Published Research Findings Are False -->
+<section>
+<div class="grid-wrapper">
+<div class="header">
+<h3>Why Most Published Research Findings Are False</h3>
+</div>
+<div class="content">
+<div class="grid-generic" style="grid-template-columns:1fr;grid-auto-rows:auto;gap:1vmin;align-content:center;">
+<p class="quoted border-warning biggest">There is increasing concern that most
+        current published research findings are
+        false. ... Simulations show that for most study designs and settings, it is more likely for
+        a research claim to be false than true.
+        </p>
+<p class="right-justify small"><a class="muted" href="https://doi.org/10.1371/journal.pmed.0020124">PloS Medicine 2005</a></p>
+</div>
+</div>
+</div>
+</section>
+<!-- Example after Example -->
+<section data-auto-animate="">
+<div class="grid-wrapper">
+<div class="header">
+<h2>Example after Example</h2>
+</div>
+<div class="content">
+<div class="grid-generic" style="grid-template-columns:1fr;grid-auto-rows:auto;gap:1vmin;">
+<div style="position: relative; width: 100%; height: 80vh;justify-self:center;justify-content:center;">
+<img src="lib/img/biopsych_schiz.png" style="position: absolute; top: 0; left: 0; width: 100%; max-height: 80%; object-fit: contain;">
+<img class="fragment" data-fragment-index="1" src="lib/img/AmJP_cand_gene.png" style="position: absolute; top: 0; left: 0; width: 100%; max-height: 80%; object-fit: contain;">
+<img src="lib/img/pnas_clusterfailure_1.png" style="position: absolute; top: 10%; left: 10%; width: 100%; max-height: 80%; object-fit: contain;display:none;">
+<img src="lib/img/nature_power_failure.png" style="position: absolute; top: 15%; left: 15%; width: 100%; max-height: 80%; object-fit: contain;display:none;">
+</img></img></img></img></div>
+</div>
+</div>
+</div>
+</section>
+<section data-auto-animate="">
+<div class="grid-wrapper">
+<div class="header">
+<h2>Example after Example</h2>
+</div>
+<div class="content">
+<div class="grid-generic" style="grid-template-columns:1fr;grid-auto-rows:auto;gap:1vmin;">
+<div style="position: relative; width: 100%; height: 80vh;justify-self:center;justify-content:center;">
+<img src="lib/img/biopsych_schiz.png" style="position: absolute; top: 0; left: 0; width: 100%; max-height: 80%; object-fit: contain;">
+<img src="lib/img/AmJP_cand_gene.png" style="position: absolute; top: 5%; left: 5%; width: 100%; max-height: 80%; object-fit: contain;">
+<img class="fragment" data-fragment-index="1" src="lib/img/pnas_clusterfailure_1.png" style="position: absolute; top: 0; left: 0; width: 100%; max-height: 80%; object-fit: contain;">
+<img src="lib/img/nature_power_failure.png" style="position: absolute; top: 15%; left: 15%; width: 100%; max-height: 80%; object-fit: contain;display:none;">
+</img></img></img></img></div>
+</div>
+</div>
+</div>
+</section>
+<section data-auto-animate="">
+<div class="grid-wrapper">
+<div class="header">
+<h2>Example after Example</h2>
+</div>
+<div class="content">
+<div class="grid-generic" style="grid-template-columns:1fr;grid-auto-rows:auto;gap:1vmin;">
+<div style="position: relative; width: 100%; height: 80vh;justify-self:center;justify-content:center;">
+<img src="lib/img/biopsych_schiz.png" style="position: absolute; top: 0; left: 0; width: 100%; max-height: 80%; object-fit: contain;">
+<img src="lib/img/AmJP_cand_gene.png" style="position: absolute; top: 5%; left: 5%; width: 100%; max-height: 80%; object-fit: contain;"/>
+<img src="lib/img/pnas_clusterfailure_1.png" style="position: absolute; top: 10%; left: 10%; width: 100%; max-height: 80%; object-fit: contain;"/>
+<img class="fragment" data-fragment-index="1" src="lib/img/nature_power_failure.png" style="position: absolute; top: 0; left: 0; width: 100%; max-height: 80%; object-fit: contain;"/>
+</img></div>
+</div>
+</div>
+</div>
+</section>
+<section data-auto-animate="">
+<div class="grid-wrapper">
+<div class="header">
+<h2>Example after Example</h2>
+</div>
+<div class="content">
+<div class="grid-generic" style="grid-template-columns:1fr;grid-auto-rows:auto;gap:1vmin;">
+<div style="position: relative; width: 100%; height: 80vh;justify-self:center;justify-content:center;">
+<img src="lib/img/biopsych_schiz.png" style="position: absolute; top: 0; left: 0; width: 100%; max-height: 80%; object-fit: contain;"/>
+<img src="lib/img/AmJP_cand_gene.png" style="position: absolute; top: 5%; left: 5%; width: 100%; max-height: 80%; object-fit: contain;"/>
+<img src="lib/img/pnas_clusterfailure_1.png" style="position: absolute; top: 10%; left: 10%; width: 100%; max-height: 80%; object-fit: contain;"/>
+<img src="lib/img/nature_power_failure.png" style="position: absolute; top: 15%; left: 15%; width: 100%; max-height: 80%; object-fit: contain;"/>
+</div>
+</div>
+</div>
+</div>
+</section>
+<!-- It Can All Be Confusing -->
+<section>
+<div class="grid-wrapper">
+<div class="header">
+<h2>It Can All Be Confusing</h2>
+</div>
+<div class="content">
+<div class="grid-generic" style="grid-template-columns:repeat(4,1fr);grid-auto-rows:auto;gap:3vmin;">
+<p class="sided border-pop left-justify" style="grid-column: 1/5;">
+          A single study is rarely the final answer. 
+          <br/>
+          And yet for reporters, new studies are irresistible - a bold new finding makes a great headline.
+        </p>
+<div class="fragment" data-fragment-index="1">
+<p>
+            Apr 2014
+          </p>
+<img class="framed" src="lib/img/fruits-health-good7.jpeg" width="100%"/>
+</div>
+<div class="fragment" data-fragment-index="2">
+<p>
+            Jul 2014
+          </p>
+<img class="framed" src="lib/img/fruits-health-no-effect.jpeg" width="100%"/>
+</div>
+<div class="fragment" data-fragment-index="3">
+<p>
+            Nov 2016
+          </p>
+<img class="framed" src="lib/img/fruits-health-unrealistic.jpeg" width="100%"/>
+</div>
+<div class="fragment" data-fragment-index="4">
+<p>
+            Feb 2017
+          </p>
+<img class="framed" src="lib/img/fruits-health-good10.jpeg" width="100%"/>
+</div>
+</div>
+</div>
+</div>
+</section>
+<!-- What Are The Causes? -->
+<section data-auto-animate="">
+<div class="grid-wrapper">
+<div class="header">
+<h2>What's Causing This Crisis?</h2>
+</div>
+<div class="content">
+<div class="grid-generic" style="grid-template-columns:1.5fr 1fr;grid-auto-rows:auto;gap:1vmin;">
+<div class="fragment" data-fragment-index="1" style="justify-content:center;justify-items:center;align-content:center;align-items:center;">
+<img alt="Nature weak stat standards" src="lib/img/nature_weak_stat_standards.png" style="max-width:45vw;"/>
+</div>
+<div class="fragment" data-fragment-index="1" style="justify-content:center;justify-items:center;align-content:center;align-items:center;">
+<img alt="PNAS Johnson revised standards" src="lib/img/pnas_johnson_revised_standards.png" style="max-width:45vw;"/>
+<p class="fragment" data-fragment-index="2">
+          ... a root cause of nonreproducibility is traced to the conduct of significance tests at inappropriately high levels of significance.
+        </p>
+</div>
+<div class="framed border-danger full-width fragment" data-fragment-index="3" style="grid-column:1/3;">
+<p class="bigger danger">Bad Statistics!</p>
+</div>
+</div>
+</div>
+</div>
+<aside class="notes">
+<p>Generally speaking, the problem is even bigger than just the statistics, but for us, we can get a start on fixing the statistical problems.</p>
+<p>Listen, your PI is going to want a p-value before your paper can even get to a conference, let alone a journal.</p>
+</aside>
+</section>
+<!-- What Are The Causes? -->
+<section data-auto-animate="">
+<div class="grid-wrapper">
+<div class="header">
+<h2>What's Causing This Crisis?</h2>
+</div>
+<div class="content">
+<div class="grid-generic" style="grid-template-columns:1fr 2fr;grid-auto-rows:auto;gap:1vmin;">
+<div style="align-self:center;align-items:center;justify-content:center;justify-items:center;">
+<img alt="Nature weak stat standards" class="framed img fragment" data-fragment-index="0" src="lib/img/nature_fickle_p.png" style="max-width:45vw;"/>
+</div>
+<div style="align-self:center;align-items:center;">
+<h4 class="danger fragment" data-fragment-index="1">What is a <span class="s-quote">p-value</span> ?</h4>
+<p class="small fragment" data-fragment-index="2">
+          A probability. 
+          <span class="em warning fragment" data-fragment-index="3">The probability of observing something by chance!</span>
+</p>
+<h4 class="danger fragment" data-fragment-index="4">Why should we care?</h4>
+<p class="small info fragment" data-fragment-index="5">
+          The p-value may indicate how unlikely the observed result is, <span class="em">with some assumptions.</span>
+</p>
+<div style="width:100%;justify-content:center;align-items:center;">
+<img alt="Monkey huh?" class="gif-control fragment" data-fragment-index="6" src="lib/img/monkey-huh.gif" style="width:30%;"/>
+</div>
+</div>
+</div>
+</div>
+</div>
+<aside class="notes">
+<p>What are "bad statistics"? Well, it stems from the p-value, and the notion of statistical significance.</p>
+<p>On gif, elaborate the p-value indicates our "amount of surprise".</p>
+<p>All of you here are likely to have encountered the troublesome p-value.</p>
+<p>The statistics part comes from what is oft referred to as "formal hypothesis testing".</p>
+</aside>
+</section>
+<!-- Pitfalls -->
+<section>
+<div class="grid-wrapper">
+<div class="header">
+<h4>Formal Hypothesis Testing</h4>
+</div>
+<div class="content">
+<div class="grid-generic" style="grid-template-columns:1fr;grid-auto-rows:auto;gap:5vmin;">
+<p class="sided border-danger">
+          Hypothesis testing is very powerful, as it helps shed light on <span class="danger">the likelihood that an observed effect could be due to random chance</span>.
+        </p>
+<p class="sided border-pop">
+          However, statistical significance <span class="u-pop">is not foolproof</span>, and <span class="pop">it is possible to make the wrong decision</span>, rejecting a true null hypothesis or not rejecting a false null hypothesis.
+        </p>
+<div class="grid-generic fragment" data-fragment-index="1" style="grid-template-columns:1fr 1fr 1fr;grid-template-rows:auto;gap:1vmin;">
+<img alt="It's just noise" class="fragment" data-fragment-index="1" src="lib/img/meme_statistically_noise.png" style="width:100%;"/>
+<img alt="Stuck at 0.05" class="fragment" data-fragment-index="2" src="lib/img/meme_stuck_at_05.png" style="width:100%;"/>
+<img alt="Distracted Boyfriend" class="fragment" data-fragment-index="3" src="lib/img/meme_distractedboyfriend_drug_discovery.jpg" style="width:100%;"/>
+</div>
+</div>
+</div>
+</div>
+<aside class="notes">
+<p>
+      Hypothesis testing itself isn't the real problem, we use maths to model literally everything, but only in statistics do we find fallacy of 
+      prescribing a single number to "truth". 
+    </p>
+<p>
+      If you're not aware, which I suspect you are since no-one here is a mathematician or physicist, then all mathematical models are wrong. They are the distillation of how we think the world works, but they are not the world itself. 
+    </p>
+<p>
+      For example, in Newtonian mechanics, you may plug-in a "negative mass" and get a solution where the object accelerates into an applied force, which is clearly wrong. But it turns out you may observe something that looks like this behavior, but it's not actually a negative mass, there's something else going on. 
+    </p>
+<p>
+      This is why we need to be careful with our models, and why we need to be careful with our statistics.
+    </p>
+</aside>
+<!-- </section> -->
+</section>
+<section data-background-image="lib/img/mouse_probabilities.png" id="section-title-3">
+<div class="grid-wrapper">
+<div class="section-title-content" id="section-content-3">
+<div class="section-number">
+<span class="large-number">
+                  3
+                </span>
+</div>
+<div class="headlines">
+<h2 class="r-fit-text">
+                  The Darker Problems
+                </h2>
+<h3>
+                  There Are Three Kinds Of Lies: Lies, Damned Lies, And Statistics. - Mark Twain
+                </h3>
+</div>
+</div>
+</div>
+<style>
+  #section-content-3.section-title-content {
+    background-color: rgba(20, 20, 20, 0.6) !important;
+    border-radius: 2rem !important;
+    box-shadow: 0 0 2rem 2rem rgba(20, 20, 20, 0.6) !important;
+    align-self: center;
+  }
+  #section-content-3.section-title-content .headlines h3 {
+    color: white;
+  }
+  #section-content-3.section-title-content .headlines h2 {
+    text-shadow: 0 0 10px white;
+  }
+  #section-content-3.section-title-content .section-number .large-number {
+    color: rgba(230, 230, 230, 0.9);
+  }
+</style>
+<aside class="notes">
+<p>So we've introduced the plan for producing better statistics. But there are some darker problems.</p>
+<p>These are more along social and ethical issues, but again they start with you and your decisions to do the right thing.</p>
+<p>Mark Twain's quote is a commentary on the idea that statistics can be persuasive, even when used inappropriately.</p>
+</aside>
+</section> <!-- End section title -->
+<!-- Definition -->
+<section>
+<div class="grid-wrapper">
+<div class="header">
+<h2>Publication Bias</h2>
+</div>
+<div class="content">
+<div class="grid-generic" style="grid-template-columns:1fr;grid-auto-rows:1fr;gap:1vmin;">
+<p class="quoted">
+          Publication bias refers to the fact that <span class="strong">usually only the significant results get published</span>.
+        </p>
+<p>
+<i class="fa fa-arrow-circle-right danger"></i>
+          The one study that turns out significant gets published, and no one knows about all the insignificant results (also known as the <span class="danger">file drawer problem</span>)
+        </p>
+<div class="bordered border-pop">
+<p>Publication bias, <span class="u">combined with the problem of multiple testing</span> can yield very misleading results.</p>
+</div>
+</div>
+</div>
+</div>
+</section>
+<!-- Cartoon 1 -->
+<section data-auto-animate="">
+<div class="grid-wrapper">
+<div class="header">
+<h2>Jelly-Beans Cause Acne!</h2>
+</div>
+<div class="content">
+<div class="grid-generic box-width" style="grid-template-columns:1fr;grid-auto-rows:auto;gap:1vmin;">
+<div data-id="img-base" style="grid-column:1/2;grid-row:1/2;justify-content:center;align-content:center;display:grid;">
+<img src="lib/img/xkcd-jelly-beans-1.png" width="960px"/>
+</div>
+<div data-id="img-overlay" style="grid-column:1/2;grid-row:1/2;justify-content:center;align-content:center;display:grid;">
+</div>
+</div>
+</div>
+</div>
+</section>
+<!-- Cartoon 2 -->
+<section data-auto-animate="">
+<div class="grid-wrapper">
+<div class="header">
+<h2>Jelly-Beans Cause Acne!</h2>
+</div>
+<div class="content">
+<div class="grid-generic box-width" style="grid-template-columns:1fr;grid-auto-rows:auto;gap:1vmin;">
+<div data-id="img-base" style="grid-column:1/2;grid-row:1/2;justify-content:center;align-content:start;display:grid;">
+<img src="lib/img/xkcd-jelly-beans-2.png" width="960px"/>
+</div>
+<div data-id="img-overlay" style="grid-column:1/2;grid-row:1/2;justify-content:center;align-content:center;display:grid;height:100%;">
+<svg height="700" viewbox="0 0 960 700" width="960">
+<rect height="15" style="stroke: black; stroke-width: 1; fill: purple;" width="30" x="10" y="310"></rect>
+<rect height="15" style="stroke: black; stroke-width: 1; fill: brown;" width="30" x="195" y="310"></rect>
+<rect height="15" style="stroke: black; stroke-width: 1; fill: pink;" width="30" x="380" y="310"></rect>
+<rect height="15" style="stroke: black; stroke-width: 1; fill: blue;" width="30" x="565" y="310"></rect>
+<rect height="15" style="stroke: black; stroke-width: 1; fill: teal;" width="30" x="750" y="310"></rect>
+<rect height="15" style="stroke: black; stroke-width: 1; fill: salmon;" width="30" x="10" y="650"></rect>
+<rect height="15" style="stroke: black; stroke-width: 1; fill: red;" width="30" x="195" y="650"></rect>
+<rect height="15" style="stroke: black; stroke-width: 1; fill: turquoise;" width="30" x="380" y="650"></rect>
+<rect height="15" style="stroke: black; stroke-width: 1; fill: magenta;" width="30" x="565" y="650"></rect>
+<rect height="15" style="stroke: black; stroke-width: 1; fill: yellow;" width="30" x="750" y="650"></rect>
+</svg>
+</div>
+</div>
+</div>
+</div>
+</section>
+<!-- Cartoon 3 -->
+<section data-auto-animate="">
+<div class="grid-wrapper">
+<div class="header">
+<h2>Jelly-Beans Cause Acne!</h2>
+</div>
+<div class="content">
+<div class="grid-generic box-width" style="grid-template-columns:1fr;grid-auto-rows:auto;gap:1vmin;">
+<div data-id="img-base" style="grid-column:1/2;grid-row:1/2;justify-content:center;align-content:start;display:grid;">
+<img src="lib/img/xkcd-jelly-beans-3.png" width="960px"/>
+</div>
+<div data-id="img-overlay" style="grid-column:1/2;grid-row:1/2;justify-content:center;align-content:center;display:grid;height:100%;">
+<svg height="700" viewbox="0 0 960 700" width="960">
+<rect height="15" style="stroke: black; stroke-width: 1; fill: grey;" width="30" x="10" y="310"></rect>
+<rect height="15" style="stroke: black; stroke-width: 1; fill: tan;" width="30" x="195" y="310"></rect>
+<rect height="15" style="stroke: black; stroke-width: 1; fill: cyan;" width="30" x="380" y="310"></rect>
+<rect height="15" style="stroke: black; stroke-width: 1; fill: green;" width="30" x="565" y="310"></rect>
+<rect height="15" style="stroke: black; stroke-width: 1; fill: #E0B0FF;" width="30" x="750" y="310"></rect>
+<rect height="15" style="stroke: black; stroke-width: 1; fill: beige;" width="30" x="10" y="650"></rect>
+<rect height="15" style="stroke: black; stroke-width: 1; fill: #C8A2C8;" width="30" x="195" y="650"></rect>
+<rect height="15" style="stroke: black; stroke-width: 1; fill: black;" width="30" x="380" y="650"></rect>
+<rect height="15" style="stroke: black; stroke-width: 1; fill: #FFE5B4;" width="30" x="565" y="650"></rect>
+<rect height="15" style="stroke: black; stroke-width: 1; fill: orange;" width="30" x="750" y="650"></rect>
+<rect class="fragment" height="320" style="fill: none; stroke-width:8;stroke:green" width="180" x="550" y="20"></rect>
+</svg>
+</div>
+</div>
+</div>
+</div>
+</section>
+<!-- Cartoon 4 -->
+<section data-auto-animate="">
+<style>
+    @keyframes bounceGrowRotate {
+      0%, 100% {
+        transform: translateY(0) scale(1) rotate(0deg);
+      }
+      20%, 80% {
+        transform: translateY(-5px) scale(1.03) rotate(-2deg);
+      }
+      50% {
+        transform: translateY(-10px) scale(1.05) rotate(2deg);
+      }
+    }
+    
+    img.bouncy {
+        animation: bounceGrowRotate 3s cubic-bezier(0.68, -0.55, 0.27, 1.55) infinite;
+    }
+  
+  </style>
+<div class="grid-wrapper">
+<div class="header">
+<h2>Jelly-Beans Cause Acne!</h2>
+</div>
+<div class="content">
+<div class="grid-generic box-width" style="grid-template-columns:1fr;grid-auto-rows:auto;gap:1vmin;">
+<div data-id="img-base" style="grid-column:1/2;grid-row:1/2;justify-content:center;align-content:start;display:grid;">
+<img class="bouncy" src="lib/img/xkcd-jelly-beans-4.png" width="960px"/>
+</div>
+</div>
+</div>
+</div>
+</section>
+<!-- This should scare you! -->
+<section>
+<div class="grid-wrapper">
+<div class="header">
+<h2>Multiple Testing and Publication Bias</h2>
+</div>
+<div class="content" style="gap:10vmin;">
+<ol>
+<li>
+          $\alpha$ of all tests with true null hypotheses will yield <span class="strong">significant results just by chance</span>
+</li>
+<li>
+          The one that <span class="u-pop">happens to be significant</span> is the one that <span class="pop">gets published</span>
+</li>
+</ol>
+<div class="framed border-danger fragment bigger">
+<span class="danger strong">THIS SHOULD SCARE YOU!</span><br/>
+<span class="smallest">And make you more suspicious when you get or see a stunning result!</span>
+</div>
+</div>
+</div>
+</section>
+<!-- PNAS (2012) -->
+<section>
+<div class="grid-wrapper">
+<div class="header left-justify">
+<h3>PNAS (2012)</h3>
+</div>
+<div class="content">
+<div class="grid-generic" style="grid-template-columns:1fr;grid-auto-rows:auto;gap:1vmin;">
+<div class="half-width">
+<img alt="PNAS (2012) misconduct headline" src="lib/img/pnas2012_misconduct_headline.png"/>
+<img alt="PNAS (2012) misconduct abstract" src="lib/img/pnas2012_misconduct_abstract.png"/>
+</div>
+</div>
+</div>
+</div>
+</section>
+<!-- Ivan Oransky & RetractionWatch.com -->
+<section>
+<div class="grid-wrapper">
+<div class="header">
+<h2>Ivan Oransky &amp; RetractionWatch.com</h2>
+</div>
+<div class="content">
+<div class="grid-generic" style="grid-template-columns:1fr 3fr;grid-auto-rows:auto;gap:1vmin;">
+<img alt="Lacour retraction announcement" src="lib/img/lacour_retraction_announce.png"/>
+<img alt="Lacour retraction prompt" class="fragment" data-fragment-index="1" src="lib/img/lacour_retraction_prompt.png"/>
+</div>
+</div>
+</div>
+<aside class="notes">
+<p>RetractionWatch.com is a website that tracks retractions of scientific papers.</p>
+<p>Don't get yourself in this situation!</p>
+</aside>
+</section>
+<!-- Retractions Correlate With Impact Factor -->
+<section>
+<div class="grid-wrapper">
+<div class="header">
+<h2>Retractions Correlate With Impact Factor</h2>
+</div>
+<div class="content">
+<div class="grid-generic" style="grid-template-columns:1fr;grid-auto-rows:auto;gap:1vmin;">
+<div class="half-width">
+<img alt="Retractions Correlate With Impact Factor" src="lib/img/retractions_correlate_with_IF.png"/>
+</div>
+</div>
+</div>
+</div>
+<aside class="notes">
+<p>Higher cited / read journals are more likely to retract papers, as of 2011 at least.</p>
+</aside>
+</section>
+<!-- Pharma Marketing -->
+<section>
+<div class="grid-wrapper">
+<div class="header">
+<h2>Pharma Marketing</h2>
+</div>
+<div class="content">
+<div class="grid-generic" style="grid-template-columns:1fr;grid-auto-rows:auto;gap:1vmin;">
+<div style="justify-content:center;align-content:center;display:grid;">
+<img alt="David Feinberg Paxil Scandal" src="lib/img/ucla_feinberg_paxil.png" style="width:100%;"/>
+</div>
+</div>
+</div>
+</div>
+</section>
+<!-- How Did This Happen? -->
+<section>
+<div class="grid-wrapper">
+<div class="header">
+<h2>How Did This Happen?</h2>
+</div>
+<div class="content">
+<div class="grid-generic" style="grid-template-columns:1fr 4fr;grid-auto-rows:auto;gap:1vmin;">
+<div>
+<img alt="Cult of Statistical Significance" src="lib/img/CultOfStatSig.jpg"/>
+</div>
+<div>
+<div class="framed border-danger">
+<p class="quoted left-justify small">
+            There is no god of profitable scientific action, but Sir Ronald Fisher is his prophet. 
+            And computation of p-values is the central ritual of the cult.
+          </p>
+<p class="right-justify smaller muted">- Ziliak &amp; McCloskey (2008)</p>
+</div>
+<div class="fragment smallest" data-fragment-index="1">
+<ul>
+<li class="emoji-chart">
+<span class="strong">W. Edwards Deming:</span>
+<span class="s-quote">Statisticians and management misguide each other and keep the vicious cycle [of calculating t-tests] going.</span>
+              (1982)
+            </li>
+<li class="emoji-money-wings">
+<span class="strong">William Kruskal:</span>
+<span class="s-quote">Well, I guess it's a cheap way to get marketable results.</span>
+</li>
+<li class="emoji-gear">
+<span class="strong">Modernism:</span>
+              Fisher emerged as mechanical methods in all fields, from math to manufacturing, were coming to climax. Medicine, biology, social work, and the social sciences were just developing their national associations and developing standards.
+            </li>
+<li class="emoji-scale">
+<span class="strong">Robert Merton:</span>
+<span class="s-quote">Bureaucratization of Knowledge</span> and increasing systematization of modern life in large organizations. <span class="s-quote">Adherence to the rules, originally conceived as a means, becomes transformed into an end-in-itself. Formalism, even ritualism ensures with an unchallenged insistence upon punctilious adherence to formalized procedures. This may be exaggerated to the point where primary concern with conformity to the rules interferes with the achievement of the purposes of the organization.</span>
+              (1949)
+            </li>
+<li class="emoji-books">
+<span class="strong">Ziliak and McCloskey:</span>
+<span class="s-quote">The trick is to unshackle the bureaucracy of scientism, to break its mechanical rules, change its prejudiced incentives, create new rituals, train capacity. No simple trick.</span>
+</li>
+</ul>
+</div>
+</div>
+</div>
+</div>
+</div>
+<!-- </section> -->
+</section>
+</div>
+<footer class="main-footer">
+<span>
+          Lecture 23
+        </span>
+<span style="text-align:center;">
+</span>
+<span style="text-align:right;">
+<a href="https:\\khrisgriffis.com" rel="noopener noreferrer" target="_blank">Khris Griffis ©2026</a>
+</span>
+</footer>
+</div>
+<script src="./src/reveal.js">
+</script>
+<script src="./src/plugin/notes.js">
+</script>
+<script src="./src/plugin/highlight.js">
+</script>
+<script src="./src/plugin/math.js">
+</script>
+<script src="./src/plugin/reveal-splash/reveal-splash.js">
+</script>
+<script src="./src/plugin/vizzy-reveal/vizzy.js">
+</script>
+<script>
+      Reveal.initialize({
+              autoSlide: 0,
+              center: true,
+              controls: true,
+              controlsBackArrows: "faded",
+              controlsLayout: "bottom-right",
+              display: "block",
+              fragments: true,
+              fragmentInURL: true,
+              hash: true,
+              hideCursorTime: 5000,
+              keyboard: true,
+              mobileViewDistance: 3,
+              mouseWheel: false,
+              navigationMode: "linear",
+              overview: true,
+              pdfMaxPagesPerSlide: 1,
+              pdfSeparateFragments: false,
+              preloadIframes: null,
+              progress: false,
+              showNotes: false,
+              showSlideNumber: "print",
+              sortFragmentsOnSync: true,
+              touch: true,
+              transition: "fade",
+              transitionSpeed: "default",
+              viewDistance: 3,
+              backgroundTransition: "fade",
+              controlsTutorial: false,
+              embedded: false,
+              help: true,
+              hideInactiveCursor: true,
+              history: false,
+              loop: false,
+              previewLinks: false,
+              rtl: false,
+              shuffle: false,
+              slideNumber: false,
+              width: 1920,
+              height: 1080,
+              margin: 0.081,
+              minScale: 0.08,
+              maxScale: 1.67,
+              mathjax4: {
+                mathjax: "./src/plugin/mathjax/tex-chtml.js",
+                loader: {
+                  load: [
+                    "[tex]/html",
+                  ],
+                },
+                tex: {
+                  packages: {
+                    '[+]': [
+                      "html",
+                    ],
+                  },
+                  inlineMath: [
+                    ["$", "$"],
+                    ["\\(", "\\)"],
+                  ],
+                  displayMath: [
+                    ["$$", "$$"],
+                    ["\\[", "\\]"],
+                  ],
+                  processEscapes: true,
+                  processEnvironments: true,
+                  processRefs: true,
+                },
+                options: {
+                  skipHtmlTags: [
+                    "script",
+                    "noscript",
+                    "style",
+                    "textarea",
+                    "pre",
+                  ],
+                  enableMenu: true,
+                  menuOptions: {
+                    settings: {
+                      enrich: false,
+                      speech: false,
+                      braille: false,
+                      inTabOrder: false,
+                      assistiveMml: false,
+                      showTex: true,
+                      semantics: true,
+                    },
+                    annotationTypes: {
+                      TeX: [
+                        "TeX",
+                        "LaTeX",
+                        "application/x-tex",
+                      ],
+                    },
+                  },
+                },
+                chtml: {
+                  scale: 0.8,
+                  minScale: 0.4,
+                },
+                Safe: {
+                  sizeMin: 0.4,
+                  sizeMax: 1.25,
+                },
+                output: {
+                  linebreaks: {
+                    inline: true,
+                    width: "100%",
+                    lineleading: 0.2,
+                    LinebreakVisitor: null,
+                  },
+                },
+              },
+              notes: {
+
+              },
+              highlight: {
+
+              },
+              vizzy: {
+                autoRunTransitions: true,
+                autoTransitionDelay: 100,
+                devMode: false,
+                onSlideChangedDelay: 0,
+              },
+              splash: {
+                splashImage: "lib/img/ME3040_splash.png",
+                text: "Welcome to ME3040!",
+                minimumDisplay: 2,
+              },
+            plugins: [RevealNotes, RevealHighlight, RevealMath.MathJax4, Splash, Vizzy],
+
+            });
+    </script>
+</body>
+</html>

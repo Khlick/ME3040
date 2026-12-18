@@ -1,0 +1,1044 @@
+<!DOCTYPE html>
+
+<html lang="en-US">
+<head>
+<meta charset="utf-8"/>
+<meta content="notranslate" name="google"/>
+<meta content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" name="viewport"/>
+<title>
+      Lecture 27 - Final Exam Review and Practice
+    </title>
+<link href="./src/css/reset.css" rel="stylesheet"/>
+<link href="./src/css/reveal.css" rel="stylesheet"/>
+<link href="./src/css/revealpack.css" rel="stylesheet"/>
+<link href="./src/theme/drG.css" id="theme" rel="stylesheet"/>
+<!-- highlight.js theme -->
+<link href="./src/theme/magula.css" id="highlight-theme" rel="stylesheet"/>
+<!-- Custom CSS -->
+<!-- Custom Scripts -->
+<!-- Print PDF and Show logic -->
+<script>
+      const params = window.location.search.replace('?', '').split('+');
+            const hasPrintPDF = params.includes('print-pdf');
+            const hasShow = params.includes('show');
+
+            const link = document.createElement('link');
+            link.rel = 'stylesheet';
+            link.type = 'text/css';
+            link.href = hasPrintPDF ? './src/css/print/pdf.css' : './src/css/print/paper.css';
+            document.head.appendChild(link);
+
+            if (hasPrintPDF && hasShow) {
+                const style = document.createElement('style');
+                style.innerHTML = `
+                    html.print-pdf .reveal .slides .pdf-page section .print-invisible,
+                    html.reveal-print .reveal .slides .pdf-page section .print-invisible {
+                        visibility: visible !important;
+                        display: block !important;
+                    }
+                `;
+                document.head.appendChild(style);
+            }
+    </script>
+<!-- Deck CSS Injections -->
+<!-- Deck Script Injections -->
+<!-- Deck Raw Injections -->
+</head>
+<body>
+<div class="reveal">
+<div class="slides">
+<section data-background-image="lib/img/bg-mice-examine-dark-04.webp" id="deck-title-slide">
+<div class="title-slide background">
+<div class="headline">
+<h2 class="r-fit-text">
+                Lecture 27 - Final Exam
+              </h2>
+<h3>
+                Review and Practice
+              </h3>
+</div>
+<div class="sub-header">
+<p class="by">
+                Khris Griffis, Ph.D.
+              </p>
+</div>
+<div class="byline">
+<p class="byinfo">
+                CSULA: ME3040
+              </p>
+</div>
+</div>
+</section>
+<section data-background-image="lib/img/prob_complex_system.svg" id="section-title-1">
+<div class="grid-wrapper">
+<div class="section-title-content" id="section-content-1">
+<div class="section-number">
+<span class="large-number">
+                  1
+                </span>
+</div>
+<div class="headlines">
+<h2 class="r-fit-text">
+                  Final Exam Review Session
+                </h2>
+<h3>
+                  Frameworks + Worked Examples
+                </h3>
+</div>
+</div>
+</div>
+<style>
+  /* Keep the section title readable on busy images */
+  .section-title-content {
+    background-color: rgba(252, 255, 252, 0.78) !important;
+    border-radius: 2rem !important;
+    box-shadow: 0 0 2.5rem 2.5rem rgba(252, 255, 252, 0.78) !important;
+  }
+</style>
+<aside class="notes">
+<p>Review session: connect each topic to (1) a question, (2) a statistic, (3) assumptions, (4) interpretation.</p>
+</aside>
+</section> <!-- End section title -->
+<!-- Slide 1: Roadmap -->
+<section>
+<div class="grid-wrapper">
+<div class="header">
+<h2>How to study for this final</h2>
+</div>
+<div class="content">
+<div class="grid-generic" style="grid-template-columns:1fr;grid-auto-rows:auto;gap:1.5vmin;">
+<div class="framed border-info pad-sm left-justify">
+<p class="no-margin"><span class="strong info">Every problem</span> reduces to:</p>
+<ul class="no-margin">
+<li><span class="strong">Question</span>: What are we trying to learn?</li>
+<li><span class="strong">Data type</span>: numeric vs categorical, independent vs repeated</li>
+<li><span class="strong">Model/test</span>: regression, ANOVA, $\chi^2$, Bayes, power</li>
+<li><span class="strong">Output</span>: estimate $\pm$ uncertainty, effect size, and meaning</li>
+</ul>
+</div>
+<div class="sided border-success left-justify smaller">
+<p class="no-margin"><span class="strong success">Exam goal</span>: correct method + correct interpretation (not just “p &lt; 0.05”).</p>
+</div>
+</div>
+</div>
+</div>
+</section>
+<!-- Slide 2: Method decision tree -->
+<section>
+<div class="grid-wrapper">
+<div class="header">
+<h2>Pick the right tool (fast)</h2>
+</div>
+<div class="content">
+<div class="grid-generic full-width" style="grid-template-columns:1.2fr 1fr;gap:2vmin;">
+<div class="left-justify framed border-muted pad-sm smaller">
+<p class="strong no-margin">What is the response?</p>
+<ul class="no-margin">
+<li><span class="strong">Numeric</span>: regression / t-tests / ANOVA / nonparametric</li>
+<li><span class="strong">Categorical (counts)</span>: $\chi^2$ GOF / $\chi^2$ independence / Fisher</li>
+</ul>
+<hr/>
+<p class="strong no-margin">How many groups / predictors?</p>
+<ul class="no-margin">
+<li>1 predictor (numeric): <span class="strong">simple regression</span></li>
+<li>$\ge 2$ predictors: <span class="strong">multiple regression</span> (nested-model $F$)</li>
+<li>$\ge 3$ group means: <span class="strong">ANOVA</span> (then post hoc)</li>
+</ul>
+<hr/>
+<p class="strong no-margin">Repeated measures?</p>
+<ul class="no-margin">
+<li>Same units measured multiple times: <span class="strong">RM-ANOVA</span> / paired designs</li>
+</ul>
+</div>
+<div class="left-justify framed border-info pad-sm smaller no-hang">
+<p class="strong no-margin">Your narrative template</p>
+<p class="no-margin">
+            “We model/test <span class="info strong">[response]</span> as a function of
+            <span class="info strong">[predictor/factor]</span>. The key statistic is
+            <span class="info strong">[t / F / $\chi^2$ / posterior]</span>.
+            We interpret <span class="info strong">[estimate + CI/effect size]</span> as
+            <span class="info strong">[engineering meaning]</span>.”
+          </p>
+</div>
+</div>
+</div>
+</div>
+</section>
+<!-- Slide 3: Correlation essentials -->
+<section>
+<div class="grid-wrapper">
+<div class="header">
+<h2>Correlation (Lecture 14)</h2>
+</div>
+<div class="content">
+<div class="grid-generic" style="grid-template-columns:1fr 1fr;gap:2vmin;">
+<div class="left-justify framed border-info pad-sm smaller no-hang">
+<p class="strong no-margin">Pearson correlation</p>
+<p class="no-margin">
+            $$r=\frac{s_{xy}}{s_x s_y}
+            \quad\text{where}\quad
+            s_{xy}=\sum(x_i-\bar{x})(y_i-\bar{y})$$
+          </p>
+<ul class="no-margin">
+<li><span class="strong">What it answers</span>: linear association strength + direction</li>
+<li><span class="strong">What it does not</span>: causation, nonlinear relationships</li>
+</ul>
+</div>
+<div class="left-justify framed border-warning pad-sm smaller">
+<p class="strong no-margin warning">Common traps</p>
+<ul class="no-margin">
+<li><span class="strong">Outliers</span> can dominate $r$</li>
+<li><span class="strong">Restriction of range</span> shrinks $r$</li>
+<li><span class="strong">Confounding</span> can create “fake” correlation</li>
+</ul>
+<p class="no-margin"><span class="strong">Scatterplot first.</span></p>
+</div>
+</div>
+</div>
+</div>
+</section>
+<!-- Slide 4: Simple regression framework -->
+<section>
+<div class="grid-wrapper">
+<div class="header">
+<h2>Linear regression (Lectures 15–16)</h2>
+</div>
+<div class="content">
+<div class="grid-generic" style="grid-template-columns:1.2fr 1fr;gap:2vmin;">
+<div class="left-justify framed border-info pad-sm smaller no-hang">
+<p class="strong no-margin">Model</p>
+<p class="no-margin">
+            $$Y_i=\beta_0+\beta_1 x_i+\epsilon_i\quad\text{with}\quad \mathbb{E}[\epsilon_i]=0$$
+          </p>
+<p class="strong no-margin">OLS estimates</p>
+<p class="no-margin">
+            $$\hat\beta_1=\frac{s_{xy}}{s_{xx}},\;\;\hat\beta_0=\bar{y}-\hat\beta_1\bar{x},
+            \;\;s_{xx}=\sum(x_i-\bar{x})^2$$
+          </p>
+</div>
+<div class="left-justify framed border-success pad-sm smaller">
+<p class="strong no-margin success">Interpretation</p>
+<ul class="no-margin">
+<li><span class="strong">Slope</span>: expected change in $Y$ per 1-unit $x$</li>
+<li><span class="strong">$R^2$</span>: fraction of variance explained (not “truth”)</li>
+<li><span class="strong">Residuals</span>: where assumptions show up</li>
+</ul>
+</div>
+</div>
+</div>
+</div>
+</section>
+<!-- Slide 5: Regression inference + prediction -->
+<section>
+<div class="grid-wrapper">
+<div class="header">
+<h2>Regression inference + prediction</h2>
+</div>
+<div class="content">
+<div class="grid-generic" style="grid-template-columns:1fr 1fr;gap:2vmin;">
+<div class="left-justify framed border-info pad-sm smaller no-hang">
+<p class="strong no-margin">Test the slope</p>
+<p class="no-margin">
+            $$H_0:\beta_1=0\quad\text{vs}\quad H_a:\beta_1\neq 0$$
+          </p>
+<p class="no-margin">
+            $$t=\frac{\hat\beta_1-0}{SE(\hat\beta_1)}\;\;\text{with df}=n-2$$
+          </p>
+<p class="no-margin">
+            $$\hat\beta_1 \pm t_{\alpha/2,\;n-2}SE(\hat\beta_1)\;\;(\text{CI})$$
+          </p>
+</div>
+<div class="left-justify framed border-success pad-sm smaller no-hang">
+<p class="strong no-margin">Prediction (new observation)</p>
+<p class="no-margin">
+            $$\hat{y}(x^\*)=\hat\beta_0+\hat\beta_1 x^\*$$
+          </p>
+<ul class="no-margin">
+<li><span class="strong">CI for mean</span>: uncertainty in $\mathbb{E}[Y|x^\*]$</li>
+<li><span class="strong">PI for observation</span>: wider; includes noise $\epsilon$</li>
+</ul>
+</div>
+</div>
+</div>
+</div>
+</section>
+<!-- Slide 6: ANOVA big picture -->
+<section>
+<div class="grid-wrapper">
+<div class="header">
+<h2>ANOVA (Lectures 17–20)</h2>
+</div>
+<div class="content">
+<div class="grid-generic" style="grid-template-columns:1.2fr 1fr;gap:2vmin;">
+<div class="left-justify framed border-info pad-sm smaller no-hang">
+<p class="strong no-margin">Core idea</p>
+<p class="no-margin">Separate variability into “between groups” and “within groups”.</p>
+<p class="no-margin">
+            $$F=\frac{MS_\text{between}}{MS_\text{within}}
+            =\frac{SS_\text{between}/df_\text{between}}{SS_\text{within}/df_\text{within}}$$
+          </p>
+<p class="no-margin">
+            $$H_0:\mu_1=\mu_2=\cdots=\mu_k\quad\text{vs}\quad H_a:\text{at least one differs}$$
+          </p>
+</div>
+<div class="left-justify framed border-warning pad-sm smaller">
+<p class="strong no-margin warning">When ANOVA is the right move</p>
+<ul class="no-margin">
+<li>$\ge 3$ means: avoid running many unplanned t-tests</li>
+<li>Factors (categorical predictors): one-way / two-way / interaction</li>
+<li>Same units across conditions: repeated measures</li>
+</ul>
+</div>
+</div>
+</div>
+</div>
+</section>
+<!-- Slide 7: Effect size + post hoc -->
+<section>
+<div class="grid-wrapper">
+<div class="header">
+<h2>Effect size + post hoc logic</h2>
+</div>
+<div class="content">
+<div class="grid-generic" style="grid-template-columns:1fr 1fr;gap:2vmin;">
+<div class="left-justify framed border-success pad-sm smaller no-hang">
+<p class="strong no-margin success">Effect size (one-way)</p>
+<p class="no-margin">
+            $$\eta^2=\frac{SS_\text{between}}{SS_\text{total}}$$
+          </p>
+<ul class="no-margin">
+<li><span class="strong">Meaning</span>: fraction of variability attributable to the factor</li>
+<li><span class="strong">Pair with</span>: boxplots + confidence intervals</li>
+</ul>
+</div>
+<div class="left-justify framed border-info pad-sm smaller no-hang">
+<p class="strong no-margin">Post hoc comparisons</p>
+<ul class="no-margin">
+<li>Only after omnibus ANOVA supports differences</li>
+<li><span class="strong">FWER</span> grows with number of tests $m$:</li>
+</ul>
+<p class="no-margin">
+            $$P(\text{any false +}) \approx 1-(1-\alpha)^m$$
+          </p>
+<p class="no-margin">
+            Bonferroni: $\alpha^\*=\alpha/m$; Sidak: $\alpha^\*=1-(1-\alpha)^{1/m}$
+          </p>
+</div>
+</div>
+</div>
+</div>
+</section>
+<!-- Slide 8: Two-way ANOVA + interaction -->
+<section>
+<div class="grid-wrapper">
+<div class="header">
+<h2>Two-way ANOVA: interactions matter</h2>
+</div>
+<div class="content">
+<div class="grid-generic" style="grid-template-columns:1fr;gap:1.5vmin;">
+<div class="left-justify framed border-info pad-sm smaller">
+<p class="no-margin">
+<span class="strong">Main effects</span>: factor A shifts the mean; factor B shifts the mean.
+          </p>
+<p class="no-margin">
+<span class="strong info">Interaction</span>: the effect of A <span class="em">depends on</span> the level of B.
+          </p>
+</div>
+<div class="grid-generic full-width" style="grid-template-columns:1fr 1fr;gap:2vmin;">
+<div class="left-justify framed border-warning pad-sm smaller">
+<p class="strong no-margin warning">Interpretation rule</p>
+<ul class="no-margin">
+<li>If interaction is significant, focus on simple effects (not just main effects).</li>
+<li>Interaction plots make this visible (non-parallel lines).</li>
+</ul>
+</div>
+<div class="left-justify framed border-success pad-sm smaller no-hang">
+<p class="strong no-margin success">Model sketch</p>
+<p class="no-margin">
+              $$Y=\mu+\alpha_i+\beta_j+(\alpha\beta)_{ij}+\epsilon$$
+            </p>
+</div>
+</div>
+</div>
+</div>
+</div>
+</section>
+<!-- Slide 9: Chi-square GOF -->
+<section>
+<div class="grid-wrapper">
+<div class="header">
+<h2>$\chi^2$ goodness-of-fit (Lecture 21)</h2>
+</div>
+<div class="content">
+<div class="grid-generic" style="grid-template-columns:1.1fr 1fr;gap:2vmin;">
+<div class="left-justify framed border-info pad-sm smaller no-hang">
+<p class="strong no-margin">Statistic</p>
+<p class="no-margin">
+            $$\chi^2=\sum_{c=1}^{k}\frac{(O_c-E_c)^2}{E_c}$$
+          </p>
+<p class="no-margin"><span class="strong">df</span>: $k-1$ (if model probabilities fixed)</p>
+<ul class="no-margin">
+<li><span class="strong">Question</span>: does a categorical distribution match a theoretical / historical model?</li>
+<li><span class="strong">Engineering meaning</span>: “Are defect patterns shifting?”</li>
+</ul>
+</div>
+<div class="left-justify framed border-warning pad-sm smaller">
+<p class="strong no-margin warning">Assumptions / checks</p>
+<ul class="no-margin">
+<li>Counts, not proportions (you can convert, but test uses counts)</li>
+<li>Expected counts should not be tiny (rule-of-thumb: most $E_c \ge 5$)</li>
+<li>Independence of observations</li>
+</ul>
+</div>
+</div>
+</div>
+</div>
+</section>
+<!-- Slide 10: Chi-square independence + Fisher -->
+<section>
+<div class="grid-wrapper">
+<div class="header">
+<h2>$\chi^2$ independence + Fisher (Lecture 22)</h2>
+</div>
+<div class="content">
+<div class="grid-generic" style="grid-template-columns:1.2fr 1fr;gap:2vmin;">
+<div class="left-justify framed border-info pad-sm smaller no-hang">
+<p class="strong no-margin">Independence workflow</p>
+<ul class="no-margin">
+<li>Observed table $O_{ij}$, row totals $R_i$, col totals $C_j$, total $n$</li>
+<li>Expected: $$E_{ij}=\frac{R_iC_j}{n}$$</li>
+<li>Statistic: $$\chi^2=\sum_{i}\sum_{j}\frac{(O_{ij}-E_{ij})^2}{E_{ij}}$$</li>
+<li>df: $(r-1)(c-1)$</li>
+</ul>
+</div>
+<div class="left-justify framed border-success pad-sm smaller">
+<p class="strong no-margin success">When Fisher exact?</p>
+<ul class="no-margin">
+<li>Small sample <span class="strong">2×2</span> tables</li>
+<li>Expected counts too small for $\chi^2$ approximation</li>
+<li>Interpretation: exact p-value for association under fixed margins</li>
+</ul>
+</div>
+</div>
+</div>
+</div>
+</section>
+<!-- Slide 11: Power fundamentals -->
+<section>
+<div class="grid-wrapper">
+<div class="header">
+<h2>Power + errors (Lectures 23–24)</h2>
+</div>
+<div class="content">
+<div class="grid-generic" style="grid-template-columns:1fr 1fr;gap:2vmin;">
+<div class="left-justify framed border-warning pad-sm smaller">
+<p class="strong no-margin warning">Two kinds of mistakes</p>
+<ul class="no-margin">
+<li>Type I error: false positive, probability $\alpha$</li>
+<li>Type II error: false negative, probability $\beta$</li>
+<li><span class="strong">Power</span>: $1-\beta$</li>
+</ul>
+</div>
+<div class="left-justify framed border-info pad-sm smaller">
+<p class="strong no-margin">Power depends on</p>
+<ul class="no-margin">
+<li><span class="strong">Effect size</span> (bigger = easier)</li>
+<li><span class="strong">Noise</span> (smaller $\sigma$ = easier)</li>
+<li><span class="strong">Sample size</span> (bigger $n$ = easier)</li>
+<li><span class="strong">Design</span> (paired / RM can reduce variance)</li>
+</ul>
+</div>
+</div>
+</div>
+</div>
+</section>
+<!-- Slide 12: A priori planning + multiple comparisons -->
+<section>
+<div class="grid-wrapper">
+<div class="header">
+<h2>Planning with power (a priori)</h2>
+</div>
+<div class="content">
+<div class="grid-generic" style="grid-template-columns:1fr;gap:1.5vmin;">
+<div class="left-justify framed border-info pad-sm smaller no-hang">
+<p class="strong no-margin">Normal-approx sample size (two-group, equal n)</p>
+<p class="no-margin">
+            $$n_{\text{per group}}\approx 2\left(\frac{\sigma}{\delta}\right)^2\left(z_{1-\alpha/2}+z_{\text{power}}\right)^2$$
+          </p>
+<p class="no-margin">
+<span class="strong">Meaning</span>: pick $\delta$ as the <span class="em">smallest practical difference</span> worth detecting.
+          </p>
+</div>
+<div class="left-justify framed border-warning pad-sm smaller">
+<p class="strong no-margin warning">Multiple comparisons</p>
+<p class="no-margin">If you plan \(m\) tests, your experiment-wise false positive risk rises:</p>
+<p class="no-margin">
+            $$\mathrm{FWER}=1-(1-\alpha)^m$$
+          </p>
+</div>
+</div>
+</div>
+</div>
+</section>
+<!-- Slide 13: Bayes theorem -->
+<section>
+<div class="grid-wrapper">
+<div class="header">
+<h2>Bayes’ Theorem (Lectures 25–26)</h2>
+</div>
+<div class="content">
+<div class="grid-generic" style="grid-template-columns:1.2fr 1fr;gap:2vmin;">
+<div class="left-justify framed border-info pad-sm smaller no-hang">
+<p class="strong no-margin">Update beliefs with evidence</p>
+<p class="no-margin">
+            $$P(H|E)=\frac{P(E|H)P(H)}{P(E)}$$
+          </p>
+<p class="no-margin">
+            with \(P(E)=P(E|H)P(H)+P(E|\neg H)P(\neg H)\).
+          </p>
+<ul class="no-margin">
+<li><span class="strong">Prior</span> \(P(H)\): base rate / prevalence</li>
+<li><span class="strong">Likelihood</span> \(P(E|H)\): test performance</li>
+<li><span class="strong">Posterior</span> \(P(H|E)\): what you believe after</li>
+</ul>
+</div>
+<div class="left-justify framed border-success pad-sm smaller">
+<p class="strong no-margin success">Exam move</p>
+<ul class="no-margin">
+<li>Write the two-state table (H vs not H)</li>
+<li>Compute evidence total \(P(E)\)</li>
+<li>Divide the “true” path by total</li>
+</ul>
+</div>
+</div>
+</div>
+</div>
+</section>
+<!-- Slide 14: PPV and prevalence -->
+<section>
+<div class="grid-wrapper">
+<div class="header">
+<h2>Positive predictive value (PPV)</h2>
+</div>
+<div class="content">
+<div class="grid-generic" style="grid-template-columns:1fr 1fr;gap:2vmin;">
+<div class="left-justify framed border-info pad-sm smaller no-hang">
+<p class="strong no-margin">PPV as a posterior</p>
+<p class="no-margin">
+            $$\mathrm{PPV}=P(H|\text{+})=
+            \frac{\mathrm{sens}\cdot P(H)}{\mathrm{sens}\cdot P(H)+(1-\mathrm{spec})\cdot (1-P(H))}$$
+          </p>
+</div>
+<div class="left-justify framed border-warning pad-sm smaller">
+<p class="strong no-margin warning">Key meaning</p>
+<ul class="no-margin">
+<li>Even a “good” test can have low PPV when \(P(H)\) is small.</li>
+<li><span class="strong">Base-rate neglect</span> is the common mistake.</li>
+<li>Always report: prior, sensitivity, specificity, posterior.</li>
+</ul>
+</div>
+</div>
+</div>
+</div>
+</section>
+<!-- Slide 15: Worked Example 1 (LVDT) -->
+<section>
+<div class="grid-wrapper">
+<div class="header">
+<h2>Worked Example 1: LVDT calibration (regression)</h2>
+</div>
+<div class="content">
+<div class="grid-generic" style="grid-template-columns:1.25fr 1fr;gap:2vmin;">
+<div class="left-justify framed border-info pad-sm smaller no-hang">
+<p class="strong no-margin">Question</p>
+<p class="no-margin">Is voltage linearly associated with displacement, and what is sensor sensitivity?</p>
+<p class="strong no-margin">Hypotheses</p>
+<p class="no-margin">\(H_0:\beta_1=0\), \(H_a:\beta_1\neq 0\)</p>
+<p class="strong no-margin">Deliverables</p>
+<ul class="no-margin">
+<li>\(\hat\beta_1\) (V/mm) + CI</li>
+<li>p-value for slope</li>
+<li>\(R^2\) + residual check</li>
+</ul>
+<p class="no-margin smallest">
+            From the provided dataset: \(\hat\beta_1\approx \class{info}{0.988}\;\mathrm{V/mm}\), \(\hat\beta_0\approx -0.064\;\mathrm{V}\),
+            \(R^2\approx 0.9986\).
+          </p>
+</div>
+<div class="left-justify framed border-success pad-sm smaller">
+<p class="strong no-margin success">Engineering meaning</p>
+<ul class="no-margin">
+<li>Slope = sensitivity (calibration factor)</li>
+<li>CI width = calibration precision</li>
+<li>Residual pattern = model validity</li>
+</ul>
+</div>
+</div>
+</div>
+</div>
+</section>
+<!-- Slide 16: Worked Example 2 (multiple regression + nested F) -->
+<section>
+<div class="grid-wrapper">
+<div class="header">
+<h2>Worked Example 2: Pump flow model (multiple regression)</h2>
+</div>
+<div class="content">
+<div class="grid-generic" style="grid-template-columns:1.2fr 1fr;gap:2vmin;">
+<div class="left-justify framed border-info pad-sm smaller no-hang">
+<p class="strong no-margin">Reduced vs full model</p>
+<p class="no-margin">
+            Reduced: \( \text{Flow}\sim \text{RPM}+\text{Temp}\) <br/>
+            Full: add curvature term \(+\text{RPM}^2\)
+          </p>
+<p class="strong no-margin">Nested-model $F$</p>
+<p class="no-margin">
+            $$F=\frac{(SSE_r-SSE_f)/q}{SSE_f/df_f}$$
+          </p>
+<p class="no-margin">\(H_0\): reduced model adequate; \(H_a\): full improves fit.</p>
+<p class="no-margin smallest">
+            From the provided dataset: \(F\approx \class{info}{4.15}\) (1 and 12 df). Reduced-model prediction at 1500 RPM, 30°C:
+            \(\hat{y}\approx \class{info}{9.94}\;\mathrm{L/min}\).
+          </p>
+</div>
+<div class="left-justify framed border-success pad-sm smaller">
+<p class="strong no-margin success">Prediction deliverable</p>
+<ul class="no-margin">
+<li>\(\hat y\) at operating point</li>
+<li><span class="strong">95% PI</span> for an observation (wider than CI)</li>
+<li>Residual plot: check nonlinearity + heteroscedasticity</li>
+</ul>
+</div>
+</div>
+</div>
+</div>
+</section>
+<!-- Slide 17: Worked Example 3 (one-way ANOVA) -->
+<section>
+<div class="grid-wrapper">
+<div class="header">
+<h2>Worked Example 3: One-way ANOVA (nozzle roughness)</h2>
+</div>
+<div class="content">
+<div class="grid-generic" style="grid-template-columns:1fr 1fr;gap:2vmin;">
+<div class="left-justify framed border-info pad-sm smaller no-hang">
+<p class="strong no-margin">Omnibus question</p>
+<p class="no-margin">Do any nozzle types differ in mean roughness?</p>
+<p class="no-margin">
+            \(H_0:\mu_A=\mu_B=\mu_C=\mu_D\)
+          </p>
+<p class="no-margin">
+            \(F=\frac{MS_\text{between}}{MS_\text{within}}\)
+          </p>
+</div>
+<div class="left-justify framed border-success pad-sm smaller no-hang">
+<p class="strong no-margin success">After ANOVA</p>
+<ul class="no-margin">
+<li>Effect size: \(\eta^2=SS_b/SS_t\)</li>
+<li>Tukey post hoc: which pairs differ</li>
+<li>Plot: boxchart by nozzle</li>
+</ul>
+</div>
+</div>
+</div>
+</div>
+</section>
+<!-- Slide 18: Worked Example 4–6 (RM + two-way + interaction) -->
+<section>
+<div class="grid-wrapper">
+<div class="header">
+<h2>Worked Examples 4–6: RM-ANOVA + two-way ANOVA</h2>
+</div>
+<div class="content">
+<div class="grid-generic" style="grid-template-columns:1fr 1fr;gap:2vmin;">
+<div class="left-justify framed border-info pad-sm smaller">
+<p class="strong no-margin">Repeated measures (same sensors)</p>
+<ul class="no-margin">
+<li><span class="strong">Why</span>: each sensor has its own baseline</li>
+<li><span class="strong">Goal</span>: within-sensor change across algorithms</li>
+<li><span class="strong">Output</span>: omnibus F + pairwise comparisons</li>
+</ul>
+</div>
+<div class="left-justify framed border-warning pad-sm smaller">
+<p class="strong no-margin warning">Two-way ANOVA (material × orientation)</p>
+<ul class="no-margin">
+<li>Test main effects + interaction</li>
+<li><span class="strong">Interaction</span> = “orientation effect depends on material”</li>
+<li>Use interaction plot for interpretation</li>
+</ul>
+</div>
+</div>
+</div>
+</div>
+</section>
+<!-- Slide 19: Worked Example 5 (nonparametric KW) + why -->
+<section>
+<div class="grid-wrapper">
+<div class="header">
+<h2>Worked Example 5: Kruskal–Wallis (skewed wear)</h2>
+</div>
+<div class="content">
+<div class="grid-generic" style="grid-template-columns:1.2fr 1fr;gap:2vmin;">
+<div class="left-justify framed border-info pad-sm smaller">
+<p class="strong no-margin">When normality is doubtful</p>
+<ul class="no-margin">
+<li>Wear depth: positive + right-skewed, outliers expected</li>
+<li>Rank-based comparison of groups (central tendency)</li>
+<li>Omnibus question: do coatings differ in distribution?</li>
+</ul>
+</div>
+<div class="left-justify framed border-success pad-sm smaller no-hang">
+<p class="strong no-margin success">Interpretation</p>
+<ul class="no-margin">
+<li>Significant result: at least one coating differs in ranks</li>
+<li>Follow-up: Dunn–Sidak style comparisons</li>
+<li>Show boxplots (often log scale helps interpretation)</li>
+</ul>
+</div>
+</div>
+</div>
+</div>
+</section>
+<!-- Slide 20: Worked Example 7 (FWER accumulation) -->
+<section>
+<div class="grid-wrapper">
+<div class="header">
+<h2>Worked Example 7: Post hoc tests &amp; family-wise error</h2>
+</div>
+<div class="content">
+<div class="grid-generic" style="grid-template-columns:1fr;gap:1.5vmin;">
+<div class="left-justify framed border-warning pad-sm smaller">
+<p class="strong no-margin warning">Why you can’t “just run all the t-tests”</p>
+<ul class="no-margin">
+<li>With \(k\) groups, pairwise tests \(m=\binom{k}{2}\)</li>
+<li>Even if all nulls are true, you can still get “significance” by chance.</li>
+</ul>
+</div>
+<div class="left-justify framed border-info pad-sm smaller no-hang">
+<p class="strong no-margin">Quantify the risk</p>
+<p class="no-margin">
+            $$\mathrm{FWER}\approx 1-(1-\alpha)^m\;\;\;\;\alpha^\*=\alpha/m\;(\text{Bonferroni})$$
+          </p>
+<p class="no-margin">
+<span class="strong">Meaning</span>: control false positives across the entire claim set.
+          </p>
+</div>
+</div>
+</div>
+</div>
+</section>
+<!-- Slide 21: Worked Example 8 (chi-square GOF) -->
+<section>
+<div class="grid-wrapper">
+<div class="header">
+<h2>Worked Example 8: $\chi^2$ GOF (defect modes)</h2>
+</div>
+<div class="content">
+<div class="grid-generic" style="grid-template-columns:1.1fr 1fr;gap:2vmin;">
+<div class="left-justify framed border-info pad-sm smaller">
+<p class="strong no-margin">Setup</p>
+<ul class="no-margin">
+<li>Observed counts \(O_c\) for each defect category</li>
+<li>Historical model probabilities \(p_{0,c}\)</li>
+<li>Expected counts: \(E_c=np_{0,c}\)</li>
+</ul>
+</div>
+<div class="left-justify framed border-success pad-sm smaller no-hang">
+<p class="strong no-margin success">Statistic + meaning</p>
+<p class="no-margin">
+            $$\chi^2=\sum\frac{(O-E)^2}{E}\;\;\;\;\text{df}=k-1$$
+          </p>
+<p class="no-margin smallest">
+            From the provided counts: \(\chi^2\approx \class{success}{0.524}\) (df \(=3\)) → data look consistent with the historical model.
+          </p>
+<p class="no-margin">If significant: defect pattern likely shifted from the historical baseline.</p>
+</div>
+</div>
+</div>
+</div>
+</section>
+<!-- Slide 22: Worked Example 9 (independence + expected counts) -->
+<section>
+<div class="grid-wrapper">
+<div class="header">
+<h2>Worked Example 9: $\chi^2$ independence + Fisher</h2>
+</div>
+<div class="content">
+<div class="grid-generic" style="grid-template-columns:1fr 1fr;gap:2vmin;">
+<div class="left-justify framed border-info pad-sm smaller">
+<p class="strong no-margin">Independence question</p>
+<p class="no-margin">Is failure mode associated with manufacturer?</p>
+<p class="no-margin"><span class="strong">Compute expected</span> \(E_{ij}=R_iC_j/n\) then \(\chi^2\).</p>
+<p class="no-margin smallest">
+            From the provided table: \(\chi^2\approx \class{info}{17.45}\) (df \(=(3-1)(3-1)=4\)).
+          </p>
+</div>
+<div class="left-justify framed border-warning pad-sm smaller">
+<p class="strong no-margin warning">Small 2×2 follow-up</p>
+<ul class="no-margin">
+<li>If expected counts are small, use Fisher exact</li>
+<li>Report: p-value + direction (which cells are over/under expected)</li>
+</ul>
+</div>
+</div>
+</div>
+</div>
+</section>
+<!-- Slide 23: Worked Example 10 (t-test + effect size + power) -->
+<section>
+<div class="grid-wrapper">
+<div class="header">
+<h2>Worked Example 10: Pilot study (t-test + effect size)</h2>
+</div>
+<div class="content">
+<div class="grid-generic" style="grid-template-columns:1fr 1fr;gap:2vmin;">
+<div class="left-justify framed border-info pad-sm smaller">
+<p class="strong no-margin">What to report (beyond p)</p>
+<ul class="no-margin">
+<li>Mean difference: \(\bar{x}_\text{proto}-\bar{x}_\text{std}\)</li>
+<li>Confidence interval for the difference</li>
+<li>Cohen’s \(d\): standardized effect size</li>
+<li>Observed/achieved power (interpret cautiously)</li>
+</ul>
+</div>
+<div class="left-justify framed border-success pad-sm smaller no-hang">
+<p class="strong no-margin success">Cohen’s \(d\)</p>
+<p class="no-margin">
+            $$d=\frac{\bar{x}_1-\bar{x}_2}{s_p}\quad\text{with}\quad
+            s_p=\sqrt{\frac{(n_1-1)s_1^2+(n_2-1)s_2^2}{n_1+n_2-2}}$$
+          </p>
+<p class="no-margin smallest">
+            From the provided data: mean diff \(\approx \class{success}{-1.263}\), \(d\approx \class{success}{-1.87}\),
+            \(t\approx -3.74\) (df \(=14\)).
+          </p>
+</div>
+</div>
+</div>
+</div>
+</section>
+<!-- Slide 24: Worked Example 11 (a priori) -->
+<section>
+<div class="grid-wrapper">
+<div class="header">
+<h2>Worked Example 11: A priori power + multiple claims</h2>
+</div>
+<div class="content">
+<div class="grid-generic" style="grid-template-columns:1fr;gap:1.5vmin;">
+<div class="left-justify framed border-info pad-sm smaller no-hang">
+<p class="strong no-margin">Design statement (what the exam wants)</p>
+<p class="no-margin">
+            “We want \(80\%\) power to detect a practically meaningful difference \(\delta\),
+            assuming \(\sigma\) and using \(\alpha=0.05\).”
+          </p>
+<p class="no-margin">
+            $$n_{\text{per group}}\approx 2\left(\frac{\sigma}{\delta}\right)^2\left(z_{1-\alpha/2}+z_{\text{power}}\right)^2$$
+          </p>
+<p class="no-margin smallest">
+            Using \(\sigma=4\), \(\delta=3\), \(\alpha=0.05\), power \(=0.80\) gives \(n\approx \class{info}{28}\) per group (normal approximation).
+          </p>
+</div>
+<div class="left-justify framed border-warning pad-sm smaller">
+<p class="strong no-margin warning">If there are many endpoints/conditions</p>
+<p class="no-margin">You must acknowledge family-wise error control (Bonferroni/Sidak or planned comparisons).</p>
+</div>
+</div>
+</div>
+</div>
+</section>
+<!-- Slide 25: Worked Example 12 (Bayesian updating) + closing tips -->
+<section>
+<div class="grid-wrapper">
+<div class="header">
+<h2>Worked Example 12: Bayes update (no symptoms + positive test)</h2>
+</div>
+<div class="content">
+<div class="grid-generic" style="grid-template-columns:1.15fr 1fr;gap:2vmin;">
+<div class="left-justify framed border-info pad-sm smaller no-hang">
+<p class="strong no-margin">Two-step update</p>
+<ul class="no-margin">
+<li>Update prior with “no symptoms”: \(P(H|\text{no sym})\)</li>
+<li>Update again with “positive test”: \(P(H|\text{no sym, +})\)</li>
+</ul>
+<p class="no-margin">
+            $$P(H|E)=\frac{P(E|H)P(H)}{P(E|H)P(H)+P(E|\neg H)P(\neg H)}$$
+          </p>
+<p class="no-margin smallest">
+            From the provided numbers: \(P(\mathrm{COVID}|\mathrm{no\ symptoms})\approx \class{info}{0.00432}\),
+            and \(P(\mathrm{COVID}|\mathrm{no\ symptoms,\ +})\approx \class{info}{0.072}\) (about \(7.2\%\)).
+          </p>
+</div>
+<div class="left-justify framed border-success pad-sm smaller">
+<p class="strong no-margin success">Final exam checklist</p>
+<ul class="no-margin">
+<li>State \(H_0/H_a\) in words and symbols</li>
+<li>Write the statistic formula you’re using</li>
+<li>Report estimate + uncertainty + meaning</li>
+<li>Sanity check: units, direction, “does this make sense?”</li>
+</ul>
+</div>
+</div>
+</div>
+</div>
+<!-- </section> -->
+</section>
+</div>
+<footer class="main-footer">
+<span>
+          Lecture 27
+        </span>
+<span style="text-align:center;">
+</span>
+<span style="text-align:right;">
+<a href="https:\\khrisgriffis.com" rel="noopener noreferrer" target="_blank">Khris Griffis ©2026</a>
+</span>
+</footer>
+</div>
+<script src="./src/reveal.js">
+</script>
+<script src="./src/plugin/notes.js">
+</script>
+<script src="./src/plugin/highlight.js">
+</script>
+<script src="./src/plugin/math.js">
+</script>
+<script src="./src/plugin/reveal-splash/reveal-splash.js">
+</script>
+<script src="./src/plugin/vizzy-reveal/vizzy.js">
+</script>
+<script>
+      Reveal.initialize({
+              autoSlide: 0,
+              center: true,
+              controls: true,
+              controlsBackArrows: "faded",
+              controlsLayout: "bottom-right",
+              display: "block",
+              fragments: true,
+              fragmentInURL: true,
+              hash: true,
+              hideCursorTime: 5000,
+              keyboard: true,
+              mobileViewDistance: 3,
+              mouseWheel: false,
+              navigationMode: "linear",
+              overview: true,
+              pdfMaxPagesPerSlide: 1,
+              pdfSeparateFragments: false,
+              preloadIframes: null,
+              progress: false,
+              showNotes: false,
+              showSlideNumber: "print",
+              sortFragmentsOnSync: true,
+              touch: true,
+              transition: "fade",
+              transitionSpeed: "default",
+              viewDistance: 3,
+              backgroundTransition: "fade",
+              controlsTutorial: false,
+              embedded: false,
+              help: true,
+              hideInactiveCursor: true,
+              history: false,
+              loop: false,
+              previewLinks: false,
+              rtl: false,
+              shuffle: false,
+              slideNumber: false,
+              width: 1920,
+              height: 1080,
+              margin: 0.081,
+              minScale: 0.08,
+              maxScale: 1.67,
+              mathjax4: {
+                mathjax: "./src/plugin/mathjax/tex-chtml.js",
+                loader: {
+                  load: [
+                    "[tex]/html",
+                  ],
+                },
+                tex: {
+                  packages: {
+                    '[+]': [
+                      "html",
+                    ],
+                  },
+                  inlineMath: [
+                    ["$", "$"],
+                    ["\\(", "\\)"],
+                  ],
+                  displayMath: [
+                    ["$$", "$$"],
+                    ["\\[", "\\]"],
+                  ],
+                  processEscapes: true,
+                  processEnvironments: true,
+                  processRefs: true,
+                },
+                options: {
+                  skipHtmlTags: [
+                    "script",
+                    "noscript",
+                    "style",
+                    "textarea",
+                    "pre",
+                  ],
+                  enableMenu: true,
+                  menuOptions: {
+                    settings: {
+                      enrich: false,
+                      speech: false,
+                      braille: false,
+                      inTabOrder: false,
+                      assistiveMml: false,
+                      showTex: true,
+                      semantics: true,
+                    },
+                    annotationTypes: {
+                      TeX: [
+                        "TeX",
+                        "LaTeX",
+                        "application/x-tex",
+                      ],
+                    },
+                  },
+                },
+                chtml: {
+                  scale: 0.8,
+                  minScale: 0.4,
+                },
+                Safe: {
+                  sizeMin: 0.4,
+                  sizeMax: 1.25,
+                },
+                output: {
+                  linebreaks: {
+                    inline: true,
+                    width: "100%",
+                    lineleading: 0.2,
+                    LinebreakVisitor: null,
+                  },
+                },
+              },
+              notes: {
+
+              },
+              highlight: {
+
+              },
+              vizzy: {
+                autoRunTransitions: true,
+                autoTransitionDelay: 100,
+                devMode: false,
+                onSlideChangedDelay: 0,
+              },
+              splash: {
+                splashImage: "lib/img/ME3040_splash.png",
+                text: "Welcome to ME3040!",
+                minimumDisplay: 2,
+              },
+            plugins: [RevealNotes, RevealHighlight, RevealMath.MathJax4, Splash, Vizzy],
+
+            });
+    </script>
+</body>
+</html>
